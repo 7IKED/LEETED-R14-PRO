@@ -1,0 +1,391 @@
+﻿<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<title>LEETED Tray Menu</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components/bundle.css">
+<style>
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+  background: var(--bg); color: var(--fg-1);
+  font-family: var(--font-body); font-size: 12.5px; line-height: 1.4;
+  user-select: none;
+}
+.tray-shell {
+  position: relative; width: 100%; height: 100%;
+  display: flex; flex-direction: column;
+  background: var(--surface-1);
+  box-shadow: inset 0 0 0 1px var(--accent-line), inset 0 0 0 2px var(--border-2);
+  clip-path: var(--cut);
+}
+.bg-grid {
+  position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background-image: radial-gradient(circle, var(--grid) 1px, transparent 1.2px);
+  background-size: 18px 18px;
+}
+.tray-hdr, .tray-body, .tray-ftr { position: relative; z-index: 1; }
+
+/* Header */
+.tray-hdr {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px;
+  background: linear-gradient(90deg, var(--accent-soft), transparent 70%), var(--glass);
+  border-bottom: 1px solid var(--border-2);
+}
+.tray-hdr .lt-emb { width: 26px; height: 26px; }
+.tray-hdr .lt-word { font-size: 15px; }
+.tray-hdr .ver {
+  font: 700 9.5px/1 var(--font-mono); color: var(--ok);
+  padding: 3px 6px; background: var(--ok-soft); box-shadow: inset 0 0 0 1px var(--ok);
+}
+.tray-hdr .hdr-end { margin-left: auto; display: flex; align-items: center; gap: 5px; }
+.tray-hdr .lt-seg button { padding: 3px 6px; font-size: 9.5px; }
+.tray-close {
+  width: 24px; height: 24px; border: 0; background: var(--surface-2);
+  color: var(--fg-3); font: 700 12px var(--font-mono); cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--border-2);
+}
+.tray-close:hover { background: var(--accent); color: var(--on-accent); }
+
+/* Body */
+.tray-body {
+  flex: 1; overflow-y: auto; padding: 10px 12px;
+  display: flex; flex-direction: column; gap: 9px;
+}
+.tray-body::-webkit-scrollbar { width: 4px; }
+.tray-body::-webkit-scrollbar-thumb { background: var(--accent); }
+
+.t-sec {
+  background: linear-gradient(180deg, var(--hi), transparent 60%), var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--border-1);
+  clip-path: var(--cut-s);
+  padding: 8px 10px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.t-lbl {
+  display: flex; align-items: center; justify-content: space-between;
+  font: 700 10px/1 var(--font-mono); letter-spacing: .12em;
+  color: var(--accent-ink); text-transform: uppercase;
+}
+.t-lbl span.val { color: var(--ok); }
+
+.t-seg {
+  display: grid; width: 100%;
+  box-shadow: inset 0 0 0 1px var(--border-2); background: var(--surface-1);
+}
+.t-seg.cols-2 { grid-template-columns: 1fr 1fr; }
+.t-seg.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+.t-seg.cols-4 { grid-template-columns: repeat(4, 1fr); }
+.t-seg.cols-6 { grid-template-columns: repeat(6, 1fr); }
+.t-seg button {
+  border: 0; background: transparent; padding: 6px 4px;
+  font: 700 10px/1.1 var(--font-mono); letter-spacing: .05em;
+  color: var(--fg-3); cursor: pointer; text-transform: uppercase;
+  transition: background var(--t-swap), color var(--t-swap);
+}
+.t-seg button:hover { color: var(--fg-1); background: var(--surface-2); }
+.t-seg button.on {
+  background: var(--accent-soft); color: var(--accent-ink);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.t-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.t-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
+
+.tray-body .lt-btn {
+  height: 29px; padding: 0 9px; font-size: 10.5px; width: 100%;
+  justify-content: center;
+}
+
+/* Status Pill Row */
+.t-status-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 5px 9px; background: var(--surface-1);
+  box-shadow: inset 0 0 0 1px var(--border-2); clip-path: var(--cut-s);
+  font: 600 10px/1 var(--font-mono);
+}
+
+/* Footer */
+.tray-ftr {
+  padding: 9px 12px;
+  background: var(--surface-2);
+  border-top: 1px solid var(--border-2);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.tray-ftr .lt-btn { height: 31px; font-size: 11px; width: 100%; }
+</style>
+</head>
+<body class="lt">
+<div class="tray-shell">
+  <div class="bg-grid"></div>
+
+  <!-- HEADER -->
+  <div class="tray-hdr">
+    <div class="lt-logo" style="cursor:pointer" onclick="act('open-main')">
+      <div class="lt-emb" id="trayLogo"></div>
+      <span class="lt-word">LEET<b>ED</b></span>
+    </div>
+    <span class="ver">v1.33.7.77</span>
+
+    <div class="hdr-end">
+      <div class="lt-seg" id="trThemeSeg">
+        <button data-th="dark" class="on" onclick="setTrTheme('dark')" title="Dark">D</button>
+        <button data-th="light" onclick="setTrTheme('light')" title="Light">L</button>
+        <button data-th="matrix" onclick="setTrTheme('matrix')" title="Matrix Neon-Lime">M</button>
+      </div>
+      <div class="lt-seg" id="trLangSeg">
+        <button data-l="de" class="on" onclick="setTrLang('de')">DE</button>
+        <button data-l="en" onclick="setTrLang('en')">EN</button>
+      </div>
+      <button class="tray-close" onclick="act('close-tray')" title="Schließen">×</button>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="tray-body">
+    <!-- 1. HAUPTFENSTER & STATUS -->
+    <div class="t-status-bar">
+      <span class="lt-amp ok" style="padding:3px 7px;font-size:9.5px"><i class="lt-led"></i><span id="trHealth">100% READY</span></span>
+      <span style="color:var(--fg-2)" id="trWatchdog">MOUSE 1:1 SPI=[0,0,0]</span>
+    </div>
+
+    <button class="lt-btn pri" onclick="act('open-main')">
+      <span data-i18n="openMain">HAUPTFENSTER ÖFFNEN (KOMMANDOZENTRALE)</span>
+    </button>
+
+    <!-- 2. STECKNADEL (PIN) & ALWAYS-ON-TOP -->
+    <div class="t-sec">
+      <div class="t-lbl">
+        <span data-i18n="lblPin">// STECKNADEL &amp; FENSTER-LOCK</span>
+        <span class="val" id="trPinVal">FIXIERT</span>
+      </div>
+      <div class="t-seg cols-2" id="trPinSeg">
+        <button data-p="1" class="on" onclick="act('set-pin',{pinned:true})" data-i18n="pinFix">FIXIERT (BOOT-SAVE)</button>
+        <button data-p="0" onclick="act('set-pin',{pinned:false})" data-i18n="pinTmp">TEMPORÄR (MATCH)</button>
+      </div>
+      <button class="lt-btn" id="trAotBtn" onclick="act('toggle-aot')">
+        <span data-i18n="btnAot">FENSTER IMMER IM VORDERGRUND: AUS</span>
+      </button>
+    </div>
+
+    <!-- 3. LIVE-BANDBREITE (CS2 RATE) -->
+    <div class="t-sec">
+      <div class="t-lbl">
+        <span data-i18n="lblRate">// LIVE-BANDBREITE (CS2 RATE · 1 TICK)</span>
+        <span class="val" id="trRateVal">LOW · 98304</span>
+      </div>
+      <div class="t-seg cols-4" id="trRateSeg">
+        <button data-r="LOW" class="on" onclick="act('set-rate',{rate:'LOW'})">LOW<br><small>98304</small></button>
+        <button data-r="MID" onclick="act('set-rate',{rate:'MID'})">MID<br><small>393216</small></button>
+        <button data-r="HIGH" onclick="act('set-rate',{rate:'HIGH'})">HIGH<br><small>524288</small></button>
+        <button data-r="LAN" onclick="act('set-rate',{rate:'LAN'})">LAN<br><small>786432</small></button>
+      </div>
+    </div>
+
+    <!-- 4. LIVE-TTL & STANDARD-MTU 1420 -->
+    <div class="t-sec">
+      <div class="t-lbl">
+        <span data-i18n="lblTtl">// LIVE-TTL &amp; STANDARD-MTU 1420</span>
+        <span class="val" id="trTtlVal">TTL 58 · MTU 1420</span>
+      </div>
+      <button class="lt-btn" onclick="act('calibrate-ttl')">
+        <span data-i18n="btnCalib">⚡ JETZT LIVE AUTO-KALIBRIEREN (VALVE EU)</span>
+      </button>
+      <div class="t-seg cols-6" id="trTtlSeg">
+        <button data-t="54" onclick="act('set-ttl',{ttl:54})">54</button>
+        <button data-t="56" onclick="act('set-ttl',{ttl:56})">56</button>
+        <button data-t="57" onclick="act('set-ttl',{ttl:57})">57</button>
+        <button data-t="58" class="on" onclick="act('set-ttl',{ttl:58})">58</button>
+        <button data-t="60" onclick="act('set-ttl',{ttl:60})">60</button>
+        <button data-t="64" onclick="act('set-ttl',{ttl:64})">64</button>
+      </div>
+    </div>
+
+    <!-- 5. THREADS & DISPLAY SWITCH -->
+    <div class="t-sec">
+      <div class="t-lbl">
+        <span data-i18n="lblDispTh">// THREADS &amp; MONITOR-SWITCH</span>
+        <span class="val" id="trThVal">-threads 12</span>
+      </div>
+      <div class="t-seg cols-2" id="trThSeg">
+        <button data-th="12" class="on" onclick="act('set-threads',{threads:12})">-THREADS 12 (HT PRO)</button>
+        <button data-th="6" onclick="act('set-threads',{threads:6})">-THREADS 6 (PHYSISCH)</button>
+      </div>
+      <div class="t-grid-2">
+        <button class="lt-btn pri" onclick="act('display-switch',{mode:'1'})" data-i18n="btnBenq">NUR BENQ 143HZ</button>
+        <button class="lt-btn" onclick="act('display-switch',{mode:'2'})" data-i18n="btnDual">BEIDE MONITORE</button>
+      </div>
+    </div>
+
+    <!-- 6. SCHNELLZUGRIFF / DIREKTVERWEISE -->
+    <div class="t-sec">
+      <div class="t-lbl"><span data-i18n="lblQuick">// DIREKTVERWEISE (CFG · USER · LEETED)</span></div>
+      <div class="t-grid-3">
+        <button class="lt-btn" title="Öffnet cfg/user/user_options.cfg (alle 0/1/2 Schalter mit //#info)" onclick="act('open-direct',{target:'user_options'})">USER 0/1</button>
+        <button class="lt-btn" title="Öffnet cfg/user/moddleview/user_modelview.cfg (dein eigenes User-Viewmodel auf ALT+H)" onclick="act('open-direct',{target:'user_moddleview'})">MODDLEVIEW</button>
+        <button class="lt-btn" title="Öffnet cfg/user/user_crosshairs.cfg (Kreuz-Crosshairs ohne Kreis + 5 User-Slots)" onclick="act('open-direct',{target:'user_crosshairs'})">CROSSHAIRS</button>
+        <button class="lt-btn" title="Öffnet cfg/leeted/R14_STATE.cfg (R14 PRO Kern-Logik & Binds)" onclick="act('open-direct',{target:'leeted_r14'})">R14 STATE</button>
+        <button class="lt-btn" title="Öffnet cfg/leeted/R14_HELP.cfg (Taste I = Live-Info & ALT+I = Bedienungsanleitung)" onclick="act('open-direct',{target:'leeted_r14_help'})">I / MANUAL</button>
+        <button class="lt-btn" title="Öffnet das In-Game Steam-Overlay Taktik-Board (cfg/taktik.html)" onclick="act('open-direct',{target:'taktik_html'})" data-i18n="btnTaktik">TAKTIK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER ACTIONS -->
+  <div class="tray-ftr">
+    <button class="lt-btn pri" style="background:var(--ok);color:#060608" onclick="act('pure-clean')">
+      <span data-i18n="pureClean">🧹 NUR CLEAN (RAM · STANDBY · GPU · STEAM · TTL)</span>
+    </button>
+    <div class="t-grid-2">
+      <button class="lt-btn" style="box-shadow:inset 0 0 0 1px var(--info);color:var(--info)" onclick="act('open-direct',{target:'clean_start_cs2'})">
+        <span data-i18n="cleanStart">⚡ CLEAN &amp; CS2 START</span>
+      </button>
+      <button class="lt-btn pri" onclick="act('open-direct',{target:'pro_reboot'})">
+        <span data-i18n="proReboot">🔥 PRO-REBOOT</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="components/bundle.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+$('trayLogo').innerHTML = window.DkZLeeted.logoSVG;
+
+let st = {
+  rate: 'LOW',
+  ttl: 58,
+  threads: 12,
+  pinned: true,
+  alwaysOnTop: false,
+  theme: localStorage.getItem('dkz-leeted-theme') || 'dark',
+  lang: localStorage.getItem('dkz-leeted-lang') || 'de',
+  health: 100
+};
+
+const TR_I18N = {
+  de: {
+    openMain: 'HAUPTFENSTER ÖFFNEN (KOMMANDOZENTRALE)',
+    lblPin: '// STECKNADEL & FENSTER-LOCK',
+    pinFix: 'FIXIERT (BOOT-SAVE)',
+    pinTmp: 'TEMPORÄR (MATCH)',
+    btnAotOn: 'FENSTER IMMER IM VORDERGRUND: AKTIV',
+    btnAotOff: 'FENSTER IMMER IM VORDERGRUND: AUS',
+    lblRate: '// LIVE-BANDBREITE (CS2 RATE · 1 TICK)',
+    lblTtl: '// LIVE-TTL & STANDARD-MTU 1420',
+    btnCalib: '⚡ JETZT LIVE AUTO-KALIBRIEREN (VALVE EU)',
+    lblDispTh: '// THREADS & MONITOR-SWITCH',
+    btnBenq: 'NUR BENQ 143HZ',
+    btnDual: 'BEIDE MONITORE',
+    lblQuick: '// DIREKTVERWEISE & OVERLAYS',
+    btnTaktik: 'TAKTIK',
+    pureClean: '🧹 NUR CLEAN (RAM · STANDBY · GPU · STEAM · TTL)',
+    cleanStart: '⚡ CLEAN & CS2 START',
+    proReboot: '🔥 PRO-REBOOT'
+  },
+  en: {
+    openMain: 'OPEN MAIN WINDOW (COMMAND CENTER)',
+    lblPin: '// PIN MODE & WINDOW LOCK',
+    pinFix: 'PINNED (BOOT-SAVE)',
+    pinTmp: 'TEMPORARY (MATCH)',
+    btnAotOn: 'WINDOW ALWAYS ON TOP: ACTIVE',
+    btnAotOff: 'WINDOW ALWAYS ON TOP: OFF',
+    lblRate: '// LIVE BANDWIDTH (CS2 RATE · 1 TICK)',
+    lblTtl: '// LIVE TTL & STANDARD MTU 1420',
+    btnCalib: '⚡ AUTO-CALIBRATE TTL NOW (VALVE EU)',
+    lblDispTh: '// THREADS & MONITOR SWITCH',
+    btnBenq: 'BENQ 143HZ ONLY',
+    btnDual: 'DUAL MONITORS',
+    lblQuick: '// DIRECT LINKS & OVERLAYS',
+    btnTaktik: 'TACTICS',
+    pureClean: '🧹 CLEAN ONLY (RAM · STANDBY · GPU · STEAM · TTL)',
+    cleanStart: '⚡ CLEAN & CS2 START',
+    proReboot: '🔥 PRO REBOOT'
+  }
+};
+
+const rateVals = { LOW: 98304, MID: 393216, HIGH: 524288, LAN: 786432 };
+
+function act(action, payload) {
+  window.DkZLeeted.sfx(action === 'pure-clean' || action === 'set-rate' ? 'ok' : 'tick');
+  window.leeted.trayAction(action, payload);
+}
+
+function setTrTheme(th) {
+  st.theme = th;
+  localStorage.setItem('dkz-leeted-theme', th);
+  renderTray();
+  act('set-theme', { theme: th });
+}
+
+function setTrLang(lang) {
+  st.lang = lang;
+  localStorage.setItem('dkz-leeted-lang', lang);
+  renderTray();
+  act('set-lang', { lang });
+}
+
+function renderTray() {
+  document.documentElement.setAttribute('data-theme', st.theme || 'dark');
+  const L = st.lang === 'en' ? 'en' : 'de';
+  const dict = TR_I18N[L];
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.dataset.i18n;
+    if (dict[k]) el.textContent = dict[k];
+  });
+
+  document.querySelectorAll('#trThemeSeg button').forEach(b => b.classList.toggle('on', b.dataset.th === st.theme));
+  document.querySelectorAll('#trLangSeg button').forEach(b => b.classList.toggle('on', b.dataset.l === L));
+
+  $('trHealth').textContent = `${st.health || 100}% ${L === 'en' ? 'READY' : 'BEREIT'}`;
+  $('trPinVal').textContent = st.pinned ? (L === 'en' ? 'PINNED' : 'FIXIERT') : (L === 'en' ? 'TEMPORARY' : 'TEMPORÄR');
+  document.querySelectorAll('#trPinSeg button').forEach(b => b.classList.toggle('on', Boolean(Number(b.dataset.p)) === Boolean(st.pinned)));
+
+  const aotBtn = $('trAotBtn');
+  aotBtn.querySelector('span').textContent = st.alwaysOnTop ? dict.btnAotOn : dict.btnAotOff;
+  aotBtn.classList.toggle('pri', Boolean(st.alwaysOnTop));
+
+  $('trRateVal').textContent = `${st.rate} · ${rateVals[st.rate] || 98304}`;
+  document.querySelectorAll('#trRateSeg button').forEach(b => b.classList.toggle('on', b.dataset.r === st.rate));
+
+  $('trTtlVal').textContent = `TTL ${st.ttl} · MTU 1420`;
+  document.querySelectorAll('#trTtlSeg button').forEach(b => b.classList.toggle('on', Number(b.dataset.t) === Number(st.ttl)));
+
+  $('trThVal').textContent = `-threads ${st.threads}`;
+  document.querySelectorAll('#trThSeg button').forEach(b => b.classList.toggle('on', Number(b.dataset.th) === Number(st.threads)));
+
+  document.querySelectorAll('button').forEach(b => {
+    if (!b.title) b.title = (b.textContent || '').replace(/\s+/g, ' ').trim();
+  });
+}
+
+window.leeted.onTrayState(incoming => {
+  st = { ...st, ...(incoming || {}) };
+  renderTray();
+});
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') act('close-tray');
+  if (e.ctrlKey || e.metaKey) {
+    if (
+      e.key === '+' || e.key === '-' || e.key === '=' || e.key === '_' || e.key === '0' ||
+      e.code === 'Equal' || e.code === 'Minus' || e.code === 'Digit0' ||
+      e.code === 'NumpadAdd' || e.code === 'NumpadSubtract' || e.code === 'Numpad0'
+    ) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }
+}, { capture: true });
+
+window.addEventListener('wheel', e => {
+  if (e.ctrlKey || e.metaKey) e.preventDefault();
+}, { passive: false, capture: true });
+
+renderTray();
+</script>
+</body>
+</html>
+

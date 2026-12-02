@@ -1,0 +1,955 @@
+﻿// ============================================================================
+// LEETED SETUP v1.33.7.77 PRO — Electron Main — LEETED™ | Eine DkZ™ Entwicklung.
+// - DkZ_LEETED Standard-Design v4.0 (Dunkel · Hell · Matrix Neon-Lime #b6ff00)
+// - Grafisches Rechtsklick-Menü unten in der Startleiste (System Tray) im DkZ_LEETED Look!
+// - Startet beim PC-Start als Administrator (+ Steam im Autostart)
+// - Klick auf X schließt NICHT, sondern minimiert unzerstörbar in die Taskleiste unten rechts (System Tray)
+// - Live Mid-Match Bandbreite (Rate) & Live TTL-Kalibrierung im UI + Grafischen Tray-Menü
+// - Stecknadel (Pin: FIXIERT / Permanent vs. TEMPORÄR / Match-Only + Always-On-Top)
+// - 4-Sekunden Kernel Mouse 1:1 Watchdog (Mausbeschleunigung geht NIE WIEDER an!)
+// - Direktverweise (CS2 CFG, Userdata 52645/730, practice.cfg, taktik.html, NotebookLM)
+// - Programme & Tools Menü (Ausgegraut wenn nicht installiert -> 1-Klick Client-Install via GitHub/npm)
+// ============================================================================
+const { app, BrowserWindow, ipcMain, Tray, nativeImage, shell, screen } = require('electron');
+const { spawn, execSync } = require('child_process');
+const path = require('path');
+const fs = require('fs');
+
+// ============================================================================
+// AUTO-ADMIN ELEVATION ("Als Admin starten wenn nötig")
+// Prüft beim Start, ob der Prozess Administrator-Rechte besitzt (net session).
+// Falls nicht, startet er sich automatisch über den Admin-Task oder RunAs neu!
+// ============================================================================
+function isRunningAsAdmin() {
+  try {
+    execSync('net session', { stdio: 'ignore', windowsHide: true });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function ensureAdminOrRelaunch() {
+  if (process.env.LEETED_NO_ELEVATE === '1') return true;
+  if (isRunningAsAdmin()) return true;
+  try {
+    // 1. Versuch: Über den registrierten Highest-RunLevel Scheduled Task (startet sofort als Admin OHNE UAC-Popup!)
+    execSync('schtasks /run /tn "DEVKiTZ_LEETED_v1_33_7_77_Admin_Boot"', { stdio: 'ignore', windowsHide: true });
+    app.exit(0);
+    return false;
+  } catch {
+    try {
+      // 2. Fallback: UAC RunAs Elevation
+      const exe = process.execPath;
+      const cwd = path.dirname(exe);
+      spawn('powershell.exe', [
+        '-NoProfile', '-WindowStyle', 'Hidden', '-Command',
+        `Start-Process -FilePath '${exe.replace(/'/g, "''")}' -WorkingDirectory '${cwd.replace(/'/g, "''")}' -Verb RunAs`
+      ], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+      app.exit(0);
+      return false;
+    } catch {
+      return true;
+    }
+  }
+}
+
+if (!ensureAdminOrRelaunch()) {
+  process.exit(0);
+}
+
+let win = null;
+let tray = null;
+let trayWin = null;
+let currentRate = 'LOW';
+let currentTTL = 58;
+let currentThreads = 12;
+let isPinFixed = true;
+let isAlwaysOnTop = false;
+let currentTheme = 'dark';
+let currentLang = 'de';
+let currentHealth = 100;
+let watchdogRunning = false;
+let discordWin = null;
+let gameModeWin = null;
+let leetermWebWin = null;
+let gameModeAllowClose = false;
+let isAppQuitting = false;
+let leetermServerHandle = null;
+
+app.on('before-quit', () => {
+  isAppQuitting = true;
+  gameModeAllowClose = true;
+});
+
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (win) {
+      win.show();
+      win.focus();
+    }
+  });
+}
+
+function enginePath() {
+  const pApp = path.join(__dirname, 'scripts', 'LEETED_Engine.ps1');
+  if (fs.existsSync(pApp)) return pApp;
+  return path.join(process.resourcesPath || '', 'scripts', 'LEETED_Engine.ps1');
+}
+
+function displayEnginePath() {
+  const p1 = path.join(process.resourcesPath || '', 'scripts', '_display_engine.ps1');
+  if (fs.existsSync(p1)) return p1;
+  return path.join(__dirname, 'scripts', '_display_engine.ps1');
+}
+
+function gitVaultPath() {
+  const p1 = path.join(__dirname, 'scripts', 'LEETED_GitVault.ps1');
+  if (fs.existsSync(p1)) return p1;
+  return path.join(process.resourcesPath || '', 'scripts', 'LEETED_GitVault.ps1');
+}
+
+function runGitVault(action = 'status', extra = {}) {
+  const args = ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', gitVaultPath(), '-Action', action];
+  if (extra.commitHash) args.push('-CommitHash', String(extra.commitHash));
+  if (extra.accountId) args.push('-AccountId', String(extra.accountId));
+  if (extra.debugNote) args.push('-DebugNote', String(extra.debugNote));
+  if (extra.stateJson) args.push('-StateJson', String(extra.stateJson));
+  const ps = spawn('powershell.exe', args, { windowsHide: true });
+  ps.stdout.on('data', d => {
+    d.toString().split(/\r?\n/).filter(Boolean).forEach(line => {
+      try {
+        const parsed = JSON.parse(line);
+        sendToUI(parsed);
+      } catch {}
+    });
+  });
+}
+
+function sendToUI(obj) {
+  if (win && !win.isDestroyed()) {
+    win.webContents.send('engine', obj);
+  }
+}
+
+function getTrayStatePayload() {
+  return {
+    rate: currentRate,
+    ttl: currentTTL,
+    threads: currentThreads,
+    pinned: isPinFixed,
+    alwaysOnTop: isAlwaysOnTop,
+    theme: currentTheme,
+    lang: currentLang,
+    health: currentHealth
+  };
+}
+
+function broadcastTrayState() {
+  if (tray) {
+    const pinLbl = currentLang === 'en'
+      ? (isPinFixed ? 'PINNED' : 'TEMPORARY')
+      : (isPinFixed ? 'FIXIERT' : 'TEMPORÄR');
+    tray.setToolTip(`LEETED v1.33.7.77 PRO · Rate: ${currentRate} · TTL: ${currentTTL} · ${pinLbl} · Mouse 1:1 Watchdog`);
+    tray.setImage(createLeetedTrayIcon(currentTheme));
+  }
+  if (trayWin && !trayWin.isDestroyed()) {
+    trayWin.webContents.send('tray-state', getTrayStatePayload());
+  }
+}
+
+function runEngine(mode, include, rate, extra = {}) {
+  if (rate) currentRate = rate;
+  const args = ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', enginePath(), '-Mode', mode];
+  if (include) args.push('-Include', include);
+  if (currentRate) args.push('-Rate', currentRate);
+  if (extra.customTTL) args.push('-CustomTTL', String(extra.customTTL));
+  if (extra.threads) args.push('-Threads', String(extra.threads));
+  if (typeof extra.pinned === 'number') args.push('-Pinned', String(extra.pinned));
+  if (extra.toolId) args.push('-ToolId', String(extra.toolId));
+  if (typeof extra.skipTtlClean === 'number') args.push('-SkipTtlClean', String(extra.skipTtlClean));
+  if (extra.launchOptions) args.push('-LaunchOptions', String(extra.launchOptions));
+  if (extra.resolution) args.push('-Resolution', String(extra.resolution));
+  if (extra.displayMode) args.push('-DisplayMode', String(extra.displayMode));
+  if (extra.videoPreset) args.push('-VideoPreset', String(extra.videoPreset));
+  if (typeof extra.playerContrast === 'number') args.push('-PlayerContrast', String(extra.playerContrast));
+  if (typeof extra.reflexMode === 'number') args.push('-ReflexMode', String(extra.reflexMode));
+  if (extra.calibAdapter) args.push('-CalibAdapter', String(extra.calibAdapter));
+
+  if (mode === 'mouse_watchdog') {
+    if (watchdogRunning) return;
+    watchdogRunning = true;
+  }
+  const ps = spawn('powershell.exe', args, { windowsHide: true });
+  ps.stdout.on('data', d => {
+    d.toString().split(/\r?\n/).filter(Boolean).forEach(line => {
+      try {
+        const parsed = JSON.parse(line);
+        if (parsed.type === 'sysinfo') {
+          if (parsed.savedRate) currentRate = parsed.savedRate;
+          if (parsed.optTtl) currentTTL = parsed.optTtl;
+          if (parsed.launchThreads) currentThreads = parsed.launchThreads;
+          if (typeof parsed.pinned === 'boolean') isPinFixed = parsed.pinned;
+          broadcastTrayState();
+        } else if (parsed.type === 'rate_updated') {
+          currentRate = parsed.rate;
+          broadcastTrayState();
+        } else if (parsed.type === 'ttl_updated') {
+          currentTTL = parsed.ttl;
+          broadcastTrayState();
+        } else if (parsed.type === 'pin_updated') {
+          isPinFixed = parsed.pinned;
+          broadcastTrayState();
+        } else if (parsed.type === 'threads_updated') {
+          currentThreads = parsed.threads;
+          broadcastTrayState();
+        } else if (parsed.type === 'health') {
+          currentHealth = parsed.score;
+          broadcastTrayState();
+        } else if (parsed.type === 'tool_installed') {
+          if (win && !win.isDestroyed()) {
+            win.webContents.send('tools-updated', getToolsCatalog());
+          }
+        }
+        sendToUI(parsed);
+      } catch {
+        sendToUI({ type: 'raw', text: line });
+      }
+    });
+  });
+  ps.stderr.on('data', d => sendToUI({ type: 'warn', text: d.toString().trim() }));
+  ps.on('close', code => {
+    if (mode === 'mouse_watchdog') watchdogRunning = false;
+    if (win && !win.isDestroyed() && mode !== 'mouse_watchdog') {
+      win.webContents.send('engine-exit', code);
+    }
+  });
+}
+
+// Direktverweise Map (Ordner, Configs, User-Ordner, leeted-Ordner, Dashboards, Cloud-Vaults)
+const DIRECT_TARGETS = {
+  cs2_cfg: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg',
+  leeted_dir: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\leeted',
+  user_dir: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\user',
+  user_options: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\user\\user_options.cfg',
+  user_crosshairs: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\user\\user_crosshairs.cfg',
+  user_moddleview: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\user\\moddleview\\user_modelview.cfg',
+  autoexec: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\valve.rc',
+  valve_rc: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\valve.rc',
+  leeted_r14: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\leeted\\R14_STATE.cfg',
+  leeted_r14_help: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\leeted\\R14_HELP.cfg',
+  leeted_r13: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\leeted\\R14_STATE.cfg',
+  leeted_r12: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\leeted\\R14_STATE.cfg',
+  infoconsole: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\leeted\\infoconsole.cfg',
+  practice: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\leeted\\practice.cfg',
+  taktik_html: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\taktik.html',
+  leeterm_web: 'http://127.0.0.1:1337',
+  userdata_cfg: 'C:\\Program Files (x86)\\Steam\\userdata\\52645\\730\\local\\cfg',
+  localconfig_vdf: 'C:\\Program Files (x86)\\Steam\\userdata\\52645\\config',
+  notebooklm_cs2: 'https://notebooklm.link.google/GA3g6H3I86qK',
+  scopegg: 'https://app.scope.gg',
+  stratbook: 'https://stratbook.pro',
+  leetify: 'https://leetify.com',
+  startup_monitor: 'C:\\DEVKiTZ\\04_SYSTEM\\startup\\dkz-startup-status.html',
+  nlm_master_30x: 'C:\\DEVKiTZ\\01_PROJECTS\\DkZ_NLM_Master_30x_V2\\index.html',
+  deepkeep_zipblock: 'C:\\DEVKiTZ\\[DEEPKEEP]\\[ZIPBLOCK]',
+  gdrive_sync: 'C:\\DEVKiTZ\\04_SYSTEM\\GDRIVE_SYNC_ROOT',
+  user_vaults: 'C:\\DEVKiTZ\\04_SYSTEM\\LEETED_USER_VAULTS',
+  acc_52645_vault: 'C:\\DEVKiTZ\\04_SYSTEM\\LEETED_USER_VAULTS\\steam_acc_52645',
+  acc_52645_pack: 'C:\\DEVKiTZ\\04_SYSTEM\\LEETED_USER_VAULTS\\LEETED_ACCOUNT_52645_PORTABLE_PACK.zip',
+  clean_start_cs2: 'C:\\DEVKiTZ\\04_SYSTEM\\startup\\dkz-cs2-clean-start.bat',
+  pro_reboot: 'C:\\DEVKiTZ\\04_SYSTEM\\startup\\dkz-cs2-pro-reboot-button.bat'
+};
+
+function openDirectTarget(key) {
+  const t = DIRECT_TARGETS[key] || key;
+  if (!t) return;
+  if (t.startsWith('http://') || t.startsWith('https://')) {
+    shell.openExternal(t);
+  } else if (fs.existsSync(t)) {
+    shell.openPath(t);
+  }
+  sendToUI({ type: 'raw', text: (currentLang === 'en' ? '[DIRECT LINK] Opened: ' : '[DIREKTVERWEIS] Geöffnet: ') + t });
+}
+
+// Katalog der empfohlenen Programme & Tools (zweisprachig DE/EN + live Existenz-Check)
+function getToolsCatalog() {
+  const baseOpt = 'C:\\Users\\BAZE²\\Desktop\\CS2-ProGaming-Optimizer';
+  const baseV1337 = 'C:\\Users\\BAZE²\\Desktop\\LEETED_Setup_v1.33.7.77';
+  const cs2Tools = 'C:\\DEVKiTZ\\01_PROJECTS\\cs2-tools';
+
+  const items = [
+    {
+      id: 'server_picker',
+      name: 'CS2 Server Picker (EU/Frankfurt Ping Filter)',
+      nameEn: 'CS2 Server Picker (EU/Frankfurt Ping Filter)',
+      cat: 'LEETED CORE',
+      desc: 'Blockiert High-Ping Valve SDR Relays per Firewall und erzwingt Best-Ping EU-Server.',
+      descEn: 'Blocks high-ping Valve SDR relays via firewall and forces lowest-ping EU servers.',
+      checkPaths: [path.join(baseV1337, 'assets', 'CS2ServerPicker.exe'), path.join(baseOpt, 'assets', 'CS2ServerPicker.exe')],
+      installVia: 'LEETED Core'
+    },
+    {
+      id: 'msi_util',
+      name: 'MSI Mode Utility v3 (GPU Interrupt Latency)',
+      nameEn: 'MSI Mode Utility v3 (GPU Interrupt Latency)',
+      cat: 'LEETED CORE',
+      desc: 'Schaltet RTX 2060 SUPER & PCIe-Controller auf Message Signaled Interrupts (MSI High).',
+      descEn: 'Switches RTX 2060 SUPER & PCIe controllers to Message Signaled Interrupts (MSI High).',
+      checkPaths: [path.join(baseV1337, 'MSI_util_v3.exe'), path.join(baseOpt, 'MSI_util_v3.exe')],
+      installVia: 'LEETED Core'
+    },
+    {
+      id: 'multimonitor',
+      name: 'MultiMonitorTool (BenQ 143Hz Stretch / Samsung Switch)',
+      nameEn: 'MultiMonitorTool (BenQ 143Hz Stretch / Samsung Switch)',
+      cat: 'LEETED CORE',
+      desc: 'Schaltet punktgenau Samsung AUS & BenQ 143Hz 4:3 Stretched AN ohne Reboot.',
+      descEn: 'Toggles Samsung OFF & BenQ 143Hz 4:3 Stretched ON instantaneously without reboot.',
+      checkPaths: [path.join(baseV1337, 'tools', 'MultiMonitorTool.exe'), path.join(baseOpt, 'LEETED_DisplayModes_v1.01.1_Session01_Step12', 'tools', 'MultiMonitorTool.exe')],
+      installVia: 'NirSoft Portable'
+    },
+    {
+      id: 'ooshutup',
+      name: 'O&O ShutUp10++ (Windows Telemetry Killer)',
+      nameEn: 'O&O ShutUp10++ (Windows Telemetry Killer)',
+      cat: 'LEETED CORE',
+      desc: 'Deaktiviert Windows-Telemetrie, Hintergrund-Sync und Bandbreiten-Diebe.',
+      descEn: 'Disables Windows telemetry, background cloud sync and bandwidth hogs.',
+      checkPaths: [path.join(baseV1337, 'tools', 'OOSU10.exe'), path.join(baseOpt, 'LEETED_Optimizer_v1.01.1_Session01_Step13', 'scripts', 'tools', 'OOSU10.exe')],
+      installVia: 'O&O Portable'
+    },
+    {
+      id: 'jarvis_warmup',
+      name: 'DkZ JARVIS · CS2 Fast-Warmup Fusion v1.01.2',
+      nameEn: 'DkZ JARVIS · CS2 Fast-Warmup Fusion v1.01.2',
+      cat: 'DEVKiTZ™ SUITE',
+      desc: 'Startet CS2 direkt in Fast-Warmup Bot-Training (Workshop 3083320026) + CFG-Control.',
+      descEn: 'Launches CS2 directly into Fast-Warmup Bot Training (Workshop 3083320026) + CFG Control.',
+      checkPaths: [path.join(baseOpt, 'DKZ_JARVIS_CS2_FAST_WARMUP_v1.01.2_06', 'START_ALL.bat')],
+      installVia: 'DEVKiTZ™ Local'
+    },
+    {
+      id: 'cs2_cfg_studio',
+      name: 'L33TSTAR CS2 CFG Studio & Crosshair Generator',
+      nameEn: 'L33TSTAR CS2 CFG Studio & Crosshair Generator',
+      cat: 'DEVKiTZ™ SUITE',
+      desc: 'Visueller CS2 Config- & Autoexec-Baukasten (CS2_CFG-main).',
+      descEn: 'Visual CS2 Config & Autoexec Builder (CS2_CFG-main).',
+      checkPaths: [path.join(baseOpt, 'L33TSTAR_DEVKiTZ_Source_Collection', 'projects', 'CS2_CFG-main', 'index.html')],
+      installVia: 'DEVKiTZ™ Local'
+    },
+    {
+      id: 'taktik_overlay',
+      name: 'In-Game Steam Overlay Taktik-Board (taktik.html)',
+      nameEn: 'In-Game Steam Overlay Tactical Board (taktik.html)',
+      cat: 'NLM BLUEPRINT',
+      desc: 'Single-File HTML Taktik-Matrix (0 FPS-Verlust, anpinnbar mit 50% Opazität via Shift+Tab).',
+      descEn: 'Single-file HTML tactical matrix (0 FPS cost, pinnable at 50% opacity via Shift+Tab).',
+      checkPaths: ['C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\taktik.html'],
+      installVia: 'NotebookLM Blueprint'
+    },
+    {
+      id: 'npi',
+      name: 'NVIDIA Profile Inspector (leeted-cs2.nip Driver Lock)',
+      nameEn: 'NVIDIA Profile Inspector (leeted-cs2.nip Driver Lock)',
+      cat: 'GITHUB / PORTABLE',
+      desc: 'Low-Level NVIDIA Treiber-Profile (Threaded Opt, Max Performance, Reflex Lock).',
+      descEn: 'Low-level NVIDIA driver profiles (Threaded Opt, Max Performance, Reflex Lock).',
+      checkPaths: [path.join(baseV1337, 'tools', 'NvidiaProfileInspector', 'nvidiaProfileInspector.exe'), path.join(baseV1337, 'tools', 'NvidiaProfileInspector', 'nvidiaProfileInspector.bat')],
+      installVia: 'GitHub Release (Orbmu2k/nvidiaProfileInspector)'
+    },
+    {
+      id: 'quickcpu',
+      name: 'QuickCPU (Core Unparking & Frequency Scaling)',
+      nameEn: 'QuickCPU (Core Unparking & Frequency Scaling)',
+      cat: 'CLIENT INSTALL',
+      desc: 'Echtzeit-Kontrolle über alle 12 Threads des i7-8700K (Core Parking 0%, Turbo Boost).',
+      descEn: 'Real-time control over all 12 i7-8700K threads (0% Core Parking, Turbo Boost).',
+      checkPaths: [path.join(baseV1337, 'tools', 'QuickCPU', 'QuickCpuSetup64.msi'), path.join(baseV1337, 'tools', 'QuickCPU', 'QuickCPU_Launcher.bat'), 'C:\\Program Files\\CoderBag\\QuickCPU\\QuickCPU.exe'],
+      installVia: 'Official Client Installer'
+    },
+    {
+      id: 'cs2_mcp',
+      name: 'cs2-mcp (Valve GSI Live Telemetry & MCP Server)',
+      nameEn: 'cs2-mcp (Valve GSI Live Telemetry & MCP Server)',
+      cat: 'GITHUB / NPM',
+      desc: 'Empfängt Live-Spieldaten (Bomben-Timer, Loss-Bonus, HP) über Port 13377 ohne FPS-Verlust.',
+      descEn: 'Receives live match telemetry (bomb timer, loss bonus, HP) on port 13377 with zero FPS cost.',
+      checkPaths: [path.join(cs2Tools, 'cs2-mcp', 'START_CS2_MCP.bat')],
+      installVia: 'npm / Node.js Local Server'
+    },
+    {
+      id: 'csgo_sharecode',
+      name: 'akiver/csgo-sharecode (CS2 Crosshair Code Codec)',
+      nameEn: 'akiver/csgo-sharecode (CS2 Crosshair Code Codec)',
+      cat: 'GITHUB / NPM',
+      desc: 'Dekodiert und generiert moderne cs2-v1 Fadenkreuz-Sharecodes für das Warmup-Lab.',
+      descEn: 'Decodes and generates modern cs2-v1 crosshair sharecodes for the warmup lab.',
+      checkPaths: [path.join(cs2Tools, 'csgo-sharecode', 'node_modules', 'csgo-sharecode', 'package.json'), path.join(cs2Tools, 'csgo-sharecode', 'START_SHARECODE.bat')],
+      installVia: 'npm install csgo-sharecode'
+    },
+    {
+      id: 'cs_script_sdk',
+      name: 'Source2ZE/cs_script_boilerplate (Workshop point_script SDK)',
+      nameEn: 'Source2ZE/cs_script_boilerplate (Workshop point_script SDK)',
+      cat: 'GITHUB REPO',
+      desc: 'TypeScript/JavaScript SDK für CS2 Workshop-Karten (point_script & custom_hud_layout).',
+      descEn: 'TypeScript/JavaScript SDK for CS2 Workshop maps (point_script & custom_hud_layout).',
+      checkPaths: [path.join(cs2Tools, 'cs_script_boilerplate', 'README_LEETED.md')],
+      installVia: 'git clone Source2ZE/cs_script_boilerplate'
+    },
+    {
+      id: 'openprefire',
+      name: 'lengran/OpenPrefirePrac (Anubis 7 Routes / 199 Bot Angles)',
+      nameEn: 'lengran/OpenPrefirePrac (Anubis 7 Routes / 199 Bot Angles)',
+      cat: 'GITHUB REPO',
+      desc: 'Open-Source Prefire-Routen & Bot-Koordinaten (Referenz aus dem NotebookLM Blueprint).',
+      descEn: 'Open-source prefire routes & bot coordinates (referenced in the NotebookLM blueprint).',
+      checkPaths: [path.join(cs2Tools, 'OpenPrefirePrac', 'README_LEETED.md')],
+      installVia: 'git clone lengran/OpenPrefirePrac'
+    },
+    {
+      id: 'psa_lab',
+      name: 'Adiru3/PSA-Source-Engine (Mathematisches Sens-Labor)',
+      nameEn: 'Adiru3/PSA-Source-Engine (Mathematical Sensitivity Lab)',
+      cat: 'GITHUB REPO',
+      desc: 'Objektive Bestimmung der perfekten Maus-Sensitivität (cm/360°) & Tracking-Analyse.',
+      descEn: 'Objective calculation of optimal mouse sensitivity (cm/360°) & tracking analysis.',
+      checkPaths: [path.join(cs2Tools, 'PSA-Source-Engine', 'README_LEETED.md')],
+      installVia: 'git clone Adiru3/PSA-Source-Engine'
+    },
+    {
+      id: 'vrf_viewer',
+      name: 'ValveResourceFormat / Source 2 Viewer (.vpk Decompiler)',
+      nameEn: 'ValveResourceFormat / Source 2 Viewer (.vpk Decompiler)',
+      cat: 'GITHUB REPO',
+      desc: 'Inspektion und Dekompilierung von CS2 .vpk Paketen und .vmap_c Karten.',
+      descEn: 'Inspection and decompilation of CS2 .vpk packages and .vmap_c maps.',
+      checkPaths: [path.join(cs2Tools, 'ValveResourceFormat', 'README_LEETED.md')],
+      installVia: 'git clone ValveResourceFormat'
+    }
+  ];
+
+  return items.map(it => {
+    const foundPath = it.checkPaths.find(p => fs.existsSync(p)) || null;
+    return {
+      id: it.id,
+      name: it.name,
+      nameEn: it.nameEn,
+      cat: it.cat,
+      desc: it.desc,
+      descEn: it.descEn,
+      installed: Boolean(foundPath),
+      path: foundPath,
+      installVia: it.installVia
+    };
+  });
+}
+
+// Erzeuge scharfes 32x32 System-Tray Icon passend zum Theme (Dunkel/Hell Crimson #fa1e4e, Matrix Neon-Lime #b6ff00)
+function createLeetedTrayIcon(theme = 'dark') {
+  const acc = theme === 'matrix' ? '#b6ff00' : '#fa1e4e';
+  const bg  = theme === 'light'  ? '#f6f6f7' : '#08080b';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+    <polygon points="5,1 27,1 31,5 31,27 27,31 5,31 1,27 1,5" fill="${bg}" stroke="${acc}" stroke-width="2.5"/>
+    <circle cx="24.5" cy="7.5" r="3.5" fill="#00D084"/>
+    <path d="M9 7 L9 24 L23 24" fill="none" stroke="${acc}" stroke-width="4" stroke-linecap="square"/>
+  </svg>`;
+  const dataUrl = 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64');
+  let img = nativeImage.createFromDataURL(dataUrl);
+  if (img.isEmpty()) {
+    const pngBase64 = 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAAtSURBVDhPY/hPBAwYqhgYGP4T48D/R48e/ScmHjBg1IBRA0YNGDVgOAwAAAwA794f4b1R9sAAAAAASUVORK5CYII=';
+    img = nativeImage.createFromDataURL('data:image/png;base64,' + pngBase64);
+  }
+  return img;
+}
+
+// Deaktiviert STRG + / STRG - / STRG 0 / Pinch-Zoom auf einem BrowserWindow & setzt gespeicherten Chromium-Zoomlevel sofort auf 0 zurück!
+function lockKeyboardAndPinchZoom(bw) {
+  if (!bw || bw.isDestroyed()) return;
+  bw.webContents.setZoomLevel(0);
+  bw.webContents.setVisualZoomLevelLimits(1, 1).catch(() => {});
+  bw.webContents.on('before-input-event', (event, input) => {
+    if (input.control || input.meta) {
+      const k = (input.key || '').toLowerCase();
+      const c = (input.code || '');
+      if (
+        k === '+' || k === '-' || k === '=' || k === '_' || k === '0' ||
+        c === 'Equal' || c === 'Minus' || c === 'Digit0' ||
+        c === 'NumpadAdd' || c === 'NumpadSubtract' || c === 'Numpad0'
+      ) {
+        event.preventDefault();
+      }
+    }
+  });
+  bw.webContents.on('zoom-changed', (event) => {
+    event.preventDefault();
+  });
+}
+
+// Passt die Darstellung des Hauptfensters automatisch an die Fenstergröße an (und überschreibt jeden alten STRG - Zoom!)
+function autoScaleMainWindow() {
+  if (!win || win.isDestroyed()) return;
+  const [w, h] = win.getContentSize();
+  if (!w || !h) return;
+  // Jeden in Chromium gespeicherten per-host ZoomLevel (von früherem STRG -) auf 0 zurücksetzen!
+  win.webContents.setZoomLevel(0);
+  // Ab 1020x660 füllt das fluide CSS-Grid (100vw x 100vh) das gesamte Fenster 1:1 scharf aus;
+  // nur bei extrem kleinen Fenstern (< 1020x660) wird proportional herunterskaliert.
+  let factor = 1.0;
+  if (w < 1020 || h < 660) {
+    factor = Math.max(0.76, Math.min(1.0, Number(Math.min(w / 1020, h / 660).toFixed(3))));
+  }
+  win.webContents.setZoomFactor(factor);
+}
+
+// Erstellt das grafische DkZ_LEETED Tray-Popup-Fenster unten rechts in der Startleiste
+function ensureGraphicalTrayWindow() {
+  if (trayWin && !trayWin.isDestroyed()) return trayWin;
+  trayWin = new BrowserWindow({
+    width: 396,
+    height: 615,
+    frame: false,
+    resizable: false,
+    movable: false,
+    minimizable: false,
+    maximizable: false,
+    skipTaskbar: true,
+    alwaysOnTop: true,
+    show: false,
+    backgroundColor: '#060608',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false
+    }
+  });
+  lockKeyboardAndPinchZoom(trayWin);
+  trayWin.loadFile(path.join(__dirname, 'renderer', 'tray.html'));
+  trayWin.on('blur', () => {
+    if (trayWin && !trayWin.isDestroyed() && trayWin.isVisible()) {
+      trayWin.hide();
+    }
+  });
+  trayWin.webContents.on('did-finish-load', () => {
+    trayWin.webContents.setZoomFactor(1.0);
+    broadcastTrayState();
+  });
+  return trayWin;
+}
+
+function showGraphicalTrayMenu() {
+  const tw = ensureGraphicalTrayWindow();
+  const cursor = screen.getCursorScreenPoint();
+  const display = screen.getDisplayNearestPoint(cursor);
+  const wa = display.workArea;
+  const [w, h] = tw.getSize();
+
+  // Positioniere direkt über der Startleiste am Mauszeiger / Tray-Icon
+  let x = Math.round(cursor.x - w + 28);
+  let y = Math.round(cursor.y - h - 10);
+  if (x < wa.x + 8) x = wa.x + 8;
+  if (x + w > wa.x + wa.width - 8) x = wa.x + wa.width - w - 8;
+  if (y < wa.y + 8) y = wa.y + 8;
+  if (y + h > wa.y + wa.height - 6) y = wa.y + wa.height - h - 6;
+
+  tw.setPosition(x, y, false);
+  broadcastTrayState();
+  tw.show();
+  tw.focus();
+}
+
+function triggerDisplaySwitch(modeNum) {
+  const script = displayEnginePath();
+  if (fs.existsSync(script)) {
+    spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script, modeNum], { windowsHide: false });
+    sendToUI({ type: 'raw', text: `[DISPLAY-SWITCH] Modus ${modeNum === '1' ? 'GAMING (Nur BenQ 143Hz Stretch)' : 'ARBEIT (Beide Monitore)'} ausgeführt.` });
+  }
+}
+
+function startLeetermWebServer() {
+  if (leetermServerHandle) return;
+  try {
+    const candidates = [
+      path.join(__dirname, 'scripts', 'leeterm-server.js'),
+      path.join(process.resourcesPath || '', 'scripts', 'leeterm-server.js')
+    ];
+    const srvFile = candidates.find(p => p && fs.existsSync(p));
+    if (!srvFile) return;
+    const { startServer } = require(srvFile);
+    startServer({
+      port: 1337,
+      onAction: (target, payload) => {
+        if (target === 'discord_pip') { openDiscordPiP(); return 'Discord PiP opened'; }
+        if (target === 'teamspeak') { runEngine('teamspeak_action', '', currentRate); return 'TeamSpeak action started'; }
+        if (target === 'server_picker') { return openServerPicker(); }
+        if (target === 'cs2_clean') { openDirectTarget('clean_start_cs2'); return 'CS2 Clean Start launched'; }
+        if (target === 'gamemode') {
+          handleGameModeToggle(Boolean(payload && payload.active), Boolean(payload && payload.withCs2));
+          return payload && payload.active ? 'GAME MODE activated' : 'GAME MODE deactivated';
+        }
+        return null;
+      }
+    }).then((res) => {
+      leetermServerHandle = res;
+      if (res && !res.error) {
+        sendToUI({ type: 'raw', text: '[LEETERM[WEB]™*] Server aktiv auf http://127.0.0.1:1337' });
+      }
+    });
+  } catch (_) {}
+}
+
+function openDiscordPiP() {
+  if (discordWin && !discordWin.isDestroyed()) {
+    if (discordWin.isMinimized()) discordWin.restore();
+    discordWin.show();
+    discordWin.focus();
+    return;
+  }
+  discordWin = new BrowserWindow({
+    width: 430,
+    height: 700,
+    minWidth: 340,
+    minHeight: 460,
+    alwaysOnTop: true,
+    autoHideMenuBar: true,
+    backgroundColor: '#060608',
+    title: 'LEETED™ Discord PiP',
+    webPreferences: {
+      partition: 'persist:leeted_discord',
+      contextIsolation: true,
+      nodeIntegration: false
+    }
+  });
+  discordWin.setMenu(null);
+  discordWin.loadURL('https://discord.com/app');
+  discordWin.on('close', (e) => {
+    if (!isAppQuitting) {
+      e.preventDefault();
+      discordWin.minimize();
+    }
+  });
+  sendToUI({ type: 'raw', text: '[DISCORD PiP] Always-On-Top Fenster geoeffnet (Klick auf X minimiert nur!).' });
+}
+
+function openServerPicker() {
+  const candidates = [
+    path.join('C:\\Users\\BAZE²\\Desktop\\LEETED_Setup_v1.33.7.77\\assets', 'CS2ServerPicker.exe'),
+    path.join('C:\\Users\\BAZE²\\Desktop\\CS2-ProGaming-Optimizer\\assets', 'CS2ServerPicker.exe'),
+    path.join('C:\\Users\\BAZE²\\Desktop\\server-picker-x-main', 'CS2ServerPicker.exe'),
+    'C:\\Users\\BAZE²\\Desktop\\server-picker-x-main'
+  ];
+  const found = candidates.find(p => fs.existsSync(p));
+  if (found) {
+    shell.openPath(found);
+    sendToUI({ type: 'raw', text: '[SERVER PICKER] Gestartet: ' + found });
+    return 'Server Picker launched: ' + found;
+  }
+  sendToUI({ type: 'raw', text: '[SERVER PICKER] Nicht gefunden unter assets/server-picker-x-main.' });
+  return 'Not found';
+}
+
+function openLeetermWeb(route = '') {
+  const cleanRoute = route && route.startsWith('/') ? route : (route ? '/' + route : '');
+  const targetUrl = 'http://127.0.0.1:1337' + cleanRoute;
+  if (gameModeWin && !gameModeWin.isDestroyed()) {
+    if (leetermWebWin && !leetermWebWin.isDestroyed()) {
+      leetermWebWin.loadURL(targetUrl);
+      leetermWebWin.show();
+      leetermWebWin.focus();
+      return;
+    }
+    leetermWebWin = new BrowserWindow({
+      width: 1180,
+      height: 760,
+      autoHideMenuBar: true,
+      backgroundColor: '#060608',
+      title: 'LEETERM[WEB]™* (:1337)',
+      webPreferences: { contextIsolation: true, nodeIntegration: false }
+    });
+    leetermWebWin.setMenu(null);
+    leetermWebWin.loadURL(targetUrl);
+    leetermWebWin.on('closed', () => { leetermWebWin = null; });
+    return;
+  }
+  shell.openExternal(targetUrl);
+}
+
+function handleGameModeToggle(enable, withCs2) {
+  if (enable) {
+    gameModeAllowClose = false;
+    if (withCs2) {
+      const psClean = 'C:\\DEVKiTZ\\04_SYSTEM\\startup\\dkz-cs2-clean-start.ps1';
+      if (fs.existsSync(psClean)) {
+        spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', psClean, '-GameMode'], { windowsHide: true, detached: true }).unref();
+      } else {
+        runEngine('gamemode_on', '', currentRate);
+      }
+    } else {
+      runEngine('gamemode_on', '', currentRate);
+    }
+    if (gameModeWin && !gameModeWin.isDestroyed()) {
+      gameModeWin.show();
+      gameModeWin.focus();
+    } else {
+      gameModeWin = new BrowserWindow({
+        fullscreen: true,
+        frame: false,
+        alwaysOnTop: false,
+        closable: false,
+        minimizable: false,
+        backgroundColor: '#060608',
+        title: 'LEETED™ GAME MODE',
+        webPreferences: {
+          preload: path.join(__dirname, 'preload.js'),
+          contextIsolation: true,
+          nodeIntegration: false
+        }
+      });
+      gameModeWin.setMenu(null);
+      gameModeWin.loadFile(path.join(__dirname, 'renderer', 'gamemode.html'));
+      gameModeWin.on('close', (e) => {
+        if (!gameModeAllowClose && !isAppQuitting) {
+          e.preventDefault();
+        }
+      });
+      gameModeWin.on('closed', () => { gameModeWin = null; });
+    }
+    sendToUI({ type: 'gamemode', active: true, text: 'GAME MODE gestartet (Explorer & Browser beendet, Whitelist geschuetzt).' });
+  } else {
+    gameModeAllowClose = true;
+    runEngine('gamemode_off', '', currentRate);
+    if (leetermWebWin && !leetermWebWin.isDestroyed()) {
+      leetermWebWin.destroy();
+      leetermWebWin = null;
+    }
+    if (gameModeWin && !gameModeWin.isDestroyed()) {
+      try { gameModeWin.setClosable(true); } catch (_) {}
+      gameModeWin.destroy();
+      gameModeWin = null;
+    }
+    if (win && !win.isDestroyed()) {
+      win.show();
+      win.focus();
+    }
+    sendToUI({ type: 'gamemode', active: false, text: 'GAME MODE beendet (Windows Explorer wiederhergestellt).' });
+  }
+}
+
+app.whenReady().then(() => {
+  startLeetermWebServer();
+  const primaryWa = screen.getPrimaryDisplay().workAreaSize;
+  const initW = Math.min(1280, Math.max(980, Math.round(primaryWa.width * 0.88)));
+  const initH = Math.min(840, Math.max(660, Math.round(primaryWa.height * 0.88)));
+
+  win = new BrowserWindow({
+    width: initW,
+    height: initH,
+    minWidth: 860,
+    minHeight: 560,
+    frame: false,
+    show: false,
+    backgroundColor: '#060608',
+    title: 'LEETED R14 PRO [1.33.007.77*_testphase-001[ALPHA] · Release Jan 2027: 1.33.007.77*] — LEETED™ | Eine DkZ™ Entwicklung.',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false
+    }
+  });
+
+  // Entferne Standard-Menü (damit Electron keine ZoomIn/ZoomOut Accelerators auf STRG +/- registriert)
+  win.setMenu(null);
+  lockKeyboardAndPinchZoom(win);
+  win.on('resize', () => autoScaleMainWindow());
+  win.on('maximize', () => setTimeout(autoScaleMainWindow, 30));
+  win.on('unmaximize', () => setTimeout(autoScaleMainWindow, 30));
+  win.webContents.on('did-finish-load', () => {
+    autoScaleMainWindow();
+  });
+  win.once('ready-to-show', () => {
+    win.show();
+    win.maximize();
+    win.focus();
+    autoScaleMainWindow();
+  });
+
+  win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+  win.show();
+  win.maximize();
+  ensureGraphicalTrayWindow();
+
+  // UNZERSTÖRBAR: Klick auf X oder Alt+F4 schließt NICHT, sondern legt es rechts unten in den System-Tray!
+  win.on('close', (e) => {
+    e.preventDefault();
+    win.hide();
+    if (tray) {
+      tray.displayBalloon({
+        title: currentLang === 'en' ? 'LEETED Setup v1.33.7.77 PRO (System Tray Active)' : 'LEETED Setup v1.33.7.77 PRO (Taskleiste Aktiv)',
+        content: currentLang === 'en'
+          ? 'Running unclosably in the background! Right-click the tray icon for the graphical DkZ_LEETED quick menu.'
+          : 'Läuft unzerstörbar im Hintergrund! Rechtsklick auf das Tray-Icon öffnet das grafische DkZ_LEETED Schnellmenü.'
+      });
+    }
+  });
+
+  tray = new Tray(createLeetedTrayIcon(currentTheme));
+  // Linksklick: Hauptfenster zeigen/fokussieren
+  tray.on('click', () => {
+    if (!win) return;
+    if (win.isVisible()) {
+      win.focus();
+    } else {
+      win.show();
+      win.focus();
+    }
+  });
+  // Rechtsklick: Grafisches DkZ_LEETED Menü unten in der Startleiste öffnen!
+  tray.on('right-click', () => {
+    showGraphicalTrayMenu();
+  });
+  broadcastTrayState();
+
+  // Starte automatische System-Analyse & Crash-Safe Git-Vault Resume beim Start
+  setTimeout(() => {
+    runGitVault('status');
+    runEngine('analyze', '', currentRate);
+  }, 800);
+
+  // 4-Sekunden Kernel Mouse 1:1 Watchdog (verhindert 100%, dass Mausbeschleunigung je wieder angeht!)
+  setInterval(() => {
+    runEngine('mouse_watchdog', '', currentRate);
+  }, 4000);
+});
+
+ipcMain.on('vault-action', (_, payload) => {
+  runGitVault((payload && payload.action) || 'status', payload || {});
+});
+
+ipcMain.on('run', (_, payload) => {
+  runEngine(payload.mode, payload.include || '', payload.rate || currentRate, payload);
+});
+
+ipcMain.on('sync-ui-state', (_, st) => {
+  if (!st) return;
+  if (st.theme && st.theme !== currentTheme) {
+    currentTheme = st.theme;
+  }
+  if (st.lang && st.lang !== currentLang) {
+    currentLang = st.lang;
+  }
+  broadcastTrayState();
+  if (win && !win.isDestroyed() && st.fromTray) {
+    win.webContents.send('engine', { type: 'ui_sync', theme: currentTheme, lang: currentLang });
+  }
+});
+
+ipcMain.on('tray-action', (_, payload) => {
+  if (!payload) return;
+  const act = payload.action;
+  if (act === 'open-main') {
+    if (trayWin && !trayWin.isDestroyed()) trayWin.hide();
+    if (win) { win.show(); win.focus(); }
+  } else if (act === 'close-tray') {
+    if (trayWin && !trayWin.isDestroyed()) trayWin.hide();
+  } else if (act === 'set-rate') {
+    currentRate = payload.rate || 'LOW';
+    runEngine('rate_live', '', currentRate);
+    broadcastTrayState();
+  } else if (act === 'calibrate-ttl') {
+    runEngine('ttl_calibrate', '', currentRate);
+  } else if (act === 'set-ttl') {
+    currentTTL = Number(payload.ttl || 58);
+    runEngine('ttl_set', '', currentRate, { customTTL: currentTTL });
+    broadcastTrayState();
+  } else if (act === 'set-threads') {
+    currentThreads = Number(payload.threads || 12);
+    runEngine('threads_set', '', currentRate, { threads: currentThreads });
+    broadcastTrayState();
+  } else if (act === 'set-pin') {
+    isPinFixed = Boolean(payload.pinned);
+    runEngine('pin_set', '', currentRate, { pinned: isPinFixed ? 1 : 0 });
+    broadcastTrayState();
+  } else if (act === 'toggle-aot') {
+    isAlwaysOnTop = !isAlwaysOnTop;
+    if (win) win.setAlwaysOnTop(isAlwaysOnTop, 'screen-saver');
+    sendToUI({ type: 'window_pin', alwaysOnTop: isAlwaysOnTop });
+    broadcastTrayState();
+  } else if (act === 'display-switch') {
+    triggerDisplaySwitch(String(payload.mode || '1'));
+    if (trayWin && !trayWin.isDestroyed()) trayWin.hide();
+  } else if (act === 'open-direct') {
+    openDirectTarget(payload.target);
+    if (trayWin && !trayWin.isDestroyed()) trayWin.hide();
+  } else if (act === 'pure-clean') {
+    runEngine('pure_clean', '', currentRate);
+    if (trayWin && !trayWin.isDestroyed()) trayWin.hide();
+  } else if (act === 'set-theme') {
+    currentTheme = payload.theme || 'dark';
+    broadcastTrayState();
+    sendToUI({ type: 'ui_sync', theme: currentTheme, lang: currentLang });
+  } else if (act === 'set-lang') {
+    currentLang = payload.lang || 'de';
+    broadcastTrayState();
+    sendToUI({ type: 'ui_sync', theme: currentTheme, lang: currentLang });
+  }
+});
+
+ipcMain.on('win', (_, payload) => {
+  if (!win) return;
+  const cmd = typeof payload === 'string' ? payload : payload.cmd;
+  if (cmd === 'min') win.minimize();
+  else if (cmd === 'max') win.isMaximized() ? win.unmaximize() : win.maximize();
+  else if (cmd === 'close') {
+    win.hide();
+    if (tray) {
+      tray.displayBalloon({
+        title: currentLang === 'en' ? 'LEETED v1.33.7.77 PRO — Docked in System Tray' : 'LEETED v1.33.7.77 PRO — Im System-Tray verankert',
+        content: currentLang === 'en'
+          ? 'Right-click the LEETED tray icon to open the graphical DkZ_LEETED control menu!'
+          : 'Rechtsklick unten rechts auf das LEETED-Icon öffnet das grafische DkZ_LEETED Steuerungs-Menü!'
+      });
+    }
+  } else if (cmd === 'aot') {
+    isAlwaysOnTop = !isAlwaysOnTop;
+    win.setAlwaysOnTop(isAlwaysOnTop, 'screen-saver');
+    sendToUI({ type: 'window_pin', alwaysOnTop: isAlwaysOnTop });
+    broadcastTrayState();
+  } else if (cmd === 'opacity') {
+    const op = Math.max(0.35, Math.min(1.0, Number(payload.val || 1)));
+    win.setOpacity(op);
+  }
+});
+
+ipcMain.on('open-direct', (_, target) => openDirectTarget(target));
+ipcMain.on('display-switch', (_, mode) => triggerDisplaySwitch(mode));
+ipcMain.handle('get-tools', async () => getToolsCatalog());
+ipcMain.on('launch-tool', (_, id) => {
+  const list = getToolsCatalog();
+  const found = list.find(x => x.id === id);
+  if (found && found.installed && found.path) {
+    shell.openPath(found.path);
+    sendToUI({ type: 'raw', text: (currentLang === 'en' ? '[PROGRAMS] Launched: ' : '[PROGRAMME] Gestartet: ') + found.name + ' (' + found.path + ')' });
+  }
+});
+ipcMain.on('install-tool', (_, id) => {
+  runEngine('install_tool', '', currentRate, { toolId: id });
+});
+ipcMain.on('open-discord-pip', () => openDiscordPiP());
+ipcMain.on('teamspeak-action', () => runEngine('teamspeak_action', '', currentRate));
+ipcMain.on('open-server-picker', () => openServerPicker());
+ipcMain.on('open-leeterm-web', (_, route) => openLeetermWeb(route));
+ipcMain.on('game-mode-toggle', (_, payload) => {
+  const p = payload || {};
+  handleGameModeToggle(Boolean(p.enable), Boolean(p.withCs2));
+});
+
+// Niemals beim Schließen des Fensters beenden — bleibt im System-Tray!
+app.on('window-all-closed', (e) => {
+  if (e && e.preventDefault) e.preventDefault();
+});
+

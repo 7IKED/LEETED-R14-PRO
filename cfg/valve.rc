@@ -1,0 +1,47 @@
+﻿// =============================================================================
+// LEETED™ R14 PRO — VALVE.RC (HAUPTEINSTIEG IM CFG-ROOT · ERSETZT AUTOEXEC.CFG)
+// =============================================================================
+//#info (cfg/valve.rc | Startoptionen: -high -threads 12 +exec valve.rc | autoexec.cfg entfernt)
+//#info (Struktur: cfg/valve.rc -> cfg/leeted/R14.cfg [eigenes R14 Modul ohne LEETED_] -> cfg/user/*.cfg)
+//#info (Ingame-Hilfe: Taste I = Live-Info-Status | ALT + I = Bedienungsanleitung & Setup-Verweise)
+// =============================================================================
+
+// --- LEETED™ SYSTEM-KETTE (alle Dateien in cfg/leeted/ ohne LEETED_ Praefix) ---
+//#info (leeted/14.cfg | Basis-Kette 13_5 -> 13_6 -> 13_7 -> 13_8 -> 13_9)
+exec leeted/14.cfg
+//#info (leeted/ATTAX_ADDON.cfg | ATTAX Schuss-Crosshair Profile axold, ax1, ax2)
+exec leeted/ATTAX_ADDON.cfg
+//#info (attax1 | Start-Initialisierung fuer ATTAX Schuss-Crosshair)
+attax1
+//#info (leeted/Q_SCALE.cfg | Q/SPACE/MOUSE1 Basis-Wrapper, m_yaw 0.022, m_pitch 0.0165)
+exec leeted/Q_SCALE.cfg
+//#info (leeted/DROP_FALLBACK.cfg | CapsLock C4-Drop + Granaten-Fallback)
+exec leeted/DROP_FALLBACK.cfg
+//#info (leeted/CROSS_MENU.cfg | Crosshair-State-Machine & ALT+Pfeiltasten Editor)
+exec leeted/CROSS_MENU.cfg
+//#info (leeted/FEATURES.cfg | R3/R14 opt_* Funktionsschalter-Grundgeruest)
+exec leeted/FEATURES.cfg
+//#info (leeted/MOUSE3.cfg | Mouse3 & Kaufmenue-Besitzerkreis bm_b / bm_e / bm_m)
+exec leeted/MOUSE3.cfg
+//#info (leeted/VOICE_FIX.cfg | Voice-Grundzustand cl_clutch_mode 0)
+exec leeted/VOICE_FIX.cfg
+//#info (leeted/HUD_STATE.cfg | Dynamische HUD-Farben Weiss=1, Rot=6, Spielerfarbe=12)
+exec leeted/HUD_STATE.cfg
+//#info (leeted/RADAR_AUDIO.cfg | Radar 1.15/0.42 + Zoom 1.3/1.0 & Audio-Ducking)
+exec leeted/RADAR_AUDIO.cfg
+//#info (leeted/INPUT_FIX_R6.cfg | Sub-Tick Hold-Reset option_duck_method 0 / option_speed_method 0)
+exec leeted/INPUT_FIX_R6.cfg
+//#info (leeted/OPTIONS.cfg | Basis-Optionen vor User-Override)
+exec leeted/OPTIONS.cfg
+//#info (leeted/CROSS_DEFAULTS.cfg | Crosshair-Startwerte & fix -> exec valve.rc)
+exec leeted/CROSS_DEFAULTS.cfg
+//#info (leeted/R10_HOLD.cfg | E-Hold, CapsLock-Hold & Inspect-Synchronisation)
+exec leeted/R10_HOLD.cfg
+//#info (leeted/R11_input.cfg | Sub-Tick +ctrl_duck / +speed & Basis-Binds)
+exec leeted/R11_input.cfg
+//#info (leeted/R11_1_BUYMENU.cfg | B-Taste Jump+Buymenu Entkopplung)
+exec leeted/R11_1_BUYMENU.cfg
+
+// --- LEETED™ R14 PRO CORE + R14 HELP + USER CROSSHAIRS + USER OPTIONS + R14 INPUT GUARD ---
+//#info (leeted/R14.cfg | Laedt R14_STATE.cfg, R14_HELP.cfg, user_crosshairs.cfg, user_options.cfg, R14_FIXED_INPUT.cfg)
+exec leeted/R14.cfg

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LEETED™ GAME MODE — EXPLORER &amp; BLOAT SUSPENDED</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112.5,700..900&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060608;
+  --surface-1: #0e0e10;
+  --surface-2: #15151a;
+  --fg-1: #f6f6f7;
+  --fg-2: #c9c9d0;
+  --fg-3: #828290;
+  --accent: #fa1e4e;
+  --ok: #00d084;
+  --warn: #ffb800;
+  --border-1: rgba(255, 255, 255, .10);
+  --border-2: rgba(250, 30, 78, .50);
+  --cut: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  --cut-s: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--fg-1);
+  font-family: 'Inter', system-ui, sans-serif;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  user-select: none;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(250, 30, 78, .15), transparent 45%),
+    radial-gradient(circle at 80% 80%, rgba(0, 208, 132, .08), transparent 45%);
+}
+.mono { font-family: 'JetBrains Mono', monospace; }
+.disp { font-family: 'Archivo', sans-serif; font-stretch: 125%; text-transform: uppercase; letter-spacing: .05em; }
+.shell {
+  position: relative;
+  width: min(860px, 92vw);
+  background: var(--surface-1);
+  clip-path: var(--cut);
+  box-shadow: inset 0 0 0 1px var(--border-2), 0 0 42px rgba(250, 30, 78, .22);
+  padding: 32px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  background: rgba(250, 30, 78, .15);
+  box-shadow: inset 0 0 0 1px var(--border-2);
+  clip-path: var(--cut-s);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+h1 { font-size: clamp(24px, 3.4vw, 38px); margin-bottom: 10px; }
+p { color: var(--fg-2); font-size: 13.5px; line-height: 1.55; margin-bottom: 20px; }
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.tile {
+  background: var(--surface-2);
+  clip-path: var(--cut-s);
+  box-shadow: inset 0 0 0 1px var(--border-1);
+  padding: 12px;
+}
+.tile span { font-size: 10px; color: var(--fg-3); display: block; }
+.tile b { font-size: 13px; color: var(--ok); display: block; margin-top: 4px; }
+.tools-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.btn {
+  border: 0;
+  cursor: pointer;
+  padding: 10px 16px;
+  font-family: 'Archivo', sans-serif;
+  font-stretch: 112%;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  background: var(--surface-2);
+  color: var(--fg-1);
+  clip-path: var(--cut-s);
+  box-shadow: inset 0 0 0 1px var(--border-1);
+  transition: transform .12s ease, box-shadow .16s ease;
+}
+.btn:hover { box-shadow: inset 0 0 0 1px var(--border-2); transform: translateY(-1px); }
+.btn.exit {
+  width: 100%;
+  padding: 16px 22px;
+  font-size: 15px;
+  background: var(--accent);
+  color: #060608;
+  box-shadow: 0 0 24px rgba(250, 30, 78, .55);
+}
+.btn.exit:hover { filter: brightness(1.08); }
+.log-strip {
+  margin-top: 14px;
+  padding: 10px 12px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--border-1);
+  font-size: 11px;
+  color: var(--fg-2);
+}
+</style>
+</head>
+<body>
+<main class="shell">
+  <div class="badge mono"><span class="dot"></span> LEETED™ GAME MODE AKTIV · 1.33.007.77*_testphase-001[ALPHA]</div>
+  <h1 class="disp">ISOLATED PRO-GAMING SHELL</h1>
+  <p>
+    Windows Explorer (`explorer.exe`), Web-Browser und Hintergrund-Bloat wurden kontrolliert beendet.
+    Windows-Kernprozesse, deine Autostart-Whitelist, Steam, CS2, Discord, TeamSpeak, VPN und LEETED™ bleiben aktiv.
+    Dieses Overlay bleibt verriegelt bis zum Klick auf den Beenden-Button.
+  </p>
+
+  <section class="status-grid mono">
+    <div class="tile"><span>DESKTOP SHELL</span><b>EXPLORER BEENDET</b></div>
+    <div class="tile"><span>SCHUTZ-WHITELIST</span><b>STEAM · CS2 · AUTOSTART OK</b></div>
+    <div class="tile"><span>NT KERNEL / RAM</span><b>0.5ms TIMER · PURGED</b></div>
+  </section>
+
+  <section class="tools-row">
+    <button type="button" class="btn" id="btnGmDiscord">Discord PiP</button>
+    <button type="button" class="btn" id="btnGmTs3">TeamSpeak 3</button>
+    <button type="button" class="btn" id="btnGmPicker">CS2 Server Picker</button>
+    <button type="button" class="btn" id="btnGmTaktik">Taktik-Board</button>
+    <button type="button" class="btn" id="btnGmWeb">LEETERM[WEB]™* (:1337)</button>
+  </section>
+
+  <button type="button" class="btn exit disp" id="btnExitGameMode">
+    GAME MODE BEENDEN &amp; EXPLORER STARTEN
+  </button>
+
+  <div class="log-strip mono" id="gmLog">Status: Bereit · Warte auf CS2 / Benutzer-Steuerung.</div>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  let allowExit = false;
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' || (e.altKey && e.key === 'F4')) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+  window.addEventListener('beforeunload', (e) => {
+    if (!allowExit) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+
+  const logEl = document.getElementById('gmLog');
+  document.getElementById('btnGmDiscord').addEventListener('click', () => {
+    if (window.leeted && window.leeted.openDiscordPiP) window.leeted.openDiscordPiP();
+    logEl.textContent = 'Discord PiP-Fenster aktiviert.';
+  });
+  document.getElementById('btnGmTs3').addEventListener('click', () => {
+    if (window.leeted && window.leeted.teamSpeakAction) window.leeted.teamSpeakAction();
+    logEl.textContent = 'TeamSpeak 3 Client wird geprueft/gestartet.';
+  });
+  document.getElementById('btnGmPicker').addEventListener('click', () => {
+    if (window.leeted && window.leeted.openServerPicker) window.leeted.openServerPicker();
+    logEl.textContent = 'CS2 Server Picker wird gestartet.';
+  });
+  document.getElementById('btnGmTaktik').addEventListener('click', () => {
+    if (window.leeted && window.leeted.openLeetermWeb) window.leeted.openLeetermWeb('/taktik.html');
+    logEl.textContent = 'Taktik-Board wird im internen Overlay-Fenster geoeffnet.';
+  });
+  document.getElementById('btnGmWeb').addEventListener('click', () => {
+    if (window.leeted && window.leeted.openLeetermWeb) window.leeted.openLeetermWeb('/');
+    logEl.textContent = 'LEETERM[WEB]™* (:1337) wird geoeffnet.';
+  });
+  document.getElementById('btnExitGameMode').addEventListener('click', () => {
+    allowExit = true;
+    logEl.textContent = 'GAME MODE wird beendet · Windows Explorer wird neu gestartet...';
+    if (window.leeted && window.leeted.gameMode) {
+      window.leeted.gameMode(false, false);
+    }
+  });
+})();
+</script>
+</body>
+</html>
