@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>LEETED™ Taktik-Board v2.0 | 7 CS2 Maps · Canvas · setpos · IGL Economy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112.5,600..800;125,700..900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root,
+[data-theme="dark"] {
+  --bg: #060608;
+  --surface-1: #0e0e10;
+  --surface-2: #15151b;
+  --fg-1: #f6f6f7;
+  --fg-2: #c9c9d0;
+  --fg-3: #838392;
+  --accent: #fa1e4e;
+  --accent-ink: #fa1e4e;
+  --acc-rgb: 250, 30, 78;
+  --glow: 0 0 18px rgba(250, 30, 78, .48);
+  --ok: #00d084;
+  --warn: #ffb800;
+  --err: #ff3b5c;
+  --info: #55acee;
+  --border-1: rgba(255, 255, 255, .10);
+  --border-2: rgba(250, 30, 78, .44);
+  --cut: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  --cut-s: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  --map-wall: #242632;
+  --map-lane: #121319;
+  --map-site: rgba(250, 30, 78, .15);
+}
+[data-theme="light"] {
+  --bg: #f6f6f7;
+  --surface-1: #ffffff;
+  --surface-2: #ececf1;
+  --fg-1: #0e0e10;
+  --fg-2: #2c2c35;
+  --fg-3: #646472;
+  --accent: #fa1e4e;
+  --accent-ink: #c80a36;
+  --acc-rgb: 200, 10, 54;
+  --glow: 0 0 14px rgba(250, 30, 78, .25);
+  --border-1: rgba(14, 14, 16, .14);
+  --border-2: rgba(200, 10, 54, .45);
+  --map-wall: #c6c8d4;
+  --map-lane: #e2e3ea;
+  --map-site: rgba(200, 10, 54, .12);
+}
+[data-theme="matrix"] {
+  --bg: #060608;
+  --surface-1: #0e0e10;
+  --surface-2: #121510;
+  --fg-1: #f6f6f7;
+  --fg-2: #c9c9d0;
+  --fg-3: #839a6d;
+  --accent: #b6ff00;
+  --accent-ink: #b6ff00;
+  --acc-rgb: 182, 255, 0;
+  --glow: 0 0 22px rgba(182, 255, 0, .72), 0 0 4px rgba(230, 255, 90, .85);
+  --border-1: rgba(182, 255, 0, .18);
+  --border-2: rgba(182, 255, 0, .55);
+  --map-wall: #22291c;
+  --map-lane: #11150e;
+  --map-site: rgba(182, 255, 0, .14);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: var(--bg);
+  color: var(--fg-1);
+  font-family: 'Inter', system-ui, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+.mono { font-family: 'JetBrains Mono', monospace; }
+.lt-disp { font-family: 'Archivo', sans-serif; font-stretch: 125%; text-transform: uppercase; letter-spacing: .04em; }
+.lt-eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: .13em; text-transform: uppercase; color: var(--accent-ink); }
+.lt-eyebrow::before { content: "// "; opacity: .8; }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+  background: color-mix(in srgb, var(--surface-1) 94%, transparent);
+  backdrop-filter: blur(10px);
+  box-shadow: inset 0 -1px 0 var(--border-2);
+}
+.brand-row { display: flex; align-items: center; gap: 10px; }
+.controls-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.lt-seg {
+  display: inline-flex;
+  background: var(--surface-2);
+  padding: 3px;
+  clip-path: var(--cut-s);
+  box-shadow: inset 0 0 0 1px var(--border-1);
+}
+.lt-seg button {
+  border: 0;
+  background: transparent;
+  color: var(--fg-2);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 9px;
+  cursor: pointer;
+  clip-path: var(--cut-s);
+}
+.lt-seg button.on { background: var(--accent); color: #060608; box-shadow: var(--glow); }
+
+.lt-btn {
+  border: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  font-family: 'Archivo', sans-serif;
+  font-stretch: 112%;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  background: var(--surface-2);
+  color: var(--fg-1);
+  clip-path: var(--cut-s);
+  box-shadow: inset 0 0 0 1px var(--border-1);
+  text-decoration: none;
+  transition: transform .12s ease, box-shadow .15s ease;
+}
+.lt-btn:hover { box-shadow: inset 0 0 0 1px var(--border-2); transform: translateY(-1px); }
+.lt-btn.on, .lt-btn.pri { background: var(--accent); color: #060608; box-shadow: var(--glow); }
+.lt-btn.ok { color: var(--ok); box-shadow: inset 0 0 0 1px rgba(0, 208, 132, .45); }
+
+.workspace {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr) 340px;
+  gap: 12px;
+  padding: 12px 16px 26px;
+  max-width: 1680px;
+  margin: 0 auto;
+}
+@media (max-width: 1180px) { .workspace { grid-template-columns: 1fr; } }
+
+.card {
+  contain: content;
+  background: var(--surface-1);
+  clip-path: var(--cut);
+  box-shadow: inset 0 0 0 1px var(--border-1);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.map-list { display: grid; gap: 6px; }
+.map-btn {
+  width: 100%;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  padding: 9px 12px;
+  background: var(--surface-2);
+  color: var(--fg-1);
+  clip-path: var(--cut-s);
+  box-shadow: inset 0 0 0 1px var(--border-1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'Archivo', sans-serif;
+  font-stretch: 112%;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.map-btn.on { background: rgba(var(--acc-rgb), .18); box-shadow: inset 0 0 0 1px var(--border-2); color: var(--accent-ink); }
+.map-btn span:last-child { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--fg-3); }
+
+/* Center Tactical Board */
+.tool-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.swatch {
+  width: 22px;
+  height: 22px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  clip-path: var(--cut-s);
+}
+.swatch.on { border-color: var(--fg-1); transform: scale(1.1); }
+
+.board-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 740px;
+  margin: 0 auto;
+  background: var(--bg);
+  clip-path: var(--cut);
+  box-shadow: inset 0 0 0 1px var(--border-2);
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+}
+.board-stage svg.map-radar {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.board-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+.tokens-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tok {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  margin-left: -14px;
+  margin-top: -14px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: grab;
+  pointer-events: auto;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .75), inset 0 0 0 2px rgba(255, 255, 255, .65);
+}
+.tok:active { cursor: grabbing; transform: scale(1.12); }
+.tok.t { background: #ffb800; color: #060608; }
+.tok.ct { background: #55acee; color: #060608; }
+.tok.c4 { background: #fa1e4e; color: #ffffff; border-radius: 4px; width: 30px; height: 22px; margin-left: -15px; margin-top: -11px; }
+
+/* Lineups, Economy, Timer */
+.lineup-list { display: grid; gap: 7px; max-height: 260px; overflow-y: auto; padding-right: 3px; }
+.lineup-item {
+  contain: content;
+  background: var(--surface-2);
+  clip-path: var(--cut-s);
+  box-shadow: inset 0 0 0 1px var(--border-1);
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.lineup-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
+.lineup-tag { font-size: 10px; padding: 2px 6px; background: rgba(var(--acc-rgb), .16); color: var(--accent-ink); }
+.setpos-code {
+  font-size: 10px;
+  color: var(--ok);
+  background: var(--bg);
+  padding: 5px 7px;
+  word-break: break-all;
+  box-shadow: inset 0 0 0 1px var(--border-1);
+}
+
+.eco-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.eco-box {
+  background: var(--surface-2);
+  clip-path: var(--cut-s);
+  box-shadow: inset 0 0 0 1px var(--border-1);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.eco-num {
+  width: 100%;
+  background: var(--bg);
+  color: var(--fg-1);
+  border: 0;
+  padding: 6px 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  box-shadow: inset 0 0 0 1px var(--border-1);
+}
+.timer-box {
+  background: var(--surface-2);
+  clip-path: var(--cut-s);
+  box-shadow: inset 0 0 0 1px var(--border-2);
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+}
+.clock { font-size: 28px; font-weight: 800; letter-spacing: .04em; color: var(--fg-1); }
+.clock.warn { color: var(--warn); }
+.clock.crit { color: var(--err); }
+
+.strat-list { display: grid; gap: 6px; max-height: 150px; overflow-y: auto; }
+.strat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 9px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--border-1);
+  font-size: 11.5px;
+}
+.toast {
+  position: fixed;
+  top: 66px;
+  right: 18px;
+  z-index: 90;
+  padding: 9px 14px;
+  background: var(--surface-1);
+  clip-path: var(--cut-s);
+  box-shadow: inset 0 0 0 1px var(--border-2), var(--glow);
+  font-size: 11.5px;
+  display: none;
+}
+</style>
+</head>
+<body>
+<div class="toast mono" id="toastMsg"></div>
+
+<header class="topbar">
+  <div class="brand-row">
+    <a class="lt-btn" href="./index.html" title="Zurueck zu LEETERM[WEB]™*">← LEETERM[WEB]™*</a>
+    <div>
+      <div class="lt-disp" style="font-size:17px;font-weight:800;">LEETED™ TAKTIK-BOARD v2.0</div>
+      <div class="mono" style="font-size:10px;color:var(--fg-3);">7 ACTIVE CS2 MAPS · CANVAS · PRO SETPOS LINEUPS · IGL ECONOMY &amp; C4 TIMER</div>
+    </div>
+  </div>
+  <div class="controls-row">
+    <div class="lt-seg" id="themeSeg">
+      <button type="button" class="on" data-th="dark">Dunkel</button>
+      <button type="button" data-th="light">Hell</button>
+      <button type="button" data-th="matrix">Matrix</button>
+    </div>
+    <button type="button" class="lt-btn" id="btnSoundTick">AUDIO TICK · EIN</button>
+    <button type="button" class="lt-btn ok" id="btnCopyPrac">PRAC CONFIG KOPIEREN</button>
+  </div>
+</header>
+
+<main class="workspace">
+  <!-- LEFT SIDEBAR: MAPS & STRATBOOK -->
+  <aside class="card">
+    <div class="lt-eyebrow">ACTIVE DUTY MAP POOL (7)</div>
+    <div class="map-list" id="mapList"></div>
+
+    <div id="nukeFloorWrap" style="display:none;">
+      <div class="lt-eyebrow" style="margin-bottom:6px;">NUKE EBENE</div>
+      <div class="lt-seg" style="width:100%;" id="nukeFloorSeg">
+        <button type="button" class="on" data-floor="upper" style="flex:1;">UPPER (A)</button>
+        <button type="button" data-floor="lower" style="flex:1;">LOWER (B)</button>
+      </div>
+    </div>
+
+    <div class="lt-eyebrow">STRATBOOK SPEICHER (LOCALSTORAGE)</div>
+    <div style="display:flex;gap:6px;">
+      <input type="text" class="eco-num" id="stratNameInput" placeholder="Strat-Name (z.B. A-Split)">
+      <button type="button" class="lt-btn pri" id="btnSaveStrat">SAVE</button>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button type="button" class="lt-btn" id="btnExportJson" style="flex:1;">JSON EXPORT</button>
+      <label class="lt-btn" style="flex:1;justify-content:center;">
+        JSON IMPORT<input type="file" id="inpImportJson" accept=".json" style="display:none;">
+      </label>
+    </div>
+    <div class="strat-list" id="stratList"></div>
+  </aside>
+
+  <!-- CENTER: INTERACTIVE RADAR & DRAWING BOARD -->
+  <section class="card">
+    <div class="tool-strip">
+      <div class="lt-seg" id="toolSeg">
+        <button type="button" class="on" data-tool="pen">Stift</button>
+        <button type="button" data-tool="arrow">Pfeil</button>
+        <button type="button" data-tool="line">Linie</button>
+        <button type="button" data-tool="smoke">Smoke</button>
+        <button type="button" data-tool="flash">Flash</button>
+        <button type="button" data-tool="molo">Molotov</button>
+        <button type="button" data-tool="he">HE</button>
+        <button type="button" data-tool="text">Text</button>
+      </div>
+      <div style="display:flex;gap:5px;align-items:center;" id="swatchGroup">
+        <button type="button" class="swatch on" data-col="#fa1e4e" style="background:#fa1e4e" title="Accent"></button>
+        <button type="button" class="swatch" data-col="#ffb800" style="background:#ffb800" title="T Gold"></button>
+        <button type="button" class="swatch" data-col="#55acee" style="background:#55acee" title="CT Cyan"></button>
+        <button type="button" class="swatch" data-col="#cbd5e1" style="background:#cbd5e1" title="Smoke"></button>
+        <button type="button" class="swatch" data-col="#b6ff00" style="background:#b6ff00" title="Matrix"></button>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:6px;">
+        <button type="button" class="lt-btn" id="btnUndo">Undo</button>
+        <button type="button" class="lt-btn" id="btnClearDraw">Clear</button>
+        <button type="button" class="lt-btn" id="btnResetTokens">Reset Spieler</button>
+      </div>
+    </div>
+
+    <div class="board-stage" id="boardStage">
+      <svg class="map-radar" id="mapRadarSvg" viewBox="0 0 1000 1000"></svg>
+      <canvas id="drawCanvas" width="1000" height="1000"></canvas>
+      <div class="tokens-layer" id="tokensLayer"></div>
+    </div>
+  </section>
+
+  <!-- RIGHT SIDEBAR: PRO SETPOS LINEUPS, ECONOMY, IGL TIMER -->
+  <aside class="card">
+    <div>
+      <div class="lt-eyebrow">IGL ROUND &amp; C4 BOMB TIMER</div>
+      <div class="timer-box mono" style="margin-top:6px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <span style="font-size:11px;color:var(--fg-3);" id="timerModeLabel">RUNDENZEIT (1:55)</span>
+          <span class="clock" id="clockDisplay">01:55.0</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="lt-btn pri" id="btnStartRound">1:55 RUNDE</button>
+          <button type="button" class="lt-btn" id="btnStartBomb" style="color:var(--err);">40s C4 PLANT</button>
+          <button type="button" class="lt-btn" id="btnStopTimer">STOP</button>
+        </div>
+        <div style="font-size:10.5px;color:var(--fg-2);" id="defuseHint">10s ohne Kit · 5s mit Defuse-Kit</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="lt-eyebrow">TEAM ECONOMY &amp; LOSS BONUS CALLER</div>
+      <div class="eco-grid mono" style="margin-top:6px;">
+        <div class="eco-box">
+          <span style="font-size:10px;color:var(--warn);">T TEAM DURCHSCHNITT ($)</span>
+          <input type="number" step="100" min="0" max="16000" value="4100" class="eco-num" id="tMoneyInput">
+          <div class="lt-seg" id="tLossSeg" style="justify-content:space-between;">
+            <button type="button" class="on" data-loss="0">0</button>
+            <button type="button" data-loss="1">1</button>
+            <button type="button" data-loss="2">2</button>
+            <button type="button" data-loss="3">3</button>
+            <button type="button" data-loss="4">4</button>
+          </div>
+          <div style="font-size:11px;font-weight:700;" id="tAdvice">CALL: FULL BUY</div>
+        </div>
+        <div class="eco-box">
+          <span style="font-size:10px;color:var(--info);">CT TEAM DURCHSCHNITT ($)</span>
+          <input type="number" step="100" min="0" max="16000" value="4400" class="eco-num" id="ctMoneyInput">
+          <div class="lt-seg" id="ctLossSeg" style="justify-content:space-between;">
+            <button type="button" class="on" data-loss="0">0</button>
+            <button type="button" data-loss="1">1</button>
+            <button type="button" data-loss="2">2</button>
+            <button type="button" data-loss="3">3</button>
+            <button type="button" data-loss="4">4</button>
+          </div>
+          <div style="font-size:11px;font-weight:700;" id="ctAdvice">CALL: FULL BUY</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="flex:1;min-height:0;display:flex;flex-direction:column;">
+      <div class="lt-eyebrow" style="margin-bottom:6px;">PRO UTILITY LINEUPS &amp; SETPOS KOPIERER</div>
+      <div class="lineup-list" id="lineupList"></div>
+    </div>
+  </aside>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  const MAPS = {
+    mirage: {
+      name: 'Mirage',
+      code: 'de_mirage',
+      lanes: [
+        [100, 120, 220, 220, 'A SITE', true],
+        [420, 420, 160, 160, 'MID / TOP MID', false],
+        [720, 160, 190, 220, 'B SITE', true],
+        [240, 340, 140, 110, 'CONN / SHORT', false],
+        [120, 480, 150, 200, 'PALACE / RAMP', false],
+        [430, 740, 160, 130, 'T SPAWN', false],
+        [430, 110, 160, 130, 'CT / JUNGLE', false]
+      ],
+      paths: [
+        'M 190 340 L 190 480 L 430 740',
+        'M 500 740 L 500 580 L 500 240',
+        'M 580 480 L 810 480 L 810 380',
+        'M 320 220 L 430 220',
+        'M 590 220 L 720 220'
+      ],
+      lineups: [
+        { title: 'Window Smoke (T-Spawn Instant)', type: 'SMOKE · JUMPTHROW', cmd: 'setpos 1296.00 -312.00 -103.97;setang -27.45 -158.12 0.00' },
+        { title: 'Jungle / Stairs Smoke (T-Roof)', type: 'SMOKE · W-JUMP', cmd: 'setpos 935.20 -1385.10 -103.97;setang -34.10 -131.50 0.00' },
+        { title: 'CT Spawn Smoke (A-Ramp Box)', type: 'SMOKE · JUMPTHROW', cmd: 'setpos 812.00 -1520.40 -103.97;setang -31.80 -145.22 0.00' },
+        { title: 'Market Window Smoke (B Apps)', type: 'SMOKE · JUMPTHROW', cmd: 'setpos -510.00 735.00 -71.97;setang -38.10 172.40 0.00' }
+      ]
+    },
+    inferno: {
+      name: 'Inferno',
+      code: 'de_inferno',
+      lanes: [
+        [680, 560, 220, 200, 'A SITE / PIT', true],
+        [340, 150, 220, 190, 'B SITE', true],
+        [370, 380, 130, 220, 'BANANA / CAR', false],
+        [490, 560, 140, 170, 'MID / ARCH', false],
+        [110, 680, 170, 160, 'T SPAWN / APPS', false],
+        [720, 210, 170, 150, 'CT SPAWN', false]
+      ],
+      paths: [
+        'M 280 740 L 490 660 L 680 660',
+        'M 210 680 L 420 560 L 420 340',
+        'M 560 560 L 760 360 L 760 560'
+      ],
+      lineups: [
+        { title: 'Coffins Smoke (Banana Tree)', type: 'SMOKE · STAND', cmd: 'setpos 615.00 2024.00 132.03;setang -28.40 42.15 0.00' },
+        { title: 'CT Spawn Smoke (Banana Wall)', type: 'SMOKE · STAND', cmd: 'setpos 532.00 1844.00 130.00;setang -33.60 31.80 0.00' },
+        { title: 'Moto / Library Smoke (Mid)', type: 'SMOKE · STAND', cmd: 'setpos 390.00 -385.00 96.03;setang -24.10 -12.40 0.00' },
+        { title: 'A-Short / Pit Pop-Flash', type: 'FLASH · RUN', cmd: 'setpos 920.00 -240.00 128.03;setang -30.00 15.20 0.00' }
+      ]
+    },
+    nuke: {
+      name: 'Nuke',
+      code: 'de_nuke',
+      hasLower: true,
+      lanes: [
+        [390, 360, 220, 200, 'A SITE (HUT / MAIN)', true],
+        [630, 340, 190, 240, 'OUTSIDE / SECRET', false],
+        [150, 420, 150, 190, 'LOBBY / SQUEAKY', false],
+        [430, 140, 170, 140, 'HEAVEN / CT', false],
+        [140, 740, 180, 140, 'T SPAWN / SILO', false]
+      ],
+      lowerLanes: [
+        [390, 360, 240, 220, 'B SITE (TOXIC / PLANT)', true],
+        [660, 420, 160, 190, 'SECRET / TUNNELS', false],
+        [200, 360, 150, 190, 'RAMP', false],
+        [430, 160, 170, 130, 'VENTS / CONTROL', false]
+      ],
+      paths: [
+        'M 220 740 L 220 520 L 390 460',
+        'M 320 680 L 720 580 L 720 340',
+        'M 500 280 L 500 360'
+      ],
+      lineups: [
+        { title: 'Outside Red-Box Cross Smoke #1', type: 'SMOKE · STAND', cmd: 'setpos -1082.00 -1060.00 -415.97;setang -21.50 18.60 0.00' },
+        { title: 'Outside Secret Cross Smoke #2', type: 'SMOKE · JUMPTHROW', cmd: 'setpos -1082.00 -1060.00 -415.97;setang -23.10 25.40 0.00' },
+        { title: 'Main / Mini Smoke (T-Roof)', type: 'SMOKE · JUMPTHROW', cmd: 'setpos 560.00 -940.00 -39.97;setang -28.00 94.20 0.00' },
+        { title: 'Hut Top Molotov (Lobby)', type: 'MOLOTOV · RUN', cmd: 'setpos 340.00 -1210.00 -415.97;setang -24.30 78.10 0.00' }
+      ]
+    },
+    ancient: {
+      name: 'Ancient',
+      code: 'de_ancient',
+      lanes: [
+        [150, 170, 210, 200, 'A SITE / TEMPLE', true],
+        [670, 220, 200, 210, 'B SITE / PILLAR', true],
+        [420, 380, 170, 180, 'MID / RED ROOM', false],
+        [360, 210, 140, 120, 'DONUT', false],
+        [560, 460, 150, 130, 'CAVE / LANE', false],
+        [410, 760, 180, 130, 'T SPAWN', false]
+      ],
+      paths: [
+        'M 410 800 L 230 620 L 230 370',
+        'M 500 760 L 500 560 L 500 380 L 430 300',
+        'M 590 800 L 760 620 L 760 430',
+        'M 590 430 L 670 330'
+      ],
+      lineups: [
+        { title: 'Mid Red-Room Instant Smoke', type: 'SMOKE · JUMPTHROW', cmd: 'setpos -432.00 -2240.00 -95.97;setang -25.10 88.20 0.00' },
+        { title: 'Donut Smoke (Top Mid)', type: 'SMOKE · JUMPTHROW', cmd: 'setpos -260.00 -1950.00 -79.97;setang -28.75 104.50 0.00' },
+        { title: 'Cave / Short B Smoke (T-Ramp)', type: 'SMOKE · JUMPTHROW', cmd: 'setpos 560.00 -1840.00 -63.97;setang -29.40 62.10 0.00' },
+        { title: 'A CT / Temple Smoke (A Main)', type: 'SMOKE · JUMPTHROW', cmd: 'setpos -1180.00 -720.00 -47.97;setang -31.10 74.00 0.00' }
+      ]
+    },
+    anubis: {
+      name: 'Anubis',
+      code: 'de_anubis',
+      lanes: [
+        [670, 190, 210, 200, 'A SITE / PLAT', true],
+        [150, 230, 210, 200, 'B SITE / PILLAR', true],
+        [430, 380, 150, 190, 'MID / WATER', false],
+        [290, 440, 130, 110, 'E-BOX / DARK', false],
+        [410, 770, 180, 130, 'T SPAWN', false],
+        [430, 110, 160, 120, 'CT / STREET', false]
+      ],
+      paths: [
+        'M 410 780 L 250 610 L 250 430',
+        'M 500 770 L 500 570 L 500 230',
+        'M 590 780 L 760 610 L 760 390',
+        'M 360 330 L 430 330'
+      ],
+      lineups: [
+        { title: 'B Connector / E-Box Smoke', type: 'SMOKE · STAND', cmd: 'setpos -1010.00 -680.00 -31.97;setang -24.00 132.40 0.00' },
+        { title: 'B Temple / Palace Smoke', type: 'SMOKE · JUMPTHROW', cmd: 'setpos -1180.00 -940.00 -31.97;setang -27.30 118.20 0.00' },
+        { title: 'A Heaven / Camera Smoke', type: 'SMOKE · JUMPTHROW', cmd: 'setpos 920.00 -610.00 -15.97;setang -30.80 79.40 0.00' },
+        { title: 'Mid Double-Doors Instant Smoke', type: 'SMOKE · JUMPTHROW', cmd: 'setpos -40.00 -1680.00 -31.97;setang -26.20 91.00 0.00' }
+      ]
+    },
+    dust2: {
+      name: 'Dust2',
+      code: 'de_dust2',
+      lanes: [
+        [690, 160, 200, 190, 'A SITE / GOOSE', true],
+        [130, 170, 200, 190, 'B SITE / CAR', true],
+        [430, 380, 150, 210, 'MID DOORS / XBOX', false],
+        [720, 450, 170, 220, 'A LONG / DOORS', false],
+        [590, 320, 130, 110, 'CATWALK / SHORT', false],
+        [410, 780, 180, 120, 'T SPAWN / SUICIDE', false]
+      ],
+      paths: [
+        'M 410 800 L 220 560 L 220 360',
+        'M 500 780 L 500 380 L 690 250',
+        'M 590 780 L 800 670 L 800 350'
+      ],
+      lineups: [
+        { title: 'Xbox Smoke (T-Spawn Instant)', type: 'SMOKE · JUMPTHROW', cmd: 'setpos -392.00 -792.00 120.03;setang -22.40 94.80 0.00' },
+        { title: 'Long Corner / Cross Smoke', type: 'SMOKE · STAND', cmd: 'setpos 1080.00 640.00 0.03;setang -19.20 71.50 0.00' },
+        { title: 'CT Cross Smoke (Short A)', type: 'SMOKE · STAND', cmd: 'setpos 420.00 1650.00 96.03;setang -18.50 18.40 0.00' },
+        { title: 'B Doors / Window Lurker Smoke', type: 'SMOKE · STAND', cmd: 'setpos -1540.00 1420.00 32.03;setang -23.60 112.10 0.00' }
+      ]
+    },
+    train: {
+      name: 'Train',
+      code: 'de_train',
+      lanes: [
+        [370, 340, 260, 210, 'A SITE (OLOF / EBOX)', true],
+        [160, 620, 240, 190, 'B SITE / UPPER', true],
+        [150, 190, 190, 160, 'IVY / HELL', false],
+        [410, 140, 180, 150, 'T MAIN / POPDOG', false],
+        [680, 280, 190, 200, 'CT / Z-CONN', false]
+      ],
+      paths: [
+        'M 490 290 L 490 340',
+        'M 340 270 L 430 340',
+        'M 410 550 L 340 620',
+        'M 680 420 L 630 420'
+      ],
+      lineups: [
+        { title: 'E-Box / Z-Conn Deep Smoke (T-Main)', type: 'SMOKE · JUMPTHROW', cmd: 'setpos -480.00 1180.00 -159.97;setang -26.80 -14.20 0.00' },
+        { title: 'Sandwich / Olof Molotov (T-Main)', type: 'MOLOTOV · RUN', cmd: 'setpos -310.00 1050.00 -159.97;setang -22.10 -28.00 0.00' },
+        { title: 'B Upper Heaven Smoke (B-Halls)', type: 'SMOKE · STAND', cmd: 'setpos -890.00 -540.00 -159.97;setang -25.40 -42.50 0.00' },
+        { title: 'Ivy Sniper Lane Smoke', type: 'SMOKE · STAND', cmd: 'setpos 920.00 1140.00 -159.97;setang -21.00 -174.00 0.00' }
+      ]
+    }
+  };
+
+  const DEFAULT_TOKENS = [
+    { id: 'T1', team: 't', x: 43, y: 84 },
+    { id: 'T2', team: 't', x: 47, y: 84 },
+    { id: 'T3', team: 't', x: 51, y: 84 },
+    { id: 'T4', team: 't', x: 55, y: 84 },
+    { id: 'T5', team: 't', x: 59, y: 84 },
+    { id: 'CT1', team: 'ct', x: 20, y: 18 },
+    { id: 'CT2', team: 'ct', x: 44, y: 18 },
+    { id: 'CT3', team: 'ct', x: 52, y: 18 },
+    { id: 'CT4', team: 'ct', x: 74, y: 18 },
+    { id: 'CT5', team: 'ct', x: 80, y: 24 },
+    { id: 'C4', team: 'c4', x: 51, y: 88 }
+  ];
+
+  const appState = {
+    theme: localStorage.getItem('leeted_taktik_theme') || 'dark',
+    mapKey: localStorage.getItem('leeted_taktik_map') || 'mirage',
+    nukeFloor: 'upper',
+    tool: 'pen',
+    color: '#fa1e4e',
+    soundOn: true,
+    strokes: [],
+    tokens: DEFAULT_TOKENS.map((t) => ({ ...t })),
+    tLoss: 0,
+    ctLoss: 0
+  };
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  let toastTimer = null;
+  function toast(msg) {
+    const el = document.getElementById('toastMsg');
+    el.textContent = msg;
+    el.style.display = 'block';
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2400);
+  }
+
+  // AudioContext synthesized tick for C4 / Round timer
+  let audioCtx = null;
+  function beep(freq, dur) {
+    if (!appState.soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+
+  function setTheme(th) {
+    appState.theme = th;
+    document.documentElement.setAttribute('data-theme', th);
+    localStorage.setItem('leeted_taktik_theme', th);
+    document.querySelectorAll('#themeSeg button').forEach((b) => {
+      b.classList.toggle('on', b.getAttribute('data-th') === th);
+    });
+  }
+
+  function renderMapList() {
+    const host = document.getElementById('mapList');
+    host.innerHTML = Object.keys(MAPS).map((k) => {
+      const m = MAPS[k];
+      return `<button type="button" class="map-btn ${k === appState.mapKey ? 'on' : ''}" data-map="${esc(k)}"><span>${esc(m.name)}</span><span>${esc(m.code)}</span></button>`;
+    }).join('');
+    host.querySelectorAll('button').forEach((b) => {
+      b.addEventListener('click', () => selectMap(b.getAttribute('data-map')));
+    });
+  }
+
+  function renderRadarSvg() {
+    const m = MAPS[appState.mapKey] || MAPS.mirage;
+    const lanes = (appState.mapKey === 'nuke' && appState.nukeFloor === 'lower' && m.lowerLanes) ? m.lowerLanes : m.lanes;
+    const grid = [];
+    for (let i = 100; i < 1000; i += 100) {
+      grid.push(`<line x1="${i}" y1="0" x2="${i}" y2="1000" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>`);
+      grid.push(`<line x1="0" y1="${i}" x2="1000" y2="${i}" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>`);
+    }
+    const paths = (m.paths || []).map((d) => `<path d="${esc(d)}" fill="none" stroke="var(--map-wall)" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+    const rects = lanes.map(([x, y, w, h, label, isSite]) => (
+      `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${isSite ? 'var(--map-site)' : 'var(--map-lane)'}" stroke="${isSite ? 'var(--accent)' : 'var(--map-wall)'}" stroke-width="${isSite ? '2.5' : '2'}"/>` +
+      `<text x="${x + w / 2}" y="${y + h / 2 + 5}" text-anchor="middle" fill="${isSite ? 'var(--accent-ink)' : 'var(--fg-2)'}" font-family="JetBrains Mono, monospace" font-size="19" font-weight="700">${esc(label)}</text>`
+    )).join('');
+    const title = `<text x="26" y="42" fill="var(--accent-ink)" font-family="Archivo, sans-serif" font-size="26" font-weight="800">${esc(m.name.toUpperCase())}${appState.mapKey === 'nuke' ? ' [' + appState.nukeFloor.toUpperCase() + ']' : ''}</text>`;
+    document.getElementById('mapRadarSvg').innerHTML = `${grid.join('')}${paths}${rects}${title}`;
+  }
+
+  function renderLineups() {
+    const m = MAPS[appState.mapKey] || MAPS.mirage;
+    const host = document.getElementById('lineupList');
+    host.innerHTML = m.lineups.map((lu, idx) => (
+      `<div class="lineup-item">
+        <div class="lineup-head">
+          <span>${esc(lu.title)}</span>
+          <span class="lineup-tag mono">${esc(lu.type)}</span>
+        </div>
+        <div class="setpos-code mono">${esc(lu.cmd)}</div>
+        <button type="button" class="lt-btn" data-copy-idx="${idx}" style="align-self:flex-end;padding:5px 10px;">SETPOS KOPIEREN</button>
+      </div>`
+    )).join('');
+    host.querySelectorAll('[data-copy-idx]').forEach((b) => {
+      b.addEventListener('click', async () => {
+        const lu = m.lineups[Number(b.getAttribute('data-copy-idx'))];
+        if (!lu) return;
+        try { await navigator.clipboard.writeText(lu.cmd); } catch (_) {}
+        toast(`Kopiert: ${lu.title}`);
+      });
+    });
+  }
+
+  function selectMap(key) {
+    if (!MAPS[key]) return;
+    appState.mapKey = key;
+    localStorage.setItem('leeted_taktik_map', key);
+    document.getElementById('nukeFloorWrap').style.display = MAPS[key].hasLower ? 'block' : 'none';
+    renderMapList();
+    renderRadarSvg();
+    renderLineups();
+  }
+
+  // Canvas Drawing
+  const canvas = document.getElementById('drawCanvas');
+  const ctx = canvas.getContext('2d');
+  let drawing = null;
+
+  function canvasCoords(ev) {
+    const r = canvas.getBoundingClientRect();
+    return {
+      x: ((ev.clientX - r.left) / r.width) * 1000,
+      y: ((ev.clientY - r.top) / r.height) * 1000
+    };
+  }
+
+  function drawUtilStamp(s) {
+    ctx.save();
+    ctx.translate(s.x, s.y);
+    if (s.type === 'smoke') {
+      ctx.fillStyle = 'rgba(203, 213, 225, 0.38)';
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, 34, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#f6f6f7';
+      ctx.font = '700 13px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('SMK', 0, 4);
+    } else if (s.type === 'molo') {
+      ctx.fillStyle = 'rgba(255, 184, 0, 0.34)';
+      ctx.strokeStyle = '#fa1e4e';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, 28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffb800';
+      ctx.font = '700 13px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('MOL', 0, 4);
+    } else if (s.type === 'flash') {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 12px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('FL', 0, 4);
+    } else if (s.type === 'he') {
+      ctx.fillStyle = 'rgba(255, 59, 92, 0.34)';
+      ctx.strokeStyle = '#ff3b5c';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ff3b5c';
+      ctx.font = '700 13px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('HE', 0, 4);
+    } else if (s.type === 'text') {
+      ctx.fillStyle = s.color;
+      ctx.font = '800 20px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(s.text || '', 0, 0);
+    }
+    ctx.restore();
+  }
+
+  function redrawCanvas() {
+    ctx.clearRect(0, 0, 1000, 1000);
+    for (const s of appState.strokes) {
+      if (s.type === 'pen' && s.pts.length > 1) {
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(s.pts[0].x, s.pts[0].y);
+        for (let i = 1; i < s.pts.length; i++) ctx.lineTo(s.pts[i].x, s.pts[i].y);
+        ctx.stroke();
+      } else if (s.type === 'line' || s.type === 'arrow') {
+        ctx.strokeStyle = s.color;
+        ctx.fillStyle = s.color;
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(s.x1, s.y1);
+        ctx.lineTo(s.x2, s.y2);
+        ctx.stroke();
+        if (s.type === 'arrow') {
+          const ang = Math.atan2(s.y2 - s.y1, s.x2 - s.x1);
+          const hl = 18;
+          ctx.beginPath();
+          ctx.moveTo(s.x2, s.y2);
+          ctx.lineTo(s.x2 - hl * Math.cos(ang - 0.45), s.y2 - hl * Math.sin(ang - 0.45));
+          ctx.lineTo(s.x2 - hl * Math.cos(ang + 0.45), s.y2 - hl * Math.sin(ang + 0.45));
+          ctx.closePath();
+          ctx.fill();
+        }
+      } else {
+        drawUtilStamp(s);
+      }
+    }
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    const pt = canvasCoords(e);
+    if (['smoke', 'flash', 'molo', 'he'].includes(appState.tool)) {
+      appState.strokes.push({ type: appState.tool, x: pt.x, y: pt.y, color: appState.color });
+      redrawCanvas();
+      return;
+    }
+    if (appState.tool === 'text') {
+      const txt = window.prompt('Callout-Text auf Radar:', 'SPLIT A');
+      if (txt) {
+        appState.strokes.push({ type: 'text', x: pt.x, y: pt.y, text: txt, color: appState.color });
+        redrawCanvas();
+      }
+      return;
+    }
+    canvas.setPointerCapture(e.pointerId);
+    if (appState.tool === 'pen') {
+      drawing = { type: 'pen', color: appState.color, pts: [pt] };
+    } else {
+      drawing = { type: appState.tool, color: appState.color, x1: pt.x, y1: pt.y, x2: pt.x, y2: pt.y };
+    }
+    appState.strokes.push(drawing);
+    redrawCanvas();
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drawing) return;
+    const pt = canvasCoords(e);
+    if (drawing.type === 'pen') drawing.pts.push(pt);
+    else { drawing.x2 = pt.x; drawing.y2 = pt.y; }
+    redrawCanvas();
+  });
+
+  canvas.addEventListener('pointerup', () => { drawing = null; });
+  canvas.addEventListener('pointercancel', () => { drawing = null; });
+
+  // Draggable Tokens
+  const tokensLayer = document.getElementById('tokensLayer');
+  function renderTokens() {
+    tokensLayer.innerHTML = '';
+    appState.tokens.forEach((tk) => {
+      const el = document.createElement('div');
+      el.className = `tok ${tk.team}`;
+      el.textContent = tk.id;
+      el.style.left = `${tk.x}%`;
+      el.style.top = `${tk.y}%`;
+      el.addEventListener('pointerdown', (ev) => {
+        ev.stopPropagation();
+        el.setPointerCapture(ev.pointerId);
+        const stageRect = document.getElementById('boardStage').getBoundingClientRect();
+        const move = (mv) => {
+          tk.x = Math.max(2, Math.min(98, ((mv.clientX - stageRect.left) / stageRect.width) * 100));
+          tk.y = Math.max(2, Math.min(98, ((mv.clientY - stageRect.top) / stageRect.height) * 100));
+          el.style.left = `${tk.x}%`;
+          el.style.top = `${tk.y}%`;
+        };
+        const up = () => {
+          el.removeEventListener('pointermove', move);
+          el.removeEventListener('pointerup', up);
+        };
+        el.addEventListener('pointermove', move);
+        el.addEventListener('pointerup', up);
+      });
+      tokensLayer.appendChild(el);
+    });
+  }
+
+  // Economy Caller
+  const LOSS_VALUES = [1400, 1900, 2400, 2900, 3400];
+  function updateEconomy() {
+    const tVal = Number(document.getElementById('tMoneyInput').value || 0);
+    const ctVal = Number(document.getElementById('ctMoneyInput').value || 0);
+    const tNext = LOSS_VALUES[appState.tLoss] || 1400;
+    const ctNext = LOSS_VALUES[appState.ctLoss] || 1400;
+    const callFor = (val, nextLoss) => {
+      if (val >= 3900) return 'FULL BUY (AK/M4 + Util)';
+      if (val + nextLoss >= 3900) return 'ECO / P250 -> FULL NEXT';
+      if (val >= 2200) return 'FORCE BUY (Mac10/MP9 + Kevlar)';
+      return 'FULL SAVE / ECO';
+    };
+    document.getElementById('tAdvice').textContent = `CALL: ${callFor(tVal, tNext)} (+$${tNext})`;
+    document.getElementById('ctAdvice').textContent = `CALL: ${callFor(ctVal, ctNext)} (+$${ctNext})`;
+  }
+  document.getElementById('tMoneyInput').addEventListener('input', updateEconomy);
+  document.getElementById('ctMoneyInput').addEventListener('input', updateEconomy);
+  document.querySelectorAll('#tLossSeg button').forEach((b) => {
+    b.addEventListener('click', () => {
+      appState.tLoss = Number(b.getAttribute('data-loss'));
+      document.querySelectorAll('#tLossSeg button').forEach((x) => x.classList.toggle('on', x === b));
+      updateEconomy();
+    });
+  });
+  document.querySelectorAll('#ctLossSeg button').forEach((b) => {
+    b.addEventListener('click', () => {
+      appState.ctLoss = Number(b.getAttribute('data-loss'));
+      document.querySelectorAll('#ctLossSeg button').forEach((x) => x.classList.toggle('on', x === b));
+      updateEconomy();
+    });
+  });
+
+  // IGL Round & C4 Timer
+  let timerRaf = null;
+  let timerMode = 'idle';
+  let timerEndAt = 0;
+  let lastBeepSec = -1;
+
+  function renderClock(secLeft) {
+    const el = document.getElementById('clockDisplay');
+    const mins = Math.floor(secLeft / 60);
+    const secs = secLeft - mins * 60;
+    el.textContent = `${String(mins).padStart(2, '0')}:${secs.toFixed(1).padStart(4, '0')}`;
+    el.className = 'clock' + (secLeft <= 5.2 ? ' crit' : secLeft <= 10.2 ? ' warn' : '');
+    const hint = document.getElementById('defuseHint');
+    if (timerMode === 'bomb') {
+      hint.textContent = secLeft > 10 ? 'OK: DEFUSE AUCH OHNE KIT MOEGLICH' : secLeft > 5 ? 'WARNUNG: NUR MIT 5s DEFUSE-KIT!' : 'RUN AWAY! EXPLOSION IMMINENT';
+    } else {
+      hint.textContent = '10s ohne Kit · 5s mit Defuse-Kit';
+    }
+  }
+
+  function tickTimer() {
+    if (timerMode === 'idle') return;
+    const rem = Math.max(0, (timerEndAt - performance.now()) / 1000);
+    renderClock(rem);
+    const secCeil = Math.ceil(rem);
+    if (timerMode === 'bomb' && secCeil !== lastBeepSec && rem > 0) {
+      lastBeepSec = secCeil;
+      if (rem <= 5) beep(920, 0.08);
+      else if (rem <= 10) beep(760, 0.07);
+    }
+    if (rem <= 0) {
+      timerMode = 'idle';
+      beep(420, 0.25);
+      return;
+    }
+    timerRaf = requestAnimationFrame(tickTimer);
+  }
+
+  function startClock(mode, durationSec) {
+    if (timerRaf) cancelAnimationFrame(timerRaf);
+    timerMode = mode;
+    lastBeepSec = -1;
+    timerEndAt = performance.now() + durationSec * 1000;
+    document.getElementById('timerModeLabel').textContent = mode === 'bomb' ? 'C4 BOMB COUNTDOWN (40s)' : 'RUNDENZEIT (1:55)';
+    tickTimer();
+  }
+
+  document.getElementById('btnStartRound').addEventListener('click', () => startClock('round', 115));
+  document.getElementById('btnStartBomb').addEventListener('click', () => startClock('bomb', 40));
+  document.getElementById('btnStopTimer').addEventListener('click', () => {
+    timerMode = 'idle';
+    if (timerRaf) cancelAnimationFrame(timerRaf);
+    renderClock(115);
+  });
+
+  // Stratbook localStorage + Export/Import
+  const STRAT_KEY = 'leeted_taktik_strats_v2';
+  function getStrats() {
+    try { return JSON.parse(localStorage.getItem(STRAT_KEY) || '[]'); } catch (_) { return []; }
+  }
+  function saveStrats(arr) {
+    localStorage.setItem(STRAT_KEY, JSON.stringify(arr));
+    renderStrats();
+  }
+  function renderStrats() {
+    const list = getStrats();
+    const host = document.getElementById('stratList');
+    if (!list.length) {
+      host.innerHTML = '<div class="strat-row mono" style="color:var(--fg-3)">Noch keine Strats gespeichert.</div>';
+      return;
+    }
+    host.innerHTML = list.map((s, i) => (
+      `<div class="strat-row mono">
+        <span>[${esc(s.mapKey)}] ${esc(s.name)}</span>
+        <div style="display:flex;gap:4px;">
+          <button type="button" class="lt-btn" data-load-strat="${i}" style="padding:3px 7px;font-size:10px;">LOAD</button>
+          <button type="button" class="lt-btn" data-del-strat="${i}" style="padding:3px 7px;font-size:10px;">×</button>
+        </div>
+      </div>`
+    )).join('');
+    host.querySelectorAll('[data-load-strat]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const s = list[Number(b.getAttribute('data-load-strat'))];
+        if (!s) return;
+        selectMap(s.mapKey || 'mirage');
+        appState.strokes = Array.isArray(s.strokes) ? s.strokes : [];
+        appState.tokens = Array.isArray(s.tokens) ? s.tokens : DEFAULT_TOKENS.map((t) => ({ ...t }));
+        redrawCanvas();
+        renderTokens();
+        toast(`Strat geladen: ${s.name}`);
+      });
+    });
+    host.querySelectorAll('[data-del-strat]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const next = getStrats();
+        next.splice(Number(b.getAttribute('data-del-strat')), 1);
+        saveStrats(next);
+      });
+    });
+  }
+
+  document.getElementById('btnSaveStrat').addEventListener('click', () => {
+    const inp = document.getElementById('stratNameInput');
+    const name = inp.value.trim() || `${MAPS[appState.mapKey].name} Exec`;
+    const list = getStrats();
+    list.unshift({ name, mapKey: appState.mapKey, strokes: appState.strokes, tokens: appState.tokens, savedAt: new Date().toISOString() });
+    inp.value = '';
+    saveStrats(list.slice(0, 30));
+    toast(`Strat gespeichert: ${name}`);
+  });
+
+  document.getElementById('btnExportJson').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({ mapKey: appState.mapKey, strokes: appState.strokes, tokens: appState.tokens }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `leeted-strat-${appState.mapKey}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  document.getElementById('inpImportJson').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const data = JSON.parse(String(rd.result || '{}'));
+        if (data.mapKey && MAPS[data.mapKey]) selectMap(data.mapKey);
+        if (Array.isArray(data.strokes)) appState.strokes = data.strokes;
+        if (Array.isArray(data.tokens)) appState.tokens = data.tokens;
+        redrawCanvas();
+        renderTokens();
+        toast('Strat JSON importiert');
+      } catch (_) {
+        toast('Ungueltiges JSON Format');
+      }
+    };
+    rd.readAsText(file);
+  });
+
+  // General Wireups
+  document.querySelectorAll('#themeSeg button').forEach((b) => {
+    b.addEventListener('click', () => setTheme(b.getAttribute('data-th')));
+  });
+  document.querySelectorAll('#toolSeg button').forEach((b) => {
+    b.addEventListener('click', () => {
+      appState.tool = b.getAttribute('data-tool');
+      document.querySelectorAll('#toolSeg button').forEach((x) => x.classList.toggle('on', x === b));
+    });
+  });
+  document.querySelectorAll('#swatchGroup .swatch').forEach((b) => {
+    b.addEventListener('click', () => {
+      appState.color = b.getAttribute('data-col');
+      document.querySelectorAll('#swatchGroup .swatch').forEach((x) => x.classList.toggle('on', x === b));
+    });
+  });
+  document.querySelectorAll('#nukeFloorSeg button').forEach((b) => {
+    b.addEventListener('click', () => {
+      appState.nukeFloor = b.getAttribute('data-floor');
+      document.querySelectorAll('#nukeFloorSeg button').forEach((x) => x.classList.toggle('on', x === b));
+      renderRadarSvg();
+    });
+  });
+  document.getElementById('btnUndo').addEventListener('click', () => { appState.strokes.pop(); redrawCanvas(); });
+  document.getElementById('btnClearDraw').addEventListener('click', () => { appState.strokes = []; redrawCanvas(); });
+  document.getElementById('btnResetTokens').addEventListener('click', () => {
+    appState.tokens = DEFAULT_TOKENS.map((t) => ({ ...t }));
+    renderTokens();
+  });
+  document.getElementById('btnSoundTick').addEventListener('click', (e) => {
+    appState.soundOn = !appState.soundOn;
+    e.target.textContent = appState.soundOn ? 'AUDIO TICK · EIN' : 'AUDIO TICK · AUS';
+  });
+  document.getElementById('btnCopyPrac').addEventListener('click', async () => {
+    const prac = 'sv_cheats 1;mp_roundtime_defuse 60;mp_freezetime 0;sv_infinite_ammo 1;sv_grenade_trajectory_prac_pipreview 1;bot_kick;mp_warmup_end;give weapon_smokegrenade;give weapon_flashbang;give weapon_molotov;give weapon_hegrenade';
+    try { await navigator.clipboard.writeText(prac); } catch (_) {}
+    toast('CS2 Practice Lineup-Command kopiert!');
+  });
+
+  setTheme(appState.theme);
+  selectMap(appState.mapKey);
+  renderTokens();
+  renderStrats();
+  updateEconomy();
+  renderClock(115);
+})();
+</script>
+</body>
+</html>
