@@ -1251,7 +1251,7 @@ $Checks = @(
        ((Get-ItemProperty $leetedReg).RatePreset -eq $Rate) -and ($null -ne $afd.DefaultReceiveWindow) -and $mOk
      }
      Fix={
-       New-Item -Path $leetedReg -Force | Out-Null
+       if (-not (Test-Path $leetedReg)) { New-Item -Path $leetedReg -Force | Out-Null }
        Set-ItemProperty -Path $leetedReg -Name "RatePreset" -Value $Rate
        Set-ItemProperty -Path $leetedReg -Name "RateValue" -Value $targetRateVal -Type DWord
        if (-not (Test-Path "HKLM:\SYSTEM\CurrentControlSet\Services\AFD\Parameters")) {
