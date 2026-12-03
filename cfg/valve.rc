@@ -1,12 +1,16 @@
-﻿// =============================================================================
-// LEETED™ R14 PRO — VALVE.RC (HAUPTEINSTIEG IM CFG-ROOT · ERSETZT AUTOEXEC.CFG)
+// =============================================================================
+// LΞΞ7ΞÐ™ R14 PRO — VALVE.RC (HAUPTEINSTIEG IM CFG-ROOT · ERSETZT AUTOEXEC.CFG)
 // =============================================================================
 //#info (cfg/valve.rc | Startoptionen: -high -threads 12 +exec valve.rc | autoexec.cfg entfernt)
 //#info (Struktur: cfg/valve.rc -> cfg/leeted/R14.cfg [eigenes R14 Modul ohne LEETED_] -> cfg/user/*.cfg)
 //#info (Ingame-Hilfe: Taste I = Live-Info-Status | ALT + I = Bedienungsanleitung & Setup-Verweise)
 // =============================================================================
 
-// --- LEETED™ SYSTEM-KETTE (alle Dateien in cfg/leeted/ ohne LEETED_ Praefix) ---
+// --- LΞΞ7ΞÐ™ SYSTEM-KETTE (alle Dateien in cfg/leeted/ ohne LEETED_ Praefix) ---
+//#info (log_flags InputService +donotecho | Unterdrueckt 'Befehl bind wird interpretiert als' & InputService Spam)
+log_flags InputService +donotecho
+//#info (fps_max 999 | Boot-Startwert 999 FPS im Hauptmenue vor Server-Join)
+fps_max "999"
 //#info (leeted/14.cfg | Basis-Kette 13_5 -> 13_6 -> 13_7 -> 13_8 -> 13_9)
 exec leeted/14.cfg
 //#info (leeted/ATTAX_ADDON.cfg | ATTAX Schuss-Crosshair Profile axold, ax1, ax2)
@@ -39,9 +43,7 @@ exec leeted/CROSS_DEFAULTS.cfg
 exec leeted/R10_HOLD.cfg
 //#info (leeted/R11_input.cfg | Sub-Tick +ctrl_duck / +speed & Basis-Binds)
 exec leeted/R11_input.cfg
-//#info (leeted/R11_1_BUYMENU.cfg | B-Taste Jump+Buymenu Entkopplung)
-exec leeted/R11_1_BUYMENU.cfg
 
-// --- LEETED™ R14 PRO CORE + R14 HELP + USER CROSSHAIRS + USER OPTIONS + R14 INPUT GUARD ---
-//#info (leeted/R14.cfg | Laedt R14_STATE.cfg, R14_HELP.cfg, user_crosshairs.cfg, user_options.cfg, R14_FIXED_INPUT.cfg)
+// --- LΞΞ7ΞÐ™ R14 PRO CORE + R14 HELP + USER CROSSHAIRS + USER OPTIONS + R14 INPUT GUARD ---
+//#info (leeted/R14.cfg | Laedt R11_1_BUYMENU, R14_STATE_1/2, core/00..09, R14_HELP, user_crosshairs, user_options, R14_FIXED_INPUT)
 exec leeted/R14.cfg
