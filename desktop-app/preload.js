@@ -21,6 +21,7 @@ contextBridge.exposeInMainWorld('leeted', {
   teamSpeakAction: () => ipcRenderer.send('teamspeak-action'),
   openServerPicker: () => ipcRenderer.send('open-server-picker'),
   gameMode: (enable, withCs2) => ipcRenderer.send('game-mode-toggle', { enable: Boolean(enable), withCs2: Boolean(withCs2) }),
+  minimizeGameMode: () => ipcRenderer.send('game-mode-toggle', { minimize: true }),
   openLeetermWeb: (route) => ipcRenderer.send('open-leeterm-web', route || ''),
   onEngine: cb => ipcRenderer.on('engine', (_, msg) => cb(msg)),
   onExit: cb => ipcRenderer.on('engine-exit', (_, code) => cb(code)),

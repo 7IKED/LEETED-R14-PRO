@@ -11,9 +11,10 @@
 // - Programme & Tools Menü (Ausgegraut wenn nicht installiert -> 1-Klick Client-Install via GitHub/npm)
 // ============================================================================
 const { app, BrowserWindow, ipcMain, Tray, nativeImage, shell, screen } = require('electron');
-const { spawn, execSync } = require('child_process');
+const { spawn, execSync, exec } = require('child_process');
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 
 // ============================================================================
 // AUTO-ADMIN ELEVATION ("Als Admin starten wenn nötig")
@@ -76,6 +77,8 @@ let leetermWebWin = null;
 let gameModeAllowClose = false;
 let isAppQuitting = false;
 let leetermServerHandle = null;
+let cs2WatchTimer = null;
+let cs2AutoMinimized = false;
 
 app.on('before-quit', () => {
   isAppQuitting = true;
@@ -163,6 +166,28 @@ function broadcastTrayState() {
 
 function runEngine(mode, include, rate, extra = {}) {
   if (rate) currentRate = rate;
+  if (String(mode || '').startsWith('backup')) {
+    const bScript = [
+      path.join(__dirname, 'scripts', 'LEETED_Backup.ps1'),
+      path.join(process.resourcesPath || '', 'scripts', 'LEETED_Backup.ps1'),
+      'C:\\DEVKiTZ\\01_PROJECTS\\LEETED_R14_STAGING\\app\\scripts\\LEETED_Backup.ps1'
+    ].find(p => p && fs.existsSync(p));
+    if (bScript) {
+      const bMode = mode === 'backup' ? (extra.backupMode || 'backup_fast') : mode.replace(/^backup_?/, '') || 'backup_fast';
+      const bArgs = ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', bScript, '-Mode', bMode];
+      if (extra.fixName) bArgs.push('-FixName', String(extra.fixName));
+      if (extra.areas) bArgs.push('-Areas', String(extra.areas));
+      const bps = spawn('powershell.exe', bArgs, { windowsHide: true });
+      bps.stdout.on('data', d => {
+        d.toString().split(/\r?\n/).filter(Boolean).forEach(line => {
+          try { sendToUI(JSON.parse(line)); } catch { sendToUI({ type: 'raw', text: line }); }
+        });
+      });
+      bps.stderr.on('data', d => sendToUI({ type: 'warn', text: d.toString().trim() }));
+      bps.on('close', code => { if (win && !win.isDestroyed()) win.webContents.send('engine-exit', code); });
+    }
+    return;
+  }
   const args = ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', enginePath(), '-Mode', mode];
   if (include) args.push('-Include', include);
   if (currentRate) args.push('-Rate', currentRate);
@@ -177,6 +202,8 @@ function runEngine(mode, include, rate, extra = {}) {
   if (extra.videoPreset) args.push('-VideoPreset', String(extra.videoPreset));
   if (typeof extra.playerContrast === 'number') args.push('-PlayerContrast', String(extra.playerContrast));
   if (typeof extra.reflexMode === 'number') args.push('-ReflexMode', String(extra.reflexMode));
+  if (typeof extra.extraTick === 'number') args.push('-ExtraTick', String(extra.extraTick));
+  if (typeof extra.killRagdolls === 'number') args.push('-KillRagdolls', String(extra.killRagdolls));
   if (extra.calibAdapter) args.push('-CalibAdapter', String(extra.calibAdapter));
 
   if (mode === 'mouse_watchdog') {
@@ -196,6 +223,9 @@ function runEngine(mode, include, rate, extra = {}) {
           broadcastTrayState();
         } else if (parsed.type === 'rate_updated') {
           currentRate = parsed.rate;
+          broadcastTrayState();
+        } else if (parsed.type === 'gamemode' && parsed.ratePreset) {
+          currentRate = parsed.ratePreset;
           broadcastTrayState();
         } else if (parsed.type === 'ttl_updated') {
           currentTTL = parsed.ttl;
@@ -261,10 +291,16 @@ const DIRECT_TARGETS = {
   acc_52645_vault: 'C:\\DEVKiTZ\\04_SYSTEM\\LEETED_USER_VAULTS\\steam_acc_52645',
   acc_52645_pack: 'C:\\DEVKiTZ\\04_SYSTEM\\LEETED_USER_VAULTS\\LEETED_ACCOUNT_52645_PORTABLE_PACK.zip',
   clean_start_cs2: 'C:\\DEVKiTZ\\04_SYSTEM\\startup\\dkz-cs2-clean-start.bat',
-  pro_reboot: 'C:\\DEVKiTZ\\04_SYSTEM\\startup\\dkz-cs2-pro-reboot-button.bat'
+  pro_reboot: 'C:\\DEVKiTZ\\04_SYSTEM\\startup\\dkz-cs2-pro-reboot-button.bat',
+  nvidia_inspector: 'C:\\Users\\BAZE²\\Desktop\\LEETED_Setup_v1.33.7.77\\tools\\NvidiaProfileInspector\\nvidiaProfileInspector.exe',
+  backups_dir: path.join(os.homedir(), 'Documents', 'LEETED_BACKUPS'),
+  backup_bat: path.join(os.homedir(), 'Documents', 'LEETED_BACKUPS', 'GameFeeling_Backup_Restore.bat')
 };
 
 function openDirectTarget(key) {
+  if (key === 'backups_dir' && !fs.existsSync(DIRECT_TARGETS.backups_dir)) {
+    try { fs.mkdirSync(DIRECT_TARGETS.backups_dir, { recursive: true }); } catch (_) {}
+  }
   const t = DIRECT_TARGETS[key] || key;
   if (!t) return;
   if (t.startsWith('http://') || t.startsWith('https://')) {
@@ -353,13 +389,23 @@ function getToolsCatalog() {
       installVia: 'NotebookLM Blueprint'
     },
     {
+      id: 'sync_3d_guides',
+      name: 'CSAFAP 3D-Guides Sync (18 Maps / 1.158 Lineups)',
+      nameEn: 'CSAFAP 3D Guides Sync (18 Maps / 1,158 Lineups)',
+      cat: 'DEVKiTZ™ SUITE',
+      desc: 'Synchronisiert & verifiziert alle 18 3D-Annotation-Guides nach game\\csgo\\annotations\\local\\ (SHA256 + access_level 2).',
+      descEn: 'Syncs and verifies all 18 3D annotation guides into game\\csgo\\annotations\\local\\ (SHA256 + access_level 2).',
+      checkPaths: ['C:\\DEVKiTZ\\01_PROJECTS\\LEETED_R14_STAGING\\SYNC_CSAFAP_3D_GUIDES.bat'],
+      installVia: 'PowerShell Sync-Engine'
+    },
+    {
       id: 'npi',
-      name: 'NVIDIA Profile Inspector (leeted-cs2.nip Driver Lock)',
-      nameEn: 'NVIDIA Profile Inspector (leeted-cs2.nip Driver Lock)',
+      name: 'NVIDIA Profile Inspector (BIG Clan / se0rFPS + 999 FPS Tuning)',
+      nameEn: 'NVIDIA Profile Inspector (BIG Clan / se0rFPS + 999 FPS Tuning)',
       cat: 'GITHUB / PORTABLE',
-      desc: 'Low-Level NVIDIA Treiber-Profile (Threaded Opt, Max Performance, Reflex Lock).',
-      descEn: 'Low-level NVIDIA driver profiles (Threaded Opt, Max Performance, Reflex Lock).',
-      checkPaths: [path.join(baseV1337, 'tools', 'NvidiaProfileInspector', 'nvidiaProfileInspector.exe'), path.join(baseV1337, 'tools', 'NvidiaProfileInspector', 'nvidiaProfileInspector.bat')],
+      desc: 'Low-Level NVIDIA Treiber-Profile (BIG Clan se0rFPS, Turing/RTX-Tune, Threaded Opt, 999 FPS Uncapped).',
+      descEn: 'Low-level NVIDIA driver profiles (BIG Clan se0rFPS, GPU auto-tune, Threaded Opt, 999 FPS Uncapped).',
+      checkPaths: [path.join(baseV1337, 'tools', 'NvidiaProfileInspector', 'nvidiaProfileInspector.exe'), path.join(baseV1337, 'tools', 'NvidiaProfileInspector', 'leeted-bigclan-cs2.nip')],
       installVia: 'GitHub Release (Orbmu2k/nvidiaProfileInspector)'
     },
     {
@@ -588,6 +634,8 @@ function startLeetermWebServer() {
         if (target === 'teamspeak') { runEngine('teamspeak_action', '', currentRate); return 'TeamSpeak action started'; }
         if (target === 'server_picker') { return openServerPicker(); }
         if (target === 'cs2_clean') { openDirectTarget('clean_start_cs2'); return 'CS2 Clean Start launched'; }
+        if (target === 'npi_open') { runEngine('npi_open', '', currentRate); return 'NVIDIA Profile Inspector opened'; }
+        if (target === 'npi_apply') { runEngine('npi_apply', '', currentRate); return 'NVIDIA Profile Inspector BIG Clan NIP applied'; }
         if (target === 'gamemode') {
           handleGameModeToggle(Boolean(payload && payload.active), Boolean(payload && payload.withCs2));
           return payload && payload.active ? 'GAME MODE activated' : 'GAME MODE deactivated';
@@ -679,6 +727,33 @@ function openLeetermWeb(route = '') {
   shell.openExternal(targetUrl);
 }
 
+function stopCs2AutoMinimizeWatch() {
+  if (cs2WatchTimer) {
+    clearInterval(cs2WatchTimer);
+    cs2WatchTimer = null;
+  }
+  cs2AutoMinimized = false;
+}
+
+function startCs2AutoMinimizeWatch() {
+  stopCs2AutoMinimizeWatch();
+  cs2WatchTimer = setInterval(() => {
+    if (!gameModeWin || gameModeWin.isDestroyed()) {
+      stopCs2AutoMinimizeWatch();
+      return;
+    }
+    exec('tasklist /FI "IMAGENAME eq cs2.exe" /NH', { windowsHide: true }, (err, stdout) => {
+      if (err || !stdout) return;
+      if (String(stdout).toLowerCase().includes('cs2.exe') && !cs2AutoMinimized) {
+        cs2AutoMinimized = true;
+        if (gameModeWin && !gameModeWin.isDestroyed() && !gameModeWin.isMinimized()) {
+          gameModeWin.minimize();
+        }
+      }
+    });
+  }, 2000);
+}
+
 function handleGameModeToggle(enable, withCs2) {
   if (enable) {
     gameModeAllowClose = false;
@@ -701,7 +776,7 @@ function handleGameModeToggle(enable, withCs2) {
         frame: false,
         alwaysOnTop: false,
         closable: false,
-        minimizable: false,
+        minimizable: true,
         backgroundColor: '#060608',
         title: 'LEETED™ GAME MODE',
         webPreferences: {
@@ -717,10 +792,15 @@ function handleGameModeToggle(enable, withCs2) {
           e.preventDefault();
         }
       });
-      gameModeWin.on('closed', () => { gameModeWin = null; });
+      gameModeWin.on('closed', () => {
+        stopCs2AutoMinimizeWatch();
+        gameModeWin = null;
+      });
     }
+    startCs2AutoMinimizeWatch();
     sendToUI({ type: 'gamemode', active: true, text: 'GAME MODE gestartet (Explorer & Browser beendet, Whitelist geschuetzt).' });
   } else {
+    stopCs2AutoMinimizeWatch();
     gameModeAllowClose = true;
     runEngine('gamemode_off', '', currentRate);
     if (leetermWebWin && !leetermWebWin.isDestroyed()) {
@@ -929,6 +1009,11 @@ ipcMain.on('open-direct', (_, target) => openDirectTarget(target));
 ipcMain.on('display-switch', (_, mode) => triggerDisplaySwitch(mode));
 ipcMain.handle('get-tools', async () => getToolsCatalog());
 ipcMain.on('launch-tool', (_, id) => {
+  if (id === 'npi') {
+    runEngine('npi_open', '', currentRate);
+    sendToUI({ type: 'raw', text: (currentLang === 'en' ? '[PROGRAMS] NVIDIA Profile Inspector (BIG Clan / 999 FPS) opened.' : '[PROGRAMME] NVIDIA Profile Inspector (BIG Clan / 999 FPS) geoeffnet.') });
+    return;
+  }
   const list = getToolsCatalog();
   const found = list.find(x => x.id === id);
   if (found && found.installed && found.path) {
@@ -945,6 +1030,10 @@ ipcMain.on('open-server-picker', () => openServerPicker());
 ipcMain.on('open-leeterm-web', (_, route) => openLeetermWeb(route));
 ipcMain.on('game-mode-toggle', (_, payload) => {
   const p = payload || {};
+  if (p.minimize) {
+    if (gameModeWin && !gameModeWin.isDestroyed()) gameModeWin.minimize();
+    return;
+  }
   handleGameModeToggle(Boolean(p.enable), Boolean(p.withCs2));
 });
 

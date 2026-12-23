@@ -38,15 +38,12 @@ function Get-CrashSafeState {
     steamId64     = "76561197960318373"
     rate          = $(if ($reg.RatePreset) { $reg.RatePreset } else { "LOW" })
     ttl           = $(if ($reg.CustomTTL) { [int]$reg.CustomTTL } else { 58 })
-    mtu           = $(if ($reg.TargetMtu) { [int]$reg.TargetMtu } else { 1460 })
-    calibAdapter  = $(if ($reg.CalibAdapter) { $reg.CalibAdapter } else { "AUTO" })
     threads       = $(if ($reg.LaunchThreads) { [int]$reg.LaunchThreads } else { 12 })
     pinned        = $(if ($null -ne $reg.Pinned) { [int]$reg.Pinned -eq 1 } else { $true })
-    launchOptions = $(if ($reg.LockedLaunchOptions) { $reg.LockedLaunchOptions } else { "-high -threads 12 -novid -freq 999 +fps_max 999 +exec valve.rc" })
+    launchOptions = $(if ($reg.LockedLaunchOptions) { $reg.LockedLaunchOptions } else { "-high -threads 12 -novid -freq 143 +fps_max 999 +exec valve.rc" })
     resolution    = $(if ($reg.LockedResolution) { $reg.LockedResolution } else { "1280x960" })
     displayMode   = $(if ($reg.LockedDisplayMode) { $reg.LockedDisplayMode } else { "FULL" })
     videoPreset   = $(if ($reg.LockedVideoPreset) { $reg.LockedVideoPreset } else { "STD" })
-    playerContrast= $(if ($null -ne $reg.PlayerContrast) { [int]$reg.PlayerContrast } else { 0 })
     customProfile = $(if ($reg.ActiveCustomProfile) { $reg.ActiveCustomProfile } else { "PRO_STD" })
     customChecks  = $(if ($reg.CustomSelectedChecks) { $reg.CustomSelectedChecks } else { "mtu_ttl,cs2rate,netstack,tcp_ports,cplmouse,power,park,usb,hib,hags,msi,nv_lowlat,gpuprio,dvr,gamemode,sysresp,cs2prio,svctrim,bgapps,vfx,wupause,hpet,r14_zerobind,r14_lowlatsleep,r14_vidpreset,lte_qos" })
     debugSilent   = $(if ($null -ne $reg.SilentDebugOn) { [int]$reg.SilentDebugOn -eq 1 } else { $true })
@@ -61,7 +58,7 @@ function Get-CrashSafeState {
     try {
       $loaded = Get-Content $stateFile -Raw -Encoding UTF8 | ConvertFrom-Json
       if ($loaded) {
-        foreach ($k in @("rate","ttl","mtu","calibAdapter","threads","pinned","launchOptions","resolution","displayMode","videoPreset","playerContrast","customProfile","customChecks","debugSilent")) {
+        foreach ($k in @("rate","ttl","threads","pinned","launchOptions","resolution","displayMode","videoPreset","customProfile","customChecks","debugSilent")) {
           if ($null -ne $loaded.$k) { $defaultState[$k] = $loaded.$k }
         }
         if ($loaded.journal) {
@@ -80,15 +77,12 @@ function Save-CrashSafeState($st) {
   $st.timestamp = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss")
   Set-ItemProperty -Path $leetedReg -Name "RatePreset" -Value $st.rate -Force
   Set-ItemProperty -Path $leetedReg -Name "CustomTTL" -Value ([int]$st.ttl) -Type DWord -Force
-  if ($st.mtu) { Set-ItemProperty -Path $leetedReg -Name "TargetMtu" -Value ([int]$st.mtu) -Type DWord -Force }
-  if ($st.calibAdapter) { Set-ItemProperty -Path $leetedReg -Name "CalibAdapter" -Value ([string]$st.calibAdapter) -Force }
   Set-ItemProperty -Path $leetedReg -Name "LaunchThreads" -Value ([int]$st.threads) -Type DWord -Force
   Set-ItemProperty -Path $leetedReg -Name "Pinned" -Value $(if ($st.pinned) { 1 } else { 0 }) -Type DWord -Force
   Set-ItemProperty -Path $leetedReg -Name "LockedLaunchOptions" -Value $st.launchOptions -Force
   Set-ItemProperty -Path $leetedReg -Name "LockedResolution" -Value $st.resolution -Force
   Set-ItemProperty -Path $leetedReg -Name "LockedDisplayMode" -Value $st.displayMode -Force
   Set-ItemProperty -Path $leetedReg -Name "LockedVideoPreset" -Value $st.videoPreset -Force
-  if ($null -ne $st.playerContrast) { Set-ItemProperty -Path $leetedReg -Name "PlayerContrast" -Value ([int]$st.playerContrast) -Type DWord -Force }
   Set-ItemProperty -Path $leetedReg -Name "ActiveCustomProfile" -Value $st.customProfile -Force
   Set-ItemProperty -Path $leetedReg -Name "CustomSelectedChecks" -Value $st.customChecks -Force
   Set-ItemProperty -Path $leetedReg -Name "SilentDebugOn" -Value $(if ($st.debugSilent) { 1 } else { 0 }) -Type DWord -Force

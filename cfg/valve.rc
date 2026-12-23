@@ -10,7 +10,7 @@
 //#info (log_flags InputService +donotecho | Unterdrueckt 'Befehl bind wird interpretiert als' & InputService Spam)
 log_flags InputService +donotecho
 //#info (fps_max 999 | Boot-Startwert 999 FPS im Hauptmenue vor Server-Join)
-fps_max "999"
+fps_max "0"
 //#info (leeted/14.cfg | Basis-Kette 13_5 -> 13_6 -> 13_7 -> 13_8 -> 13_9)
 exec leeted/14.cfg
 //#info (leeted/ATTAX_ADDON.cfg | ATTAX Schuss-Crosshair Profile axold, ax1, ax2)

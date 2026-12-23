@@ -1,10 +1,12 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="de" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<title>LEETED Setup v1.33.7.77 — LΞΞ7ΞÐ™ | Eine DkZ™ Entwicklung.</title>
+<title>LEETED Setup v1.33.7.008[beta] — LEETED™ | Eine DkZ™ Entwicklung.</title>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="components/bundle.css">
+<link rel="stylesheet" href="vendor/daisyui/daisyui-leeted.css">
+<link rel="stylesheet" href="vendor/gridstack/dkz-gridstack.css">
 <style>
 html, body {
   margin: 0; padding: 0; width: 100vw; height: 100vh; max-width: 100vw; max-height: 100vh;
@@ -118,44 +120,115 @@ header .win-btns button.close:hover { background: var(--accent); color: var(--on
 .sub-right .lt-btn { height: 26px; padding: 0 9px; font-size: 10px; }
 .sub-right .lt-seg button { padding: 4px 7px; font-size: 9.5px; }
 
-/* ---------- 4. HAUPTBEREICH (AUTOMATISCHE GRÖSSEN-ANPASSUNG / FLUID 3-SPALTEN) ---------- */
-main {
+/* ---------- 4. HAUPTBEREICH (12-SPALTEN GRIDSTACK BOARD · DEFAULT 3+6+3 + BACKUP 12) ---------- */
+main#suiteGrid {
   display: grid;
-  grid-template-columns: clamp(235px, 21vw, 295px) minmax(0, 1fr) clamp(285px, 25vw, 355px);
-  gap: 1px; background: var(--border-1); overflow: hidden; min-height: 0;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px;
+  background: var(--bg);
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+  align-content: start;
 }
-@media (max-width: 1060px) {
-  main {
-    grid-template-columns: 225px minmax(0, 1fr) 275px;
+main#suiteGrid > section.dkz-gs-item {
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--border-1);
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+}
+@media (min-width: 1021px) {
+  main#suiteGrid > section[data-gs-id="suite-sys"],
+  main#suiteGrid > section[data-gs-id="suite-mid"],
+  main#suiteGrid > section[data-gs-id="suite-right"] {
+    height: clamp(320px, calc(100vh - 340px), 620px);
   }
 }
-main > section {
-  background: var(--bg); padding: clamp(10px, 1vw, 14px); overflow-y: auto; min-width: 0; min-height: 0;
-}
+#gaugesHost .lt-g b { font-size: 12px; }
+#gaugesHost .lt-g b.long { font-size: 9.5px; letter-spacing: 0; }
 main ::-webkit-scrollbar { width: 5px; height: 5px; }
 main ::-webkit-scrollbar-thumb { background: var(--accent); }
 
 .sec-hdr {
   display: flex; align-items: center; justify-content: space-between;
-  margin-bottom: 10px; gap: 8px;
+  margin-bottom: 8px; gap: 6px; flex-wrap: wrap;
 }
 
-/* Linke Spalte: 4 Ringanzeigen (.lt-gauges) + System-Telemetrie */
+/* Linke Spalte: 4 Ringanzeigen (.lt-gauges) + 44-Zeilen System-Telemetrie */
 #gaugesHost.lt-gauges {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 6px;
 }
 .sys-table {
-  margin-top: 10px; display: flex; flex-direction: column; gap: 4px;
-  font: 10.5px/1.4 var(--font-mono);
+  margin-top: 8px; display: flex; flex-direction: column; gap: 5px;
+  font: 10px/1.35 var(--font-mono);
+}
+.sys-group {
+  background: var(--surface-1);
+  box-shadow: inset 0 0 0 1px var(--border-1);
+}
+.sys-group > summary.collapse-title {
+  padding: 5px 8px;
+  font-size: 9.5px;
+  letter-spacing: .09em;
+  color: var(--accent-ink);
+  background: var(--surface-2);
+}
+.sys-group .collapse-content {
+  padding: 4px 5px 5px;
+  gap: 3px;
 }
 .sys-row {
-  display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  padding: 5px 8px; background: var(--surface-1);
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  padding: 4px 7px; background: var(--bg);
   box-shadow: inset 0 0 0 1px var(--border-1); clip-path: var(--cut-s);
+  min-width: 0;
 }
-.sys-row b { color: var(--fg-muted); font-weight: 600; text-transform: uppercase; white-space: nowrap; }
-.sys-row span { color: var(--fg-1); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sys-row b { color: var(--fg-3); font-weight: 600; text-transform: uppercase; white-space: nowrap; font-size: 9.5px; }
+.sys-row span { color: var(--fg-1); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9.5px; min-width: 0; }
+
+/* Parallel Win-Net & Startup Tick/Ragdoll Controls */
+.lv-net-row {
+  margin-top: 6px; margin-bottom: 6px;
+  padding: 6px 8px;
+  background: var(--surface-2);
+  box-shadow: inset 2px 0 0 var(--ok), inset 0 0 0 1px var(--border-1);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.win-net-pill {
+  font: 700 9px/1.3 var(--font-mono);
+  color: var(--ok);
+  background: var(--ok-soft);
+  box-shadow: inset 0 0 0 1px var(--ok);
+  padding: 3px 6px;
+  overflow-wrap: anywhere;
+}
+
+/* Game-Feeling Backup Widget */
+.bk-wrap {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 10px 12px;
+  background: linear-gradient(180deg, var(--hi), transparent 45%), var(--surface-1);
+}
+.bk-top {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+}
+.bk-path {
+  font: 700 10px/1.3 var(--font-mono);
+  color: var(--ok);
+  padding: 4px 8px;
+  background: var(--ok-soft);
+  box-shadow: inset 0 0 0 1px var(--ok);
+}
+.bk-btns {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+}
+.bk-fix-group {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px;
+  margin-left: auto;
+}
 
 /* Mittlere Spalte: Checks & Tweaks mit Ampel-LEDs & InfoPopover */
 .cat { margin-bottom: 11px; }
@@ -173,6 +246,7 @@ main ::-webkit-scrollbar-thumb { background: var(--accent); }
 .cat-hdr.KERNEL  { box-shadow: inset 3px 0 0 var(--warn), inset 0 0 0 1px var(--border-1); }
 
 .chk-row {
+  contain: content;
   display: flex; align-items: center; gap: 8px;
   padding: 6px 10px; margin-bottom: 3px;
   background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--border-1);
@@ -224,9 +298,9 @@ body.custom .chk-row[data-fixable="1"] .cbx { display: inline-grid; }
 }
 
 /* Rechte Spalte: Live-Protokoll + Unten Rechts Startoptionen & Video-Lock */
-.right-col { display: flex; flex-direction: column; gap: 10px; overflow: hidden !important; }
+.right-col { display: flex; flex-direction: column; gap: 8px; overflow-y: auto !important; }
 .feed-box {
-  flex: 1; min-height: 0; display: flex; flex-direction: column;
+  flex: 1 1 130px; min-height: 110px; display: flex; flex-direction: column;
 }
 #feed {
   flex: 1; overflow-y: auto; padding: 8px 10px;
@@ -239,6 +313,7 @@ body.custom .chk-row[data-fixable="1"] .cbx { display: inline-grid; }
 #feed .inf { color: var(--info); }
 
 .lv-card {
+  contain: content;
   flex: none; padding: 10px 11px;
   background: linear-gradient(180deg, var(--hi), transparent 55%), var(--surface-1);
   box-shadow: inset 3px 0 0 var(--accent), inset 0 0 0 1px var(--border-2);
@@ -305,16 +380,28 @@ footer .lt-btn { height: 32px; padding: 0 10px; font-size: 10.5px; flex: none; }
 <header>
   <div class="lt-logo" id="hdrLogo" onclick="playSfx('tick')">
     <div class="lt-emb" id="logoEmb"></div>
-    <span class="lt-word">LEET<b>ED</b></span>
+    <span class="lt-word">LΞΞ7<b>ΞÐ™</b></span>
   </div>
-  <span class="ver-tag">1.33.007.77*_testphase-001[ALPHA] (Jan 2027 → 1.33.007.77*)</span>
+  <span class="ver-tag">v1.33.7.008[beta] · R14-GOLD-2026-12-12</span>
   <span class="lt-amp ok" id="wdAmpel"><i class="lt-led"></i><span data-i18n="wdActive">MOUSE 1:1 KERNEL WATCHDOG · SPI=[0,0,0]</span></span>
   <span class="brand-sub" data-i18n="brandSub">LΞΞ7ΞÐ™ | Eine DkZ™ Entwicklung.</span>
 
   <div class="hdr-right">
     <!-- Tablet / Smartphone Terminal: Option 1 (Link teilen) & Option 2 (QR-Code Scan) -->
     <button class="lt-btn pri" id="btnTabletQr" style="height:28px;padding:0 10px;font-size:10px" onclick="openTabletQrModal()">
-      <span>📱 TABLET / QR &amp; LINK</span>
+      <span>TABLET / QR &amp; LINK</span>
+    </button>
+    <button class="lt-btn" id="btnLeetermWeb" style="height:28px;padding:0 9px;font-size:10px" onclick="window.leeted.openLeetermWeb('')" title="LEETERM[WEB]™* auf Port 1337 oeffnen">
+      <span>LEETERM[WEB]™* :1337</span>
+    </button>
+    <button class="lt-btn" id="btnDiscordPip" style="height:28px;padding:0 9px;font-size:10px" onclick="window.leeted.openDiscordPiP()" title="Discord PiP WebApp (Always-On-Top · X minimiert nur)">
+      <span>DISCORD PiP</span>
+    </button>
+    <button class="lt-btn" id="btnTs3Quick" style="height:28px;padding:0 9px;font-size:10px" onclick="window.leeted.teamSpeakAction()" title="TeamSpeak 3 Client oeffnen oder installieren">
+      <span>TS3 CLIENT</span>
+    </button>
+    <button class="lt-btn" id="btnServerPicker" style="height:28px;padding:0 9px;font-size:10px" onclick="window.leeted.openServerPicker()" title="CS2 Server Picker starten">
+      <span>SERVER PICKER</span>
     </button>
 
     <!-- Sound Umschalter (M4A1-S Silenced Synthese) -->
@@ -340,8 +427,8 @@ footer .lt-btn { height: 32px; padding: 0 10px; font-size: 10.5px; flex: none; }
       <button data-l="en" onclick="setLang('en')">EN</button>
     </div>
 
-    <!-- Fenster-Pin & Steuerung -->
-    <button class="lt-btn" id="btnWinPin" style="height:28px;padding:0 8px;font-size:10px" onclick="window.leeted.win('aot')" title="Always-On-Top">PIN</button>
+    <!-- Boot-Save Pin & Fenstersteuerung (Einstellungen nach Neustart beibehalten, KEIN Always-On-Top!) -->
+    <button class="lt-btn" id="btnWinPin" style="height:28px;padding:0 8px;font-size:10px;box-shadow:inset 0 0 0 1px var(--ok);color:var(--ok)" onclick="togglePinMode()" title="Einstellungen auch nach Neustart beibehalten (Boot-Save)">PIN · SAVE</button>
     <div class="win-btns">
       <button onclick="window.leeted.win('min')" title="Minimize">─</button>
       <button onclick="window.leeted.win('max')" title="Maximize">□</button>
@@ -365,8 +452,9 @@ footer .lt-btn { height: 32px; padding: 0 10px; font-size: 10.5px; flex: none; }
       <button data-r="LOW" class="on">LOW · 98304</button>
       <button data-r="MID">MID · 393216</button>
       <button data-r="HIGH">HIGH · 524288</button>
-      <button data-r="LAN">LAN · 786432</button>
+      <button data-r="LAN">ULTRA · 786432</button>
     </div>
+    <span class="badge badge-info" id="rateAfdBadge" title="Paralleles Windows AFD Socket-Window (64 KB / 128 KB / 256 KB / 512 KB)">AFD 64 KB</span>
     <span class="lt-info"><button class="lt-i" id="infoRateBtn" data-info-key="rate_bar">i</button></span>
   </div>
 
@@ -374,6 +462,7 @@ footer .lt-btn { height: 32px; padding: 0 10px; font-size: 10.5px; flex: none; }
     <span class="ctrl-lbl" data-i18n="lblTtlBar">// SERVER-TTL:</span>
     <div class="lt-seg" id="ttlbox">
       <button class="on" onclick="calibrateTtlNow()" data-i18n="btnCalib">KALIBRIEREN</button>
+      <button id="btnCalibNicPick" onclick="toggleCalibAdapterMenu(event)" style="padding:0 6px;font-size:10px" title="Netzwerk-Adapter / verbundene IP für MTU &amp; TTL Kalibrierung auswählen">NIC ▾</button>
       <button data-ttl="54" onclick="setCustomTtl(54)">54</button>
       <button data-ttl="56" onclick="setCustomTtl(56)">56</button>
       <button data-ttl="57" class="on" onclick="setCustomTtl(57)">57</button>
@@ -396,27 +485,29 @@ footer .lt-btn { height: 32px; padding: 0 10px; font-size: 10.5px; flex: none; }
   <!-- BENUTZERDEFINIERT PROFILE (MERKT SICH JEDE AUSWAHL AUCH BEI STROMAUSFALL / REBOOT) -->
   <div class="ctrl-group">
     <span class="ctrl-lbl">// PROFIL:</span>
-    <select class="lv-sel" id="customProfSelect" style="width:142px;height:28px;font-size:10px" onchange="applyCustomProfilePreset(this.value)">
+    <select class="lv-sel" id="customProfSelect" style="width:152px;height:28px;font-size:10px" onchange="onCustomProfileSelectChange(this.value)">
       <option value="PRO_STD">PRO STANDARD (Alle 25)</option>
+      <option value="GAMEMODE_LOW_RATE">GAMEMODE LOW THROTTLE (98304)</option>
       <option value="LTE_PRO">LTE / HOTSPOT PRO</option>
       <option value="FPS_BOOST">MAX FPS BOOST</option>
       <option value="SAFE_FACEIT">SAFE FACEIT / ESEA</option>
       <option value="USER_SAVED">MEIN PROFIL (Gespeichert)</option>
     </select>
-    <button class="lt-btn" style="height:28px;padding:0 8px;font-size:10px" onclick="saveCurrentAsUserProfile()" title="Aktuelle Haken &amp; Einstellungen permanent speichern">💾 SAVE</button>
+    <button class="lt-btn pri" style="height:28px;padding:0 8px;font-size:10px" onclick="openCreateProfileModal()" title="Aktuelle Einstellungen zu einem neuen Setup-Profil anlegen">+ PROFIL</button>
+    <button class="lt-btn" style="height:28px;padding:0 8px;font-size:10px" onclick="saveCurrentAsUserProfile()" title="Aktuelle Haken &amp; Einstellungen permanent speichern">SAVE</button>
   </div>
 
   <!-- GIT TIME-MACHINE (◄ VORHERIGE / NÄCHSTE VERSION ►) & SILENT GITHUB DEBUG -->
   <div class="ctrl-group" style="margin-left:auto">
     <span class="ctrl-lbl">// GIT VERSION (ACC 52645):</span>
     <button class="lt-btn" style="height:28px;padding:0 8px;font-size:11px" onclick="gitStepVersion('prev')" title="Vorherige Git-Version laden (Rollback)">◄</button>
-    <span id="gitVerBadge" style="font:700 10px/28px var(--font-mono);padding:0 8px;background:var(--surface-2);color:var(--ok);box-shadow:inset 0 0 0 1px var(--border-2);cursor:pointer" onclick="openGitVaultModal()" title="Klicken für Git-History, Steam-Account-Pack &amp; Crash-Safe Journal">HEAD · v1.33.007.77*</span>
+    <span id="gitVerBadge" style="font:700 10px/28px var(--font-mono);padding:0 8px;background:var(--surface-2);color:var(--ok);box-shadow:inset 0 0 0 1px var(--border-2);cursor:pointer" onclick="openGitVaultModal()" title="Klicken für Git-History, Steam-Account-Pack &amp; Crash-Safe Journal">HEAD · v1.33.7.008[beta]*</span>
     <button class="lt-btn" style="height:28px;padding:0 8px;font-size:11px" onclick="gitStepVersion('next')" title="Nächste Git-Version laden (Forward)">►</button>
-    <button class="lt-btn" id="btnSilentDebug" style="height:28px;padding:0 8px;font-size:10px;color:var(--ok)" onclick="triggerSilentGitDebug()" title="Stiller Debug-Modus: Hinterlässt Fehler- &amp; State-Infos lautlos im GitHub-Repo ohne Popup">🐞 GIT-DEBUG · AN</button>
+    <button class="lt-btn" id="btnSilentDebug" style="height:28px;padding:0 8px;font-size:10px;color:var(--ok)" onclick="triggerSilentGitDebug()" title="Stiller Debug-Modus: Hinterlässt Fehler- &amp; State-Infos lautlos im GitHub-Repo ohne Popup">GIT-DEBUG · AN</button>
   </div>
 </div>
 
-<!-- 3. SUB-NAVIGATION (4 TABS + KACHELGRÖSSE AUTO·S·M·L + DISPLAY SWITCH) -->
+<!-- 3. SUB-NAVIGATION (4 TABS + KACHELGRÖSSE AUTO·S·M·L + DISPLAY SWITCH + CS2 FUNKTIONEN + GRIDSTACK) -->
 <div class="subbar">
   <div class="navtabs" id="tourTabs">
     <button class="navtab on" id="tabChecks" onclick="switchTab('checks')" data-i18n="tabChecks">// CHECKS &amp; TWEAKS (28)</button>
@@ -425,7 +516,10 @@ footer .lt-btn { height: 32px; padding: 0 10px; font-size: 10.5px; flex: none; }
     <button class="navtab" id="tabR12" onclick="switchTab('r12')" data-i18n="tabR12">// R14 PRO CFG &amp; GIT-JOURNAL</button>
   </div>
 
-  <div class="sub-right">
+  <div class="sub-right" style="flex-wrap:wrap">
+    <button class="lt-btn pri" id="btnOpenCsFeatures" onclick="window.DkZFeatureToggles && window.DkZFeatureToggles.open()" title="CS2 Funktionen &amp; Subfunktionen (ALT / NEU) live umschalten">⚙ CS2 FUNKTIONEN (ALT/NEU)</button>
+    <button class="lt-btn" id="btnSuiteGridEdit" title="12-Spalten GridStack Layout entsperren (Drag &amp; Resize)">GRID EDIT</button>
+    <button class="lt-btn" id="btnSuiteGridReset" title="GridStack Layout auf Standard (3 + 6 + 3 + Backup) zuruecksetzen">GRID RESET</button>
     <span class="ctrl-lbl" data-i18n="lblTiles">// KACHELN:</span>
     <div class="lt-seg" id="tileSizeSeg">
       <button data-sz="auto" class="on" onclick="setTileSize('auto')">AUTO</button>
@@ -444,20 +538,43 @@ footer .lt-btn { height: 32px; padding: 0 10px; font-size: 10.5px; flex: none; }
   </div>
 </div>
 
-<!-- 4. HAUPTBEREICH -->
-<main>
-  <!-- LINKE SPALTE: RINGANZEIGEN & SYSTEM-TELEMETRIE -->
-  <section id="tourGauges">
-    <div class="sec-hdr">
-      <span class="lt-eyebrow" data-i18n="hSys">// SYSTEM &amp; RINGANZEIGEN</span>
-      <span class="lt-amp ok" id="tierAmpel"><i class="lt-led"></i><span id="tierbadge">PROFIL HIGH</span></span>
+<!-- 4. HAUPTBEREICH (12-SPALTEN GRIDSTACK) -->
+<main id="suiteGrid" class="dkz-gs-grid">
+  <!-- LINKE SPALTE: RINGANZEIGEN & 44-ZEILEN SYSTEM-TELEMETRIE -->
+  <section id="tourGauges" class="dkz-gs-item" data-gs-id="suite-sys" data-gs-w="3" style="--gs-w:3">
+    <div class="dkz-gs-bar">
+      <span class="dkz-gs-drag">◆ DRAG · SYSTEM &amp; 44 TELEMETRIE</span>
+      <span class="dkz-gs-size-ctrl">
+        <button type="button" class="dkz-gs-mini" data-gs-delta="-1">-</button>
+        <span class="dkz-gs-wlbl">3/12</span>
+        <button type="button" class="dkz-gs-mini" data-gs-delta="1">+</button>
+      </span>
     </div>
-    <div class="lt-gauges" id="gaugesHost"></div>
-    <div class="sys-table" id="sys"></div>
+    <div class="dkz-gs-body">
+      <div class="sec-hdr">
+        <span class="lt-eyebrow" data-i18n="hSys">// SYSTEM &amp; RINGANZEIGEN</span>
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+          <span class="lt-amp ok" id="tierAmpel"><i class="lt-led"></i><span id="tierbadge">PROFIL HIGH</span></span>
+          <button type="button" class="btn btn-xs btn-primary" id="btnTierCreateProfile" onclick="openCreateProfileModal('tier')" title="Neues Profil aus aktuellen Einstellungen anlegen">+ PROFIL ERSTELLEN</button>
+        </div>
+      </div>
+      <div class="lt-gauges" id="gaugesHost"></div>
+      <div class="sys-table" id="sys"></div>
+    </div>
+    <div class="dkz-gs-resize" title="Spaltenbreite ziehen"></div>
   </section>
 
   <!-- MITTLERE SPALTE: 4 WECHSELBARE ANSICHTEN -->
-  <section id="midCol">
+  <section id="midCol" class="dkz-gs-item" data-gs-id="suite-mid" data-gs-w="6" style="--gs-w:6">
+    <div class="dkz-gs-bar">
+      <span class="dkz-gs-drag">◆ DRAG · CHECKS / TOOLS / VAULTS / R14</span>
+      <span class="dkz-gs-size-ctrl">
+        <button type="button" class="dkz-gs-mini" data-gs-delta="-1">-</button>
+        <span class="dkz-gs-wlbl">6/12</span>
+        <button type="button" class="dkz-gs-mini" data-gs-delta="1">+</button>
+      </span>
+    </div>
+    <div class="dkz-gs-body">
     <!-- ANSICHT 1: CHECKS & TWEAKS -->
     <div id="viewChecks">
       <div class="sec-hdr">
@@ -540,7 +657,7 @@ footer .lt-btn { height: 32px; padding: 0 10px; font-size: 10.5px; flex: none; }
 
       <!-- EditorLine (.lt-ed) -->
       <div class="lt-ed" style="padding:8px 0;max-height:310px">
-        <div class="ln"><span class="no">1</span><span class="c">// LΞΞ7ΞÐ™ R14 PRO — cfg/valve.rc + cfg/leeted/R14_STATE.cfg + cfg/leeted/R14_HELP.cfg + cfg/user/ (#info)</span></div>
+        <div class="ln"><span class="no">1</span><span class="c">// LEETED™ R14 PRO — cfg/valve.rc + cfg/leeted/R14_STATE.cfg + cfg/leeted/R14_HELP.cfg + cfg/user/ (#info)</span></div>
         <div class="ln cur"><span class="no">2</span><span><b class="k">sensitivity_y_scale</b> <span class="s">"1.5"</span>; <b class="k">alias</b> <span class="s">"+sens_j_arrows"</span> <span class="s">"j_arrows_switch"</span> <span class="gh">//#info (↑/↓: AUS|0.25..1.00 · →: Q+1 · ←: SPACE+1)</span><i class="caret"></i></span></div>
         <div class="ln"><span class="no">3</span><span><b class="k">alias</b> <span class="s">"r14_after_buy_equip"</span> <span class="s">"q_cancel;item_cancel;-lookatweapon;look0;r11_greset;&lt;hand;slot3;slot8;slot9"</span> <span class="gh">//#info (Nach Kauf: Decoy/Smoke/Messer)</span></span></div>
         <div class="ln"><span class="no">4</span><span><b class="k">alias</b> <span class="s">"r14_vm_user_apply"</span> <span class="s">"exec user/moddleview/user_modelview.cfg"</span> <span class="gh">//#info (ALT+H: 1. Jetzt/User -&gt; 2. Proview -&gt; 3. Trillview)</span></span></div>
@@ -552,10 +669,21 @@ footer .lt-btn { height: 32px; padding: 0 10px; font-size: 10.5px; flex: none; }
         <div class="ln"><span class="no">10</span><span><b class="k">exec</b> <span class="s">"leeted/R14.cfg"</span>; <b class="k">exec</b> <span class="s">"user/user_options.cfg"</span>; <b class="k">rate</b> <span class="s">"98304"</span> <span class="gh">//#info (Startoptionen: -high -threads 12 +exec valve.rc)</span></span></div>
       </div>
     </div>
+    </div>
+    <div class="dkz-gs-resize" title="Spaltenbreite ziehen"></div>
   </section>
 
   <!-- RECHTE SPALTE: LIVE-PROTOKOLL + UNTEN RECHTS STARTOPTIONEN & VIDEO-LOCK -->
-  <section class="right-col">
+  <section class="dkz-gs-item" data-gs-id="suite-right" data-gs-w="3" style="--gs-w:3">
+    <div class="dkz-gs-bar">
+      <span class="dkz-gs-drag">◆ DRAG · PROTOKOLL &amp; START-LOCK</span>
+      <span class="dkz-gs-size-ctrl">
+        <button type="button" class="dkz-gs-mini" data-gs-delta="-1">-</button>
+        <span class="dkz-gs-wlbl">3/12</span>
+        <button type="button" class="dkz-gs-mini" data-gs-delta="1">+</button>
+      </span>
+    </div>
+    <div class="dkz-gs-body right-col">
     <div class="feed-box">
       <div class="sec-hdr">
         <span class="lt-eyebrow" data-i18n="hFeed">// LIVE-PROTOKOLL &amp; WATCHDOG</span>
@@ -575,27 +703,27 @@ footer .lt-btn { height: 32px; padding: 0 10px; font-size: 10.5px; flex: none; }
       </div>
 
       <span class="ctrl-lbl" style="display:block;margin-bottom:4px" data-i18n="lblSteamLo">STEAM STARTOPTIONEN (APP 730):</span>
-      <input type="text" class="lv-input" id="lvLaunchInput" value="-high -threads 12 -novid -freq 143 +fps_max 999 +exec valve.rc" />
+      <input type="text" class="lv-input" id="lvLaunchInput" value="-high -threads 12 -novid -freq 999 +fps_max 999 +exec valve.rc" />
 
       <div class="lv-chips">
-        <span class="lv-chip" id="flagFreq" onclick="toggleLaunchFlag('-freq 143')">-freq 143</span>
-        <span class="lv-chip" id="flagNovid" onclick="toggleLaunchFlag('-novid')">-novid (Intro Skip)</span>
+        <span class="lv-chip on" id="flagFreq" onclick="toggleLaunchFlag('-freq 999')">-freq 999</span>
+        <span class="lv-chip on" id="flagNovid" onclick="toggleLaunchFlag('-novid')">-novid (Intro Skip)</span>
         <span class="lv-chip locked">✓ RawInput 1:1</span>
         <span class="lv-chip locked" data-i18n="chipBoost">✓ Boost AUS</span>
         <span class="lv-chip locked" data-i18n="chipReflex">✓ Reflex AUS</span>
-        <span class="lv-chip locked" data-i18n="chipContrast">✓ Kontrast AUS</span>
+        <span class="lv-chip" id="chipContrast" style="cursor:pointer" onclick="togglePlayerContrastChip()" title="Optional: Spielerkontrast verstärken (r_player_visibility_mode 0 / 1) umschalten">Spielerkontrast AUS</span>
         <span class="lv-chip locked">✓ EnableGR535=0</span>
       </div>
 
       <div class="lv-grid" style="margin-bottom:6px">
         <div>
-          <span class="ctrl-lbl" style="display:block;margin-bottom:3px" data-i18n="lblFpsMax">HZ &amp; FPS MAX (143 / 999):</span>
+          <span class="ctrl-lbl" style="display:block;margin-bottom:3px" data-i18n="lblFpsMax">HZ &amp; FPS MAX (999 / 143):</span>
           <select class="lv-sel" id="lvFpsSelect" onchange="onLaunchPresetDropdownChange()">
+            <option value="999_999" selected>999 Hz + 999 FPS Max (-freq 999 +fps_max 999)</option>
             <option value="143_999">143 Hz + 999 FPS Max (-freq 143 +fps_max 999)</option>
             <option value="143_143">143 Hz + 143 FPS Max (-freq 143 +fps_max 143)</option>
             <option value="0_999">999 FPS Max (+fps_max 999)</option>
             <option value="0_143">143 FPS Max (+fps_max 143)</option>
-            <option value="999_999">999 Hz + 999 FPS Max (-freq 999 +fps_max 999)</option>
           </select>
         </div>
         <div>
@@ -628,17 +756,102 @@ footer .lt-btn { height: 32px; padding: 0 10px; font-size: 10.5px; flex: none; }
       </div>
 
       <div style="margin-top:6px;margin-bottom:6px">
-        <span class="ctrl-lbl" style="display:block;margin-bottom:3px" data-i18n="lblVidPreset">VIDEO-EINSTELLUNGEN (STANDARD vs. FPS BOOST):</span>
+        <span class="ctrl-lbl" style="display:block;margin-bottom:3px" data-i18n="lblVidPreset">VIDEO-EINSTELLUNGEN (ULTIMATE STANDARD · LΞΞ7ΞÐ™ PROFIL · STANDARD · FPS BOOST):</span>
         <select class="lv-sel" id="lvVideoPresetSelect" style="width:100%">
-          <option value="STD">STANDARD (Aktuelle Video-Settings · High Shadows/Textures + CMAA2)</option>
-          <option value="BOOST">FPS BOOST (Vorherige Video-Settings · Low Shadows/Textures · Max FPS)</option>
+          <option value="ULTIMATE" selected>ULTIMATE (NVIDIA + CS2 Pro-Standard · 999 Hz · Reflex 2 Boost + 0.00ms Sleep · Schatten Sehr Hoch · CMAA2 · Anisotrop 4x · Kontrast AN)</option>
+          <option value="LEETED">LΞΞ7ΞÐ™ VIDEO PROFIL (Wie im Foto · CMAA2, Schatten Sehr Hoch, Trilinear, AO Mittel, HDR Qualität)</option>
+          <option value="STD">STANDARD (High Shadows/Textures + CMAA2)</option>
+          <option value="BOOST">FPS BOOST (Low Shadows/Textures · Max FPS)</option>
         </select>
+      </div>
+
+      <div class="lv-grid" style="margin-bottom:6px">
+        <div>
+          <span class="ctrl-lbl" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px">
+            <span>NVIDIA REFLEX (LATENZ):</span>
+            <span class="lt-info"><button class="lt-i" data-info-key="reflexMode">i</button></span>
+          </span>
+          <select class="lv-sel" id="lvReflexSelect" onchange="onReflexDropdownChange()">
+            <option value="0">0 = AUS (-noreflex · Max konstante FPS)</option>
+            <option value="1">1 = EIN (Niedrigste System-Latenz)</option>
+            <option value="2" selected>2 = EIN + BOOST (ULTIMATE Max GPU-Takt · 0.00ms Sleep)</option>
+          </select>
+        </div>
+        <div>
+          <span class="ctrl-lbl" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px">
+            <span>SPIELERKONTRAST:</span>
+            <span class="lt-info"><button class="lt-i" data-info-key="playerContrast">i</button></span>
+          </span>
+          <select class="lv-sel" id="lvContrastSelect" onchange="onContrastDropdownChange()">
+            <option value="0">0 = AUS (Klarere Kanten / LAN-Pro)</option>
+            <option value="1" selected>1 = EIN (ULTIMATE Kontrast-Boost in Ecken)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- STARTUP OPTIONS: CS2 EXTRA TICK (1 STD) & KILL-RAGDOLLS (1 EIN) + PARALLEL WINDOWS NETSETTINGS -->
+      <div class="lv-net-row">
+        <div>
+          <span class="ctrl-lbl" style="display:block;margin-bottom:3px">// CS2 EXTRA TICK (cl_net_buffer_ticks):</span>
+          <div class="lt-seg" id="tickSeg" style="width:100%;display:flex;flex-wrap:wrap">
+            <button type="button" data-tk="0" style="flex:1;padding:4px 4px;font-size:9px" onclick="setExtraTick(0)">0 (DIREKT)</button>
+            <button type="button" data-tk="1" class="on" style="flex:1.4;padding:4px 4px;font-size:9px" onclick="setExtraTick(1)">1 (NEU-STD · JITTER)</button>
+            <button type="button" data-tk="2" style="flex:1;padding:4px 4px;font-size:9px" onclick="setExtraTick(2)">2 (PACKET-LOSS)</button>
+          </div>
+          <div class="win-net-pill" id="winNetTickBadge" style="margin-top:4px">WIN-NET PARALLEL: ThrottlingIdx=10 · AckFreq=1</div>
+        </div>
+        <div>
+          <span class="ctrl-lbl" style="display:block;margin-bottom:3px">// KILL-RAGDOLLS (cl_predict_kill_ragdolls):</span>
+          <div class="lt-seg" id="ragdollSeg" style="width:100%;display:flex">
+            <button type="button" data-rg="1" class="on" style="flex:1;padding:4px 5px;font-size:9px" onclick="setKillRagdolls(1)">1 (EIN · NEU-STD)</button>
+            <button type="button" data-rg="0" style="flex:1;padding:4px 5px;font-size:9px" onclick="setKillRagdolls(0)">0 (AUS)</button>
+          </div>
+        </div>
       </div>
 
       <button class="lt-btn pri" style="width:100%;height:31px;font-size:10.5px" onclick="applyLaunchVideoLock()">
         <span data-i18n="btnLockSave">STARTPARAMETER &amp; VIDEO FIXIEREN</span>
       </button>
     </div>
+    </div>
+    <div class="dkz-gs-resize" title="Spaltenbreite ziehen"></div>
+  </section>
+
+  <!-- GAME-FEELING BACKUP & RESTORE GRIDSTACK WIDGET (DOKUMENTE\LEETED_BACKUPS) -->
+  <section id="backupPanel" class="dkz-gs-item" data-gs-id="suite-backup" data-gs-w="12" style="--gs-w:12">
+    <div class="dkz-gs-bar">
+      <span class="dkz-gs-drag">◆ DRAG · GAME-FEELING BACKUP &amp; RESTORE</span>
+      <span class="dkz-gs-size-ctrl">
+        <button type="button" class="dkz-gs-mini" data-gs-delta="-2">-</button>
+        <span class="dkz-gs-wlbl">12/12</span>
+        <button type="button" class="dkz-gs-mini" data-gs-delta="2">+</button>
+      </span>
+    </div>
+    <div class="bk-wrap">
+      <div class="bk-top">
+        <span class="lt-eyebrow">⛨ // GAME-FEELING BACKUP &amp; RESTORE MODUL (DOKUMENTE\LEETED_BACKUPS)</span>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">
+          <span class="bk-path">C:\Users\BAZE²\Documents\LEETED_BACKUPS</span>
+          <span class="badge badge-primary">SNAPSHOTS: <b id="bkSnapCount">--</b></span>
+          <span class="badge badge-outline">LETZTES: <b id="bkLastStamp">Bereit</b></span>
+          <span class="badge badge-success" id="bkRestoreStatus">RESTORE_ALL.BAT</span>
+        </div>
+      </div>
+      <div class="bk-btns">
+        <button type="button" class="btn btn-xs" onclick="runSuiteBackup('Netcode')">[2] Netcode</button>
+        <button type="button" class="btn btn-xs" onclick="runSuiteBackup('Mouse')">[3] Maus</button>
+        <button type="button" class="btn btn-xs" onclick="runSuiteBackup('GameFeeling')">[4] Game-Feeling</button>
+        <button type="button" class="btn btn-xs btn-primary" onclick="runSuiteBackup('fast')">✓ [5] Schnell-Komplett (inkl. CS2)</button>
+        <button type="button" class="btn btn-xs btn-warning" onclick="runSuiteBackup('Registry')">[1] Voll-Registry</button>
+        <button type="button" class="btn btn-xs btn-success" onclick="runSuiteBackup('gen_restore')">[7] RESTORE_ALL.bat generieren</button>
+        <button type="button" class="btn btn-xs btn-outline" onclick="runSuiteBackup('open_dir')">▸ Ordner öffnen</button>
+        <div class="bk-fix-group">
+          <input type="text" class="input input-xs" id="bkMouseFixName" value="LEETED_Linear_Current" maxlength="36" placeholder="MouseFix Name" style="width:170px">
+          <button type="button" class="btn btn-xs btn-success" onclick="runSuiteBackup('mousefix')">[6] Eigenen MouseFix erstellen</button>
+        </div>
+      </div>
+    </div>
+    <div class="dkz-gs-resize" title="Spaltenbreite ziehen"></div>
   </section>
 </main>
 
@@ -655,6 +868,15 @@ footer .lt-btn { height: 32px; padding: 0 10px; font-size: 10.5px; flex: none; }
   <button class="lt-btn" id="bCleanStart" style="box-shadow:inset 0 0 0 1px var(--info);color:var(--info)" onclick="window.leeted.openDirect('clean_start_cs2')">
     <span data-i18n="cleanStart">Clean &amp; CS2 Start (730)</span>
   </button>
+  <button class="lt-btn" id="bNpiOpen" style="box-shadow:inset 0 0 0 1px var(--ok);color:var(--ok)" onclick="window.leeted.run('npi_open')" title="NVIDIA Profile Inspector (BIG Clan / se0rFPS + 999 FPS)">
+    <span>NVIDIA Inspector (BIG Clan)</span>
+  </button>
+  <button class="lt-btn" id="bGameMode" style="box-shadow:inset 0 0 0 1px var(--warn);color:var(--warn)" onclick="window.leeted.gameMode(true, false)" title="Explorer &amp; Browser beenden (Whitelist geschuetzt) + Overlay">
+    <span>GAME MODE</span>
+  </button>
+  <button class="lt-btn pri" id="bGameModeCs2" onclick="window.leeted.gameMode(true, true)" title="Clean-Start App 730 + Explorer/Browser Isolation">
+    <span>GAME MODE + CS2 (730)</span>
+  </button>
   <button class="lt-btn pri" id="bReboot" onclick="window.leeted.openDirect('pro_reboot')">
     <span data-i18n="proReboot">Pro-Reboot</span>
   </button>
@@ -664,20 +886,22 @@ footer .lt-btn { height: 32px; padding: 0 10px; font-size: 10.5px; flex: none; }
 <div class="lt-ticker">
   <span class="tag">LEETED LIVE</span>
   <div class="run" id="tickerRun">
-    <span><i>◆</i> AKTUELL: 1.33.007.77*_testphase-001[ALPHA] (Jan 2027) · AB JANUAR 2027 FULL RELEASE ÜBERALL: 1.33.007.77*</span>
-    <span><i>◆</i> LEETED NANO APP (APK · NPM · GIT · DMC · SMART QR AUTO-OPEN / APPSTORE / GITHUB FALLBACK)</span>
+    <span><i>◆</i> AKTUELL: v1.33.7.008[beta] · R14 PRO GRIDSTACK + DAISYUI · 44 LIVE TELEMETRIE-ZEILEN</span>
+    <span><i>◆</i> GAME-FEELING BACKUP: DOKUMENTE\LEETED_BACKUPS · 1-KLICK NETCODE / MAUS / CS2 / RESTORE_ALL.BAT</span>
     <span><i>◆</i> DESIGN: DkZ_LEETED v4.0 (DUNKEL · HELL · MATRIX #B6FF00)</span>
-    <span><i>◆</i> RATE: LOW 98304 · 1 TICK · STANDARD-MTU 1420 BYTES</span>
-    <span><i>◆</i> SENS: 0=0.25 · 1=0.33 (START-STANDARD AUF J) · 2=0.50 · ZERO-BIND 0ms SDL</span>
+    <span><i>◆</i> RATE: LOW 98304 (64KB AFD) · EXTRA TICK 1 (NEU-STD) · KILL-RAGDOLLS 1 · STANDARD-MTU 1420</span>
+    <span><i>◆</i> SENS: FIRE 0.205 · IDLE 0.33 · SPACE 0.405 · KNIFE 0.21+ATTAX · E FLASH&gt;SMOKE / DECOY&gt;WAFFE</span>
     <span><i>◆</i> RADAR: 1.15 / 0.42 + RADARZOOM 1.3 / 1.0</span>
-    <span><i>◆</i> VIDEO: 1280×960 4:3 STRETCHED @ 144HZ · FULLSCREEN · REFLEX AUS · KONTRAST AUS</span>
+    <span><i>◆</i> VIDEO: 1280×960 4:3 STRETCHED @ 999HZ (FPS_MAX 999 · 143HZ OPT) · FULLSCREEN · ULTIMATE · BIG CLAN NPI</span>
     <span><i>◆</i> KERNEL: MOUSE 1:1 SPI=[0,0,0] · ~0.5MS NT-TIMER · STANDBY-PURGE · ENABLEGR535=0</span>
-    <span><i>◆</i> LΞΞ7ΞÐ™ | EINE DkZ™ ENTWICKLUNG.</span>
+    <span><i>◆</i> LEETED™ | EINE DkZ™ ENTWICKLUNG.</span>
   </div>
 </div>
 
 <!-- TOAST HOST -->
 <div id="toastHost"></div>
+<!-- ADAPTER / IP SELECTOR POPOVER FÜR MTU & TTL KALIBRIERUNG -->
+<div id="calibAdapterPop" style="display:none;position:fixed;z-index:9999;min-width:305px;background:var(--surface-1);padding:8px;box-shadow:0 14px 32px rgba(0,0,0,.72),inset 0 0 0 1px var(--accent);font-family:var(--font-mono)"></div>
 
 <!-- PROPOSAL DIALOG (VORSCHLAGSMODUS: VORHER → NACHHER) -->
 <div class="modal-scrim" id="tabletQrModal" onclick="if(event.target===this)this.classList.remove('open')">
@@ -691,17 +915,17 @@ footer .lt-btn { height: 32px; padding: 0 10px; font-size: 10.5px; flex: none; }
       <div style="display:flex;flex-direction:column;gap:8px;background:var(--surface-2);padding:12px;box-shadow:inset 0 0 0 1px var(--border-1)">
         <div class="lt-eyebrow" style="color:var(--accent)">// OPTION 1: LINK VERSENDEN (CLOUD &amp; LAN)</div>
         <div style="font-size:12px;color:var(--fg-2)">Öffentlicher Executive Landingpage-Link (User-, App- &amp; System-Settings einsehen &amp; verwenden):</div>
-        <input type="text" readonly value="https://7iked.github.io/4poxxx/" class="lv-input" id="inpShareCloudUrl">
+        <input type="text" readonly value="https://7iked.github.io/LEETERM-WEB-TM/" class="lv-input" id="inpShareCloudUrl">
         <div style="display:flex;gap:6px">
-          <button class="lt-btn pri" style="flex:1;height:28px;font-size:10px" onclick="navigator.clipboard.writeText('https://7iked.github.io/4poxxx/');window.DkZLeeted.toast($('toastHost'),'LINK KOPIERT','https://7iked.github.io/4poxxx/ in Zwischenablage!','ok')">LINK KOPIEREN</button>
-          <button class="lt-btn" style="flex:1;height:28px;font-size:10px" onclick="window.leeted.openDirect('https://7iked.github.io/4poxxx/')">IM BROWSER ÖFFNEN</button>
+          <button class="lt-btn pri" style="flex:1;height:28px;font-size:10px" onclick="navigator.clipboard.writeText('https://7iked.github.io/LEETERM-WEB-TM/');window.DkZLeeted.toast($('toastHost'),'LINK KOPIERT','https://7iked.github.io/LEETERM-WEB-TM/ in Zwischenablage!','ok')">LINK KOPIEREN</button>
+          <button class="lt-btn" style="flex:1;height:28px;font-size:10px" onclick="window.leeted.openDirect('https://7iked.github.io/LEETERM-WEB-TM/')">IM BROWSER ÖFFNEN</button>
         </div>
         <div style="font-size:11px;color:var(--fg-3);margin-top:4px">Lokaler 0ms Heimnetz-Link (Port 1337): <code>http://192.168.2.69:1337</code></div>
       </div>
       <div style="display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--surface-2);padding:12px;box-shadow:inset 0 0 0 1px var(--border-2);text-align:center">
         <div class="lt-eyebrow" style="color:var(--accent)">// OPTION 2: QR-CODE SCAN</div>
         <div style="background:#fff;padding:8px;border-radius:6px;width:156px;height:156px;display:grid;place-items:center">
-          <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=4&data=https%3A%2F%2F7iked.github.io%2F4poxxx%2F" style="width:100%;height:100%;display:block" alt="QR Code">
+          <svg viewBox="0 0 33 33" style="width:100%;height:100%;display:block" role="img" aria-label="Offline QR Code fuer https://7iked.github.io/LEETERM-WEB-TM/"><path d="M2,2H3V3H2zM3,2H4V3H3zM4,2H5V3H4zM5,2H6V3H5zM6,2H7V3H6zM7,2H8V3H7zM8,2H9V3H8zM10,2H11V3H10zM11,2H12V3H11zM15,2H16V3H15zM17,2H18V3H17zM20,2H21V3H20zM24,2H25V3H24zM25,2H26V3H25zM26,2H27V3H26zM27,2H28V3H27zM28,2H29V3H28zM29,2H30V3H29zM30,2H31V3H30zM2,3H3V4H2zM8,3H9V4H8zM11,3H12V4H11zM12,3H13V4H12zM13,3H14V4H13zM14,3H15V4H14zM16,3H17V4H16zM18,3H19V4H18zM19,3H20V4H19zM20,3H21V4H20zM22,3H23V4H22zM24,3H25V4H24zM30,3H31V4H30zM2,4H3V5H2zM4,4H5V5H4zM5,4H6V5H5zM6,4H7V5H6zM8,4H9V5H8zM10,4H11V5H10zM11,4H12V5H11zM12,4H13V5H12zM13,4H14V5H13zM14,4H15V5H14zM15,4H16V5H15zM16,4H17V5H16zM17,4H18V5H17zM19,4H20V5H19zM21,4H22V5H21zM22,4H23V5H22zM24,4H25V5H24zM26,4H27V5H26zM27,4H28V5H27zM28,4H29V5H28zM30,4H31V5H30zM2,5H3V6H2zM4,5H5V6H4zM5,5H6V6H5zM6,5H7V6H6zM8,5H9V6H8zM11,5H12V6H11zM12,5H13V6H12zM13,5H14V6H13zM14,5H15V6H14zM16,5H17V6H16zM17,5H18V6H17zM19,5H20V6H19zM21,5H22V6H21zM24,5H25V6H24zM26,5H27V6H26zM27,5H28V6H27zM28,5H29V6H28zM30,5H31V6H30zM2,6H3V7H2zM4,6H5V7H4zM5,6H6V7H5zM6,6H7V7H6zM8,6H9V7H8zM13,6H14V7H13zM16,6H17V7H16zM18,6H19V7H18zM20,6H21V7H20zM24,6H25V7H24zM26,6H27V7H26zM27,6H28V7H27zM28,6H29V7H28zM30,6H31V7H30zM2,7H3V8H2zM8,7H9V8H8zM10,7H11V8H10zM11,7H12V8H11zM12,7H13V8H12zM14,7H15V8H14zM16,7H17V8H16zM19,7H20V8H19zM20,7H21V8H20zM24,7H25V8H24zM30,7H31V8H30zM2,8H3V9H2zM3,8H4V9H3zM4,8H5V9H4zM5,8H6V9H5zM6,8H7V9H6zM7,8H8V9H7zM8,8H9V9H8zM10,8H11V9H10zM12,8H13V9H12zM14,8H15V9H14zM16,8H17V9H16zM18,8H19V9H18zM20,8H21V9H20zM22,8H23V9H22zM24,8H25V9H24zM25,8H26V9H25zM26,8H27V9H26zM27,8H28V9H27zM28,8H29V9H28zM29,8H30V9H29zM30,8H31V9H30zM11,9H12V10H11zM12,9H13V10H12zM16,9H17V10H16zM17,9H18V10H17zM20,9H21V10H20zM21,9H22V10H21zM22,9H23V10H22zM2,10H3V11H2zM4,10H5V11H4zM8,10H9V11H8zM9,10H10V11H9zM12,10H13V11H12zM16,10H17V11H16zM17,10H18V11H17zM18,10H19V11H18zM19,10H20V11H19zM22,10H23V11H22zM25,10H26V11H25zM28,10H29V11H28zM30,10H31V11H30zM2,11H3V12H2zM5,11H6V12H5zM6,11H7V12H6zM7,11H8V12H7zM9,11H10V12H9zM10,11H11V12H10zM13,11H14V12H13zM14,11H15V12H14zM15,11H16V12H15zM18,11H19V12H18zM19,11H20V12H19zM21,11H22V12H21zM24,11H25V12H24zM25,11H26V12H25zM29,11H30V12H29zM30,11H31V12H30zM2,12H3V13H2zM3,12H4V13H3zM4,12H5V13H4zM6,12H7V13H6zM8,12H9V13H8zM10,12H11V13H10zM12,12H13V13H12zM14,12H15V13H14zM17,12H18V13H17zM19,12H20V13H19zM21,12H22V13H21zM22,12H23V13H22zM24,12H25V13H24zM26,12H27V13H26zM27,12H28V13H27zM28,12H29V13H28zM30,12H31V13H30zM5,13H6V14H5zM6,13H7V14H6zM9,13H10V14H9zM12,13H13V14H12zM16,13H17V14H16zM18,13H19V14H18zM21,13H22V14H21zM25,13H26V14H25zM27,13H28V14H27zM2,14H3V15H2zM3,14H4V15H3zM4,14H5V15H4zM5,14H6V15H5zM6,14H7V15H6zM7,14H8V15H7zM8,14H9V15H8zM10,14H11V15H10zM13,14H14V15H13zM14,14H15V15H14zM15,14H16V15H15zM16,14H17V15H16zM17,14H18V15H17zM18,14H19V15H18zM19,14H20V15H19zM21,14H22V15H21zM22,14H23V15H22zM23,14H24V15H23zM24,14H25V15H24zM25,14H26V15H25zM30,14H31V15H30zM2,15H3V16H2zM3,15H4V16H3zM10,15H11V16H10zM12,15H13V16H12zM15,15H16V16H15zM18,15H19V16H18zM21,15H22V16H21zM22,15H23V16H22zM24,15H25V16H24zM25,15H26V16H25zM29,15H30V16H29zM30,15H31V16H30zM4,16H5V17H4zM6,16H7V17H6zM8,16H9V17H8zM9,16H10V17H9zM14,16H15V17H14zM17,16H18V17H17zM19,16H20V17H19zM21,16H22V17H21zM30,16H31V17H30zM2,17H3V18H2zM6,17H7V18H6zM9,17H10V18H9zM11,17H12V18H11zM12,17H13V18H12zM13,17H14V18H13zM15,17H16V18H15zM17,17H18V18H17zM18,17H19V18H18zM20,17H21V18H20zM22,17H23V18H22zM24,17H25V18H24zM26,17H27V18H26zM2,18H3V19H2zM4,18H5V19H4zM7,18H8V19H7zM8,18H9V19H8zM15,18H16V19H15zM17,18H18V19H17zM19,18H20V19H19zM21,18H22V19H21zM24,18H25V19H24zM25,18H26V19H25zM30,18H31V19H30zM3,19H4V20H3zM5,19H6V20H5zM10,19H11V20H10zM12,19H13V20H12zM13,19H14V20H13zM14,19H15V20H14zM18,19H19V20H18zM21,19H22V20H21zM22,19H23V20H22zM24,19H25V20H24zM25,19H26V20H25zM28,19H29V20H28zM29,19H30V20H29zM30,19H31V20H30zM2,20H3V21H2zM3,20H4V21H3zM5,20H6V21H5zM6,20H7V21H6zM7,20H8V21H7zM8,20H9V21H8zM11,20H12V21H11zM12,20H13V21H12zM13,20H14V21H13zM14,20H15V21H14zM15,20H16V21H15zM16,20H17V21H16zM17,20H18V21H17zM19,20H20V21H19zM21,20H22V21H21zM22,20H23V21H22zM24,20H25V21H24zM26,20H27V21H26zM27,20H28V21H27zM30,20H31V21H30zM4,21H5V22H4zM5,21H6V22H5zM6,21H7V22H6zM9,21H10V22H9zM10,21H11V22H10zM13,21H14V22H13zM14,21H15V22H14zM16,21H17V22H16zM18,21H19V22H18zM20,21H21V22H20zM23,21H24V22H23zM24,21H25V22H24zM26,21H27V22H26zM2,22H3V23H2zM3,22H4V23H3zM4,22H5V23H4zM5,22H6V23H5zM6,22H7V23H6zM8,22H9V23H8zM9,22H10V23H9zM10,22H11V23H10zM12,22H13V23H12zM13,22H14V23H13zM14,22H15V23H14zM15,22H16V23H15zM16,22H17V23H16zM18,22H19V23H18zM19,22H20V23H19zM22,22H23V23H22zM23,22H24V23H23zM24,22H25V23H24zM25,22H26V23H25zM26,22H27V23H26zM27,22H28V23H27zM29,22H30V23H29zM10,23H11V24H10zM13,23H14V24H13zM15,23H16V24H15zM16,23H17V24H16zM17,23H18V24H17zM20,23H21V24H20zM22,23H23V24H22zM26,23H27V24H26zM27,23H28V24H27zM28,23H29V24H28zM30,23H31V24H30zM2,24H3V25H2zM3,24H4V25H3zM4,24H5V25H4zM5,24H6V25H5zM6,24H7V25H6zM7,24H8V25H7zM8,24H9V25H8zM10,24H11V25H10zM12,24H13V25H12zM14,24H15V25H14zM17,24H18V25H17zM19,24H20V25H19zM22,24H23V25H22zM24,24H25V25H24zM26,24H27V25H26zM30,24H31V25H30zM2,25H3V26H2zM8,25H9V26H8zM12,25H13V26H12zM13,25H14V26H13zM15,25H16V26H15zM18,25H19V26H18zM21,25H22V26H21zM22,25H23V26H22zM26,25H27V26H26zM29,25H30V26H29zM30,25H31V26H30zM2,26H3V27H2zM4,26H5V27H4zM5,26H6V27H5zM6,26H7V27H6zM8,26H9V27H8zM13,26H14V27H13zM15,26H16V27H15zM18,26H19V27H18zM19,26H20V27H19zM21,26H22V27H21zM22,26H23V27H22zM23,26H24V27H23zM24,26H25V27H24zM25,26H26V27H25zM26,26H27V27H26zM27,26H28V27H27zM30,26H31V27H30zM2,27H3V28H2zM4,27H5V28H4zM5,27H6V28H5zM6,27H7V28H6zM8,27H9V28H8zM11,27H12V28H11zM14,27H15V28H14zM15,27H16V28H15zM18,27H19V28H18zM23,27H24V28H23zM26,27H27V28H26zM27,27H28V28H27zM28,27H29V28H28zM30,27H31V28H30zM2,28H3V29H2zM4,28H5V29H4zM5,28H6V29H5zM6,28H7V29H6zM8,28H9V29H8zM10,28H11V29H10zM12,28H13V29H12zM14,28H15V29H14zM15,28H16V29H15zM16,28H17V29H16zM17,28H18V29H17zM18,28H19V29H18zM19,28H20V29H19zM22,28H23V29H22zM23,28H24V29H23zM26,28H27V29H26zM29,28H30V29H29zM30,28H31V29H30zM2,29H3V30H2zM8,29H9V30H8zM11,29H12V30H11zM12,29H13V30H12zM13,29H14V30H13zM14,29H15V30H14zM15,29H16V30H15zM17,29H18V30H17zM20,29H21V30H20zM21,29H22V30H21zM22,29H23V30H22zM24,29H25V30H24zM25,29H26V30H25zM26,29H27V30H26zM2,30H3V31H2zM3,30H4V31H3zM4,30H5V31H4zM5,30H6V31H5zM6,30H7V31H6zM7,30H8V31H7zM8,30H9V31H8zM10,30H11V31H10zM11,30H12V31H11zM13,30H14V31H13zM14,30H15V31H14zM15,30H16V31H15zM16,30H17V31H16zM17,30H18V31H17zM19,30H20V31H19zM22,30H23V31H22zM24,30H25V31H24zM26,30H27V31H26zM30,30H31V31H30z" fill="#060608"/></svg>
         </div>
         <div style="font-size:10.5px;color:var(--fg-2)">Mit Tablet oder Smartphone scannen → öffnet sofort die Executive Landingpage!</div>
       </div>
@@ -722,10 +946,10 @@ footer .lt-btn { height: 32px; padding: 0 10px; font-size: 10.5px; flex: none; }
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0">
       <button class="lt-btn" onclick="gitStepVersion('prev')">◄ VORHERIGE VERSION</button>
       <button class="lt-btn" onclick="gitStepVersion('next')">NÄCHSTE VERSION ►</button>
-      <button class="lt-btn pri" onclick="window.leeted.vaultAction('sync',{debugNote:'Manueller User-Snapshot'});feed('Git-Snapshot &amp; Portable Account Pack aktualisiert!','ok')">📸 SNAPSHOT JETZT SPEICHERN</button>
-      <button class="lt-btn" onclick="window.leeted.openDirect('acc_52645_vault')">📁 GIT-VAULT ORDNER</button>
-      <button class="lt-btn" onclick="window.leeted.openDirect('acc_52645_pack')">📦 PORTABLE PACK (.ZIP)</button>
-      <button class="lt-btn" style="color:var(--ok)" onclick="triggerSilentGitDebug()">🐞 SILENT GITHUB DEBUG PUSH</button>
+      <button class="lt-btn pri" onclick="window.leeted.vaultAction('sync',{debugNote:'Manueller User-Snapshot'});feed('Git-Snapshot &amp; Portable Account Pack aktualisiert!','ok')">✓ SNAPSHOT JETZT SPEICHERN</button>
+      <button class="lt-btn" onclick="window.leeted.openDirect('acc_52645_vault')">▸ GIT-VAULT ORDNER</button>
+      <button class="lt-btn" onclick="window.leeted.openDirect('acc_52645_pack')">◆ PORTABLE PACK (.ZIP)</button>
+      <button class="lt-btn" style="color:var(--ok)" onclick="triggerSilentGitDebug()">⚙ SILENT GITHUB DEBUG PUSH</button>
     </div>
     <div class="lt-dt" style="max-height:240px;overflow-y:auto">
       <table>
@@ -737,6 +961,52 @@ footer .lt-btn { height: 32px; padding: 0 10px; font-size: 10.5px; flex: none; }
     </div>
     <div class="lt-row" style="justify-content:flex-end;margin-top:6px">
       <button class="lt-btn ghost" onclick="$('gitVaultModal').classList.remove('open')">Schließen ×</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-scrim" id="newProfileModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="lt-dlg" style="max-width:500px;width:94%">
+    <div class="sec-hdr" style="margin:0">
+      <span class="lt-eyebrow">// SETUP-PROFIL ERSTELLEN · BOOT-PERSISTENT</span>
+      <span class="lt-amp ok"><i class="lt-led"></i><span>REBOOT-SAFE</span></span>
+    </div>
+    <h3 class="lt-disp" style="margin:2px 0 8px;font-size:17px">AKTUELLE EINSTELLUNGEN ALS PROFIL ANLEGEN</h3>
+    <p id="npSummary" style="font:600 11px/1.5 var(--font-mono);color:var(--fg-2);margin-bottom:10px"></p>
+    <input id="npNameInput" type="text" maxlength="40" placeholder="Profil-Name (z.B. Match Low-Rate 98304)" style="width:100%;height:34px;padding:0 10px;background:var(--surface-2);color:var(--fg-1);border:1px solid var(--border-2);font:600 12px var(--font-mono);margin-bottom:10px" onkeydown="if(event.key==='Enter')confirmCreateNamedProfile()">
+    <div class="lt-row" style="justify-content:flex-end;gap:8px">
+      <button class="lt-btn ghost" onclick="$('newProfileModal').classList.remove('open')">Abbrechen</button>
+      <button class="lt-btn pri" onclick="confirmCreateNamedProfile()">PROFIL ANLEGEN &amp; AKTIVIEREN</button>
+    </div>
+  </div>
+</div>
+
+<!-- SMART PROFILE DIFF-GUARD MODAL (SCHUETZT INDIVIDUELLE EINSTELLUNGEN VOR BLINDEM UEBERSCHREIBEN) -->
+<div class="modal-scrim" id="profileGuardModal" onclick="if(event.target===this)resolveProfileGuard('cancel')">
+  <div class="lt-dlg" style="max-width:640px;width:95%">
+    <div class="sec-hdr" style="margin:0">
+      <span class="lt-eyebrow">⛨ // PROFILE DIFF-GUARD · EIGENE AENDERUNGEN ERKANNT</span>
+      <span class="lt-amp warn"><i class="lt-led warn blink"></i><span>SCHUTZ AKTIV</span></span>
+    </div>
+    <h3 class="lt-disp" style="margin:0;font-size:18px" id="pgTitle">AKTUELLE EINSTELLUNGEN WEICHEN VOM PROFIL AB</h3>
+    <p id="pgSubtitle" style="margin:0;font-size:12px;color:var(--fg-2)">Deine manuell geaenderten Einstellungen wuerden durch diese Aktion ueberschrieben. Wie moechtest du vorgehen?</p>
+    <div class="lt-dt" style="max-height:170px">
+      <table>
+        <thead>
+          <tr><th>EINSTELLUNG</th><th>PROFIL-STAND</th><th></th><th>AKTUELL (GEAENDERT)</th></tr>
+        </thead>
+        <tbody id="pgDiffBody"></tbody>
+      </table>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--border-1)">
+      <span class="ctrl-lbl">VORHANDENES PROFIL:</span>
+      <select class="select select-xs" id="pgExistingSelect" style="flex:1;min-width:180px"></select>
+      <button type="button" class="btn btn-xs btn-success" id="btnPgApplyExisting" onclick="resolveProfileGuard('existing')">VORHANDENES PROFIL AKTIVIEREN</button>
+    </div>
+    <div class="lt-row" style="justify-content:flex-end;gap:6px;margin-top:2px">
+      <button type="button" class="btn btn-sm btn-ghost" id="btnPgCancel" onclick="resolveProfileGuard('cancel')">ABBRECHEN</button>
+      <button type="button" class="btn btn-sm btn-warning" id="btnPgOverwrite" onclick="resolveProfileGuard('overwrite')">DIREKT ANWENDEN (ÜBERSCHREIBEN)</button>
+      <button type="button" class="btn btn-sm btn-primary" id="btnPgNewProfile" onclick="resolveProfileGuard('new')">+ NEUES PROFIL ANLEGEN &amp; SPEICHERN</button>
     </div>
   </div>
 </div>
@@ -788,7 +1058,19 @@ footer .lt-btn { height: 32px; padding: 0 10px; font-size: 10.5px; flex: none; }
 </div>
 
 <script src="components/bundle.js"></script>
+<script src="vendor/gridstack/dkz-gridstack.js"></script>
+<script src="dkz-feature-toggles.js"></script>
 <script>
+if (!window.leeted) {
+  window.leeted = {
+    run: () => {}, win: () => {}, openDirect: () => {}, displaySwitch: () => {},
+    getTools: async () => [], launchTool: () => {}, installTool: () => {},
+    vaultAction: () => {}, syncUIState: () => {}, trayAction: () => {},
+    openDiscordPiP: () => {}, teamSpeakAction: () => {}, openServerPicker: () => {},
+    gameMode: () => {}, minimizeGameMode: () => {}, openLeetermWeb: () => {},
+    onEngine: () => {}, onExit: () => {}, onToolsUpdated: () => {}, onTrayState: () => {}
+  };
+}
 const $ = id => document.getElementById(id);
 const esc = window.DkZLeeted.esc;
 
@@ -802,7 +1084,10 @@ let currentScaleMode = localStorage.getItem('dkz-leeted-scale') || 'auto';
 let soundEnabled = localStorage.getItem('dkz-leeted-sfx') !== 'off';
 
 let currentRate = 'LOW';
+let currentExtraTick = 1;
+let currentKillRagdolls = 1;
 let currentTTL = 57;
+let currentMtu = 1460;
 let currentRtt = 8;
 let currentHealth = 100;
 let currentThreads = 12;
@@ -811,10 +1096,16 @@ let proposalMode = false;
 let pendingProposalAction = null;
 let skipTtlOnClean = false;
 let currentDisplayMode = 'FULL';
+let currentPlayerContrast = 1;
+let currentReflexMode = 2;
+let currentCalibAdapter = localStorage.getItem('dkz-leeted-calib-nic') || 'AUTO';
+let calibAdaptersList = [];
 let busy = false, customArmed = false;
 let lastToolsList = [];
 let lastSysInfo = null;
+let lastBackupMeta = { snapshotCount: null, lastBackupTime: '', restoreBatExists: false };
 const rateMap = { LOW: 98304, MID: 393216, HIGH: 524288, LAN: 786432 };
+const afdMap  = { LOW: 65536, MID: 131072, HIGH: 262144, LAN: 524288 };
 
 /* Sound-Wrapper (M4A1-S Silenced Synthese) */
 function playSfx(type) {
@@ -905,7 +1196,7 @@ function setTheme(th, fromSync = false) {
 const I = {
   de: {
     wdActive: 'MOUSE 1:1 KERNEL WATCHDOG · SPI=[0,0,0]',
-    brandSub: 'LΞΞ7ΞÐ™ | Eine DkZ™ Entwicklung.',
+    brandSub: 'LEETED™ | Eine DkZ™ Entwicklung.',
     btnTour: 'TOUR', thDark: 'Dunkel', thLight: 'Hell',
     lblMode: '// MODUS:', lblBw: '// BANDBREITE:', lblTtlBar: '// SERVER-TTL:', lblTiles: '// KACHELN:',
     btnCalib: 'KALIBRIEREN',
@@ -948,7 +1239,7 @@ const I = {
   },
   en: {
     wdActive: 'MOUSE 1:1 KERNEL WATCHDOG · SPI=[0,0,0]',
-    brandSub: 'LΞΞ7ΞÐ™ | A DkZ™ Engineering Build.',
+    brandSub: 'LEETED™ | A DkZ™ Engineering Build.',
     btnTour: 'GUIDE', thDark: 'Dark', thLight: 'Light',
     lblMode: '// MODE:', lblBw: '// BANDWIDTH:', lblTtlBar: '// SERVER TTL:', lblTiles: '// TILES:',
     btnCalib: 'CALIBRATE',
@@ -1097,6 +1388,10 @@ const INFO_DOCS = {
     de: { title: 'NVIDIA LowLatency=1 & Sharpening (EnableGR535=0)', badge: 'NVIDIA FTS', text: 'Aktiviert EnableLowLatencyMode=1 im nvlddmkm-Treiber und schaltet mit EnableGR535=0 in FTS & Parameters\\FTS das klassische NVIDIA Image Sharpening frei.', ref: 'Handbuch · Kapitel 06 Grafik' },
     en: { title: 'NVIDIA LowLatency=1 & Sharpening (EnableGR535=0)', badge: 'NVIDIA FTS', text: 'Enables EnableLowLatencyMode=1 in nvlddmkm and unlocks classic NVIDIA Image Sharpening via EnableGR535=0 in FTS & Parameters\\FTS.', ref: 'Manual · Chapter 06 Graphics' }
   },
+  npi_bigclan: {
+    de: { title: 'NVIDIA Profile Inspector (BIG Clan / se0rFPS + 999 FPS)', badge: 'NPI DRIVER', text: 'Importiert leeted-bigclan-cs2.nip still über nvidiaProfileInspector.exe (Uncapped 999 FPS, Low Latency, Threaded Opt, Power Max Perf, Turing/RTX-Safe Auto-Tune).', ref: 'tools/NvidiaProfileInspector/leeted-bigclan-cs2.nip' },
+    en: { title: 'NVIDIA Profile Inspector (BIG Clan / se0rFPS + 999 FPS)', badge: 'NPI DRIVER', text: 'Silently imports leeted-bigclan-cs2.nip via nvidiaProfileInspector.exe (Uncapped 999 FPS, Low Latency, Threaded Opt, Power Max Perf, GPU auto-tune).', ref: 'tools/NvidiaProfileInspector/leeted-bigclan-cs2.nip' }
+  },
   gpuprio: {
     de: { title: 'Multimedia Games GPU-Priorität 8 / CPU 6', badge: 'MMCSS', text: 'Setzt in SystemProfile\\Tasks\\Games GPU Priority=8, Priority=6 und Scheduling Category=High für maximale CS2-Thread-Priorisierung.', ref: 'Handbuch · Kapitel 06 Grafik' },
     en: { title: 'Multimedia Games GPU Priority 8 / CPU 6', badge: 'MMCSS', text: 'Sets GPU Priority=8, Priority=6 and Scheduling Category=High in SystemProfile\\Tasks\\Games for maximum CS2 thread priority.', ref: 'Manual · Chapter 06 Graphics' }
@@ -1152,6 +1447,14 @@ const INFO_DOCS = {
   legacy_timer: {
     de: { title: 'Legacy Timer-Alternativen (Ausgegraut)', badge: 'AUTO-SKIP', text: 'Nur für alte Pre-Skylake/FX CPUs ohne Invariant TSC. Auf deinem i7-8700K automatisch ausgegraut.', ref: 'Handbuch · Kapitel 08 Hardware' },
     en: { title: 'Legacy Timer Alternatives (Grayed Out)', badge: 'AUTO-SKIP', text: 'Only for older Pre-Skylake/FX CPUs without Invariant TSC. Automatically skipped on your i7-8700K.', ref: 'Manual · Chapter 08 Hardware' }
+  },
+  reflexMode: {
+    de: { title: 'NVIDIA Reflex (r_low_latency) — Wann welcher Modus optimal ist', badge: 'GPU LATENZ GUIDE', text: '0 = AUS (-noreflex): Ideal bei klarem CPU-Limit (<85% GPU-Auslastung), liefert maximal ruhige Frametimes und hoechste Durchschnitts-FPS. 1 = EIN (Standard-Empfehlung): Synchronisiert CPU/GPU Render-Queue bei minimaler Systemlatenz. 2 = EIN + BOOST: Haelt GPU-Takt bei >95% GPU-Last oder Smoke/Molotov-Fights am Limit ohne Takt-Drops.', ref: 'cs2_video.txt (setting.r_low_latency) · user_options.cfg' },
+    en: { title: 'NVIDIA Reflex (r_low_latency) — Optimal Usage Guide', badge: 'GPU LATENCY GUIDE', text: '0 = OFF (-noreflex): Best when strongly CPU-bound (<85% GPU load) for flattest frametimes and max FPS. 1 = ON (Recommended Default): Minimizes render queue latency cleanly. 2 = ON + BOOST: Forces maximum GPU boost clock during >95% GPU load or heavy utility fights.', ref: 'cs2_video.txt (setting.r_low_latency) · user_options.cfg' }
+  },
+  playerContrast: {
+    de: { title: 'Spielerkontrast (r_player_visibility_mode) — Wann AN / Wann AUS', badge: 'SICHTBARKEIT GUIDE', text: '0 = AUS (Pro/LAN-Standard): Klarere Spieler-Umrisse ohne Halo-Rand auf lange Distanzen (Mid/Long-Angles) und 1-2% stabilere FPS. 1 = EIN: Verstaerkt Spielermodell-Kontrast ueber Umgebungsnebel hinweg — optimal auf dunklen Maps/Ecken wie Inferno B, Ancient Donut/Cave oder Overpass Connector.', ref: 'cs2_machine_convars.vcfg (r_player_visibility_mode)' },
+    en: { title: 'Boost Player Contrast (r_player_visibility_mode) — When ON / OFF', badge: 'VISIBILITY GUIDE', text: '0 = OFF (Pro/LAN Standard): Cleaner character edges without distant halo shimmer on long sightlines plus slightly higher FPS. 1 = ON: Enhances model separation against dark backgrounds on maps like Inferno Banana, Ancient Cave, or Overpass.', ref: 'cs2_machine_convars.vcfg (r_player_visibility_mode)' }
   }
 };
 
@@ -1172,7 +1475,7 @@ function syncAllInfoButtons() {
 /* Zweisprachige Button-Beschreibungen (Tooltips + Live-Footer-Hint beim Überfahren jedes Buttons!) */
 const BTN_TOOLTIPS = {
   de: {
-    '#hdrLogo': 'LΞΞ7ΞÐ™ v1.33.7.77 Logo — Klick für M4A1-S Silenced Soundcheck',
+    '#hdrLogo': 'LEETED™ v1.33.7.77 Logo — Klick für M4A1-S Silenced Soundcheck',
     '#btnSound': 'M4A1-S Silenced WebAudio Klick-Synthese an- oder ausschalten',
     '#btnTour': 'Geführte 5-Schritte Spotlight-Tour durch alle Funktionen starten',
     '#themeSeg button[data-th="dark"]': 'Dunkel-Modus (#060608 / LEETED Crimson #fa1e4e)',
@@ -1236,7 +1539,7 @@ const BTN_TOOLTIPS = {
     '#bReboot': 'Setzt alle Pro-Settings & Registry-Locks und führt einen sauberen Windows-Neustart in den Pro-Gamer-Zustand durch'
   },
   en: {
-    '#hdrLogo': 'LΞΞ7ΞÐ™ v1.33.7.77 Logo — Click for M4A1-S Silenced sound check',
+    '#hdrLogo': 'LEETED™ v1.33.7.77 Logo — Click for M4A1-S Silenced sound check',
     '#btnSound': 'Toggle M4A1-S Silenced WebAudio UI click synthesis ON/OFF',
     '#btnTour': 'Start guided 5-step Spotlight Tour through all features',
     '#themeSeg button[data-th="dark"]': 'Dark Mode (#060608 / LEETED Crimson #fa1e4e)',
@@ -1359,6 +1662,8 @@ function applyLang() {
   syncAllInfoButtons();
   syncAllButtonTooltips();
   updatePinUI();
+  syncPlayerContrastChipUI();
+  updateCalibNicBtnUI();
   renderGauges();
   renderDirectTiles();
   if (lastToolsList.length) renderTools(lastToolsList);
@@ -1370,9 +1675,9 @@ function renderGauges() {
   const hCol = currentHealth >= 90 ? 'var(--ok)' : currentHealth >= 65 ? 'var(--warn)' : 'var(--err)';
   const html = [
     window.DkZLeeted.gauge({ v: currentHealth, max: 100, text: currentHealth, unit: '%', label: 'HEALTH SCORE', color: hCol }),
-    window.DkZLeeted.gauge({ v: currentTTL, max: 64, text: 'TTL ' + currentTTL, unit: '~' + currentRtt + 'ms', label: 'MTU 1420 · ROUTE', color: 'var(--info)' }),
+    window.DkZLeeted.gauge({ v: currentTTL, max: 64, text: 'TTL ' + currentTTL, unit: '~' + currentRtt + 'ms', label: 'MTU ' + currentMtu + ' · ROUTE', color: 'var(--info)' }),
     window.DkZLeeted.gauge({ v: 100, max: 100, text: '0.5', unit: 'ms', label: 'NT KERNEL TIMER', color: 'var(--ok)' }),
-    window.DkZLeeted.gauge({ v: currentRate === 'LOW' ? 100 : 85, max: 100, text: currentRate, unit: '1T', label: rateMap[currentRate] + ' B/S', color: 'var(--accent)' })
+    window.DkZLeeted.gauge({ v: currentRate === 'LOW' ? 100 : 85, max: 100, text: currentRate, unit: currentExtraTick + 'T', label: rateMap[currentRate] + ' B/S', color: 'var(--accent)' })
   ].join('');
   $('gaugesHost').innerHTML = html;
   window.DkZLeeted.animateGauges($('gaugesHost'));
@@ -1442,17 +1747,30 @@ function switchTab(tab) {
   if (tab === 'tools') loadTools();
 }
 
-/* Pin-Modus */
+/* Pin-Modus (Boot-Save: Einstellungen nach Neustart beibehalten, KEIN Always-On-Top) */
 function updatePinUI() {
   const btn = $('pinBtn');
+  const topPin = $('btnWinPin');
   if (isPinned) {
     btn.textContent = L === 'de' ? 'FIXIERT · PERMANENT' : 'PINNED · PERMANENT';
     btn.style.boxShadow = 'inset 0 0 0 1px var(--ok)';
     btn.style.color = 'var(--ok)';
+    if (topPin) {
+      topPin.textContent = L === 'de' ? 'PIN · SAVE' : 'PIN · SAVE';
+      topPin.title = L === 'de' ? 'Einstellungen auch nach Neustart beibehalten (Aktiv)' : 'Keep settings across reboot (Active)';
+      topPin.style.boxShadow = 'inset 0 0 0 1px var(--ok)';
+      topPin.style.color = 'var(--ok)';
+    }
   } else {
     btn.textContent = L === 'de' ? 'TEMPORÄR · MATCH' : 'TEMPORARY · MATCH';
     btn.style.boxShadow = 'inset 0 0 0 1px var(--warn)';
     btn.style.color = 'var(--warn)';
+    if (topPin) {
+      topPin.textContent = L === 'de' ? 'PIN · TEMP' : 'PIN · TEMP';
+      topPin.title = L === 'de' ? 'Einstellungen nur temporär (nicht boot-fest)' : 'Settings temporary only';
+      topPin.style.boxShadow = 'inset 0 0 0 1px var(--warn)';
+      topPin.style.color = 'var(--warn)';
+    }
   }
 }
 function togglePinMode() {
@@ -1462,39 +1780,167 @@ function togglePinMode() {
   window.leeted.run('pin_set', '', currentRate, { pinned: isPinned ? 1 : 0 });
 }
 
+function updateRateAfdUI() {
+  const badge = $('rateAfdBadge');
+  if (badge) {
+    const kb = Math.round((afdMap[currentRate] || 65536) / 1024);
+    badge.textContent = 'WIN AFD: ' + kb + ' KB';
+  }
+}
+
+function getWinNetSummaryForTick(tk) {
+  if (tk === 0) return 'WIN-NET PARALLEL: ThrottlingIdx=0xFFFFFFFF · AckFreq=1 · NoDelay=1';
+  if (tk === 2) return 'WIN-NET PARALLEL: ThrottlingIdx=10 · AckFreq=2 · DelAck=1';
+  return 'WIN-NET PARALLEL: ThrottlingIdx=10 · AckFreq=1 · NoDelay=1';
+}
+
+function updateTickRagdollUI() {
+  document.querySelectorAll('#tickSeg button').forEach(b => b.classList.toggle('on', Number(b.dataset.tk) === Number(currentExtraTick)));
+  document.querySelectorAll('#ragdollSeg button').forEach(b => b.classList.toggle('on', Number(b.dataset.rg) === Number(currentKillRagdolls)));
+  const pill = $('winNetTickBadge');
+  if (pill) pill.textContent = getWinNetSummaryForTick(currentExtraTick);
+}
+
+function setExtraTick(val) {
+  const tk = [0, 1, 2].includes(Number(val)) ? Number(val) : 1;
+  currentExtraTick = tk;
+  updateTickRagdollUI();
+  playSfx('tick');
+  window.leeted.run('tick_ragdoll_set', '', currentRate, { extraTick: currentExtraTick, killRagdolls: currentKillRagdolls });
+  if (window.DkZFeatureToggles) window.DkZFeatureToggles.setValues({ opt_extra_tick: currentExtraTick });
+  fetch(`${LEETERM_API_BASE}/api/settings`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ extraTick: currentExtraTick, killRagdolls: currentKillRagdolls })
+  }).catch(() => {});
+  renderGauges();
+  renderSysTable(lastSysInfo || {});
+  persistCrashSafeState('CS2 Extra Tick = ' + currentExtraTick + ' (+ Windows Net-Sync)');
+  feed('CS2 Extra Tick gesetzt auf ' + currentExtraTick + ' · ' + getWinNetSummaryForTick(currentExtraTick), 'ok');
+}
+
+function setKillRagdolls(val) {
+  const rg = Number(val) === 0 ? 0 : 1;
+  currentKillRagdolls = rg;
+  updateTickRagdollUI();
+  playSfx('tick');
+  window.leeted.run('tick_ragdoll_set', '', currentRate, { extraTick: currentExtraTick, killRagdolls: currentKillRagdolls });
+  if (window.DkZFeatureToggles) window.DkZFeatureToggles.setValues({ opt_ragdolls_kills: currentKillRagdolls });
+  fetch(`${LEETERM_API_BASE}/api/settings`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ extraTick: currentExtraTick, killRagdolls: currentKillRagdolls })
+  }).catch(() => {});
+  renderSysTable(lastSysInfo || {});
+  persistCrashSafeState('CS2 Kill-Ragdolls = ' + (currentKillRagdolls === 1 ? '1 (EIN)' : '0 (AUS)'));
+  feed('CS2 Kill-Ragdolls (cl_predict_kill_ragdolls) = ' + currentKillRagdolls, 'ok');
+}
+
 /* Bandbreite, TTL & Threads */
 document.querySelectorAll('#ratebox button').forEach(b => {
   b.onclick = () => {
     const nextRate = b.dataset.r;
+    const nextKb = Math.round((afdMap[nextRate] || 65536) / 1024);
     openProposalDialog(L === 'de' ? 'BANDBREITE UMSCHALTEN' : 'SWITCH BANDWIDTH RATE', [
       { param: 'CS2 rate (Convar)', before: String(rateMap[currentRate]), after: String(rateMap[nextRate]) },
-      { param: 'cl_net_buffer_ticks', before: '1', after: L === 'de' ? '1 (Fixiert)' : '1 (Locked)' }
+      { param: 'Windows AFD Window', before: Math.round((afdMap[currentRate] || 65536) / 1024) + ' KB', after: nextKb + ' KB (Parallel)' },
+      { param: 'cl_net_buffer_ticks', before: String(currentExtraTick), after: currentExtraTick + ' (Aktiv)' }
     ], () => {
       currentRate = nextRate;
       document.querySelectorAll('#ratebox button').forEach(el => el.classList.toggle('on', el.dataset.r === currentRate));
+      updateRateAfdUI();
       window.leeted.run('rate_live', '', currentRate);
+      fetch(`${LEETERM_API_BASE}/api/settings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ratePreset: currentRate })
+      }).catch(() => {});
       renderGauges();
+      renderSysTable(lastSysInfo || {});
       $('bFix').disabled = false;
       $('bPro').disabled = false;
     });
   };
 });
 
+function updateCalibNicBtnUI() {
+  const btn = $('btnCalibNicPick');
+  if (!btn) return;
+  const found = calibAdaptersList.find(a => a.id === currentCalibAdapter || a.ip === currentCalibAdapter);
+  btn.textContent = found ? 'NIC ✓' : 'NIC ▾';
+  btn.classList.toggle('on', Boolean(found));
+  btn.title = found
+    ? `Kalibrier-Adapter: ${found.name} (${found.ip}) — Klicken zum Wechseln`
+    : 'Kalibrier-Adapter: AUTO (Beste Route) — Klicken um Adapter / verbundene IP selbst zu wählen';
+}
+
+function toggleCalibAdapterMenu(ev) {
+  if (ev) ev.stopPropagation();
+  const pop = $('calibAdapterPop');
+  if (!pop) return;
+  if (pop.style.display === 'block') {
+    pop.style.display = 'none';
+    return;
+  }
+  playSfx('tick');
+  const rect = $('btnCalibNicPick').getBoundingClientRect();
+  pop.style.top = Math.min(window.innerHeight - 240, rect.bottom + 6) + 'px';
+  pop.style.left = Math.min(window.innerWidth - 325, Math.max(8, rect.left - 90)) + 'px';
+  const autoOn = (!currentCalibAdapter || currentCalibAdapter === 'AUTO');
+  const itemsHtml = [
+    `<div style="font-size:9.5px;color:var(--accent);font-weight:700;margin-bottom:6px">// KALIBRIERUNGS-ADAPTER / IP WÄHLEN:</div>`,
+    `<div style="display:flex;gap:4px;margin-bottom:4px">
+       <button class="lt-btn ${autoOn ? 'pri' : ''}" style="flex:1;height:26px;font-size:10px;justify-content:flex-start;padding:0 8px" onclick="selectCalibAdapter('AUTO', false)">${autoOn ? '✓ ' : ''}AUTO · Beste aktive Route</button>
+       <button class="lt-btn" style="height:26px;font-size:9.5px;padding:0 7px" onclick="selectCalibAdapter('AUTO', true)">GO</button>
+     </div>`,
+    ...calibAdaptersList.map(a => {
+      const isSel = (currentCalibAdapter === a.id || currentCalibAdapter === a.ip);
+      return `<div style="display:flex;gap:4px;margin-bottom:4px">
+        <button class="lt-btn ${isSel ? 'pri' : ''}" style="flex:1;height:26px;font-size:10px;justify-content:flex-start;padding:0 8px" onclick="selectCalibAdapter('${esc(a.id)}', false)">${isSel ? '✓ ' : ''}${esc(a.name)} · ${esc(a.ip)} (MTU ${esc(String(a.mtu))})</button>
+        <button class="lt-btn" style="height:26px;font-size:9.5px;padding:0 7px" title="Sofort auf ${esc(a.name)} (${esc(a.ip)}) kalibrieren" onclick="selectCalibAdapter('${esc(a.id)}', true)">GO</button>
+      </div>`;
+    })
+  ].join('');
+  pop.innerHTML = itemsHtml;
+  pop.style.display = 'block';
+}
+
+document.addEventListener('click', (ev) => {
+  const pop = $('calibAdapterPop');
+  if (pop && pop.style.display === 'block' && !pop.contains(ev.target) && ev.target.id !== 'btnCalibNicPick') {
+    pop.style.display = 'none';
+  }
+});
+
+function selectCalibAdapter(val, runNow) {
+  currentCalibAdapter = val || 'AUTO';
+  localStorage.setItem('dkz-leeted-calib-nic', currentCalibAdapter);
+  updateCalibNicBtnUI();
+  const pop = $('calibAdapterPop');
+  if (pop) pop.style.display = 'none';
+  persistCrashSafeState('Kalibrier-Adapter gewählt: ' + currentCalibAdapter);
+  if (runNow) calibrateTtlNow();
+  else playSfx('ok');
+}
+
 function calibrateTtlNow() {
   playSfx('ok');
+  const found = calibAdaptersList.find(a => a.id === currentCalibAdapter || a.ip === currentCalibAdapter);
+  const nicLbl = found ? `${found.name} (${found.ip})` : 'AUTO (Beste Route)';
   feed(L === 'de'
-    ? 'Starte Live-TTL-Kalibrierung gegen Valve CS2 EU/Frankfurt Relays (Standard-MTU 1420) ...'
-    : 'Starting Live TTL Calibration against Valve CS2 EU/Frankfurt relays (Standard MTU 1420) ...', 'inf');
-  window.leeted.run('ttl_calibrate', '', currentRate);
+    ? `Starte Live MTU- & TTL-Kalibrierung über [${nicLbl}] ...`
+    : `Starting Live MTU & TTL Calibration via [${nicLbl}] ...`, 'inf');
+  window.leeted.run('ttl_calibrate', '', currentRate, { calibAdapter: currentCalibAdapter });
 }
 function setCustomTtl(val) {
   openProposalDialog(L === 'de' ? 'SERVER-TTL SETZEN' : 'SET SERVER TTL', [
     { param: 'Tcpip DefaultTTL', before: 'TTL ' + currentTTL, after: 'TTL ' + val },
-    { param: 'Standard-MTU', before: '1420 Bytes', after: '1420 Bytes (Persistent)' }
+    { param: 'Ethernet-MTU', before: currentMtu + ' Bytes', after: currentMtu + ' Bytes (Persistent)' }
   ], () => {
     currentTTL = val;
     document.querySelectorAll('#ttlbox button[data-ttl]').forEach(el => el.classList.toggle('on', Number(el.dataset.ttl) === Number(val)));
     window.leeted.run('ttl_set', '', currentRate, { customTTL: val });
+    persistCrashSafeState('Server-TTL gesetzt auf ' + val);
     renderGauges();
   });
 }
@@ -1582,13 +2028,32 @@ function installToolNow(id, btn) {
 }
 window.leeted.onToolsUpdated(list => { lastToolsList = list || []; renderTools(lastToolsList); });
 
-/* Live-Feed & Checks */
+/* Live-Feed & Checks (rAF-gebatcht fuer 0ms UI-Ruckler) */
+const _feedQueue = [];
+let _feedRafScheduled = false;
+function flushFeedQueue() {
+  _feedRafScheduled = false;
+  if (!_feedQueue.length) return;
+  const host = $('feed');
+  if (!host) { _feedQueue.length = 0; return; }
+  const frag = document.createDocumentFragment();
+  while (_feedQueue.length) {
+    const item = _feedQueue.shift();
+    const d = document.createElement('div');
+    if (item.cls) d.className = item.cls;
+    d.textContent = '→ ' + item.txt;
+    frag.appendChild(d);
+  }
+  host.appendChild(frag);
+  while (host.childElementCount > 450) host.firstElementChild.remove();
+  host.scrollTop = 1e9;
+}
 function feed(txt, cls) {
-  const d = document.createElement('div');
-  if (cls) d.className = cls;
-  d.textContent = '→ ' + txt;
-  $('feed').appendChild(d);
-  $('feed').scrollTop = 1e9;
+  _feedQueue.push({ txt, cls });
+  if (!_feedRafScheduled) {
+    _feedRafScheduled = true;
+    requestAnimationFrame(flushFeedQueue);
+  }
 }
 
 function catBox(cat) {
@@ -1707,9 +2172,73 @@ function startPureClean() {
 }
 
 /* Startoptionen & Video-Lock unten rechts */
+function syncPlayerContrastChipUI() {
+  const ch = $('chipContrast');
+  if (ch) {
+    ch.classList.toggle('on', currentPlayerContrast === 1);
+    ch.textContent = currentPlayerContrast === 1
+      ? (L === 'en' ? '✓ Player Contrast ON' : '✓ Spielerkontrast AN')
+      : (L === 'en' ? 'Player Contrast OFF' : 'Spielerkontrast AUS');
+  }
+  const selC = $('lvContrastSelect');
+  if (selC) selC.value = String(currentPlayerContrast);
+}
+
+function syncReflexDropdownUI() {
+  const selR = $('lvReflexSelect');
+  if (selR) selR.value = String(currentReflexMode);
+  const v = $('lvLaunchInput') ? $('lvLaunchInput').value : '';
+  let nextV = v.replace(/(?:^|\s)-noreflex(?=\s|$)/gi, '').replace(/\s+/g, ' ').trim();
+  if (currentReflexMode === 0) {
+    nextV = /\+exec\s+/i.test(nextV)
+      ? nextV.replace(/(\+exec\s+)/i, '-noreflex $1').replace(/\s+/g, ' ').trim()
+      : (nextV + ' -noreflex').trim();
+  }
+  if ($('lvLaunchInput') && nextV !== v) {
+    $('lvLaunchInput').value = nextV;
+    syncLaunchFlagPills();
+  }
+}
+
+function pushVideoLaunchUpdate(label) {
+  playSfx('tick');
+  persistCrashSafeState(label);
+  window.leeted.run('video_launch_set', '', currentRate, {
+    launchOptions: $('lvLaunchInput').value.trim() || '-high -threads 12 -novid -freq 999 +fps_max 999 +exec valve.rc',
+    resolution: $('lvResSelect').value || '1280x960',
+    displayMode: currentDisplayMode,
+    videoPreset: $('lvVideoPresetSelect') ? $('lvVideoPresetSelect').value : 'STD',
+    playerContrast: currentPlayerContrast,
+    reflexMode: currentReflexMode
+  });
+}
+
+function togglePlayerContrastChip() {
+  currentPlayerContrast = currentPlayerContrast === 1 ? 0 : 1;
+  syncPlayerContrastChipUI();
+  pushVideoLaunchUpdate('Spielerkontrast verstärken: ' + (currentPlayerContrast === 1 ? 'AN' : 'AUS'));
+}
+
+function onContrastDropdownChange() {
+  const sel = $('lvContrastSelect');
+  currentPlayerContrast = sel ? (Number(sel.value) === 1 ? 1 : 0) : 0;
+  syncPlayerContrastChipUI();
+  pushVideoLaunchUpdate('Spielerkontrast Dropdown: ' + (currentPlayerContrast === 1 ? 'EIN' : 'AUS'));
+}
+
+function onReflexDropdownChange() {
+  const sel = $('lvReflexSelect');
+  const v = sel ? Number(sel.value) : 1;
+  currentReflexMode = [0, 1, 2].includes(v) ? v : 1;
+  syncReflexDropdownUI();
+  pushVideoLaunchUpdate('NVIDIA Reflex Dropdown: ' + currentReflexMode);
+}
+
 function syncLaunchFlagPills() {
   const v = $('lvLaunchInput').value;
-  $('flagFreq').classList.toggle('on', /-freq\s+\d+/i.test(v));
+  const mFreq = v.match(/-freq\s+(\d+)/i);
+  $('flagFreq').classList.toggle('on', Boolean(mFreq));
+  $('flagFreq').textContent = mFreq ? ('-freq ' + mFreq[1]) : '-freq 999';
   $('flagNovid').classList.toggle('on', /-novid\b/i.test(v));
 
   const execSel = $('lvExecSelect');
@@ -1719,7 +2248,6 @@ function syncLaunchFlagPills() {
   }
   const fpsSel = $('lvFpsSelect');
   if (fpsSel) {
-    const mFreq = v.match(/-freq\s+(\d+)/i);
     const mFps  = v.match(/\+fps_max\s+(\d+)/i);
     const fq = mFreq ? mFreq[1] : '0';
     const fp = mFps ? mFps[1] : '999';
@@ -1730,7 +2258,7 @@ function syncLaunchFlagPills() {
 
 function onLaunchPresetDropdownChange() {
   let v = $('lvLaunchInput').value.trim();
-  const fpsVal = $('lvFpsSelect') ? $('lvFpsSelect').value : '143_999';
+  const fpsVal = $('lvFpsSelect') ? $('lvFpsSelect').value : '999_999';
   const execVal = $('lvExecSelect') ? $('lvExecSelect').value : 'valve.rc';
   const [freqNum, fpsNum] = fpsVal.split('_');
 
@@ -1776,31 +2304,46 @@ function setDisplayModeUI(mode) {
   playSfx('tick');
 }
 function applyLaunchVideoLock() {
-  const launchOptions = $('lvLaunchInput').value.trim() || '-high -threads 12 -novid -freq 143 +fps_max 999 +exec valve.rc';
+  const launchOptions = $('lvLaunchInput').value.trim() || '-high -threads 12 -novid -freq 999 +fps_max 999 +exec valve.rc';
   const resolution = $('lvResSelect').value || '1280x960';
   const videoPreset = $('lvVideoPresetSelect') ? $('lvVideoPresetSelect').value : 'STD';
-  const presetLabel = videoPreset === 'BOOST' ? 'FPS BOOST (Low Shadows/Textures · Max FPS)' : 'STANDARD (Aktuelle Video-Einstellungen)';
+  const presetLabel = videoPreset === 'LEETED'
+    ? 'LEETED VIDEO PROFIL (Wie im Foto · CMAA2/Trilinear/AO Mittel/HDR Qualität)'
+    : videoPreset === 'BOOST'
+      ? 'FPS BOOST (Low Shadows/Textures · Max FPS)'
+      : 'STANDARD (Aktuelle Video-Einstellungen)';
   openProposalDialog(L === 'de' ? 'STARTPARAMETER & VIDEO FIXIEREN' : 'LOCK LAUNCH & VIDEO SETTINGS', [
     { param: 'Steam LaunchOptions (730)', before: '-high -threads 12 +exec valve.rc', after: launchOptions },
-    { param: 'CS2 Video & Preset', before: '1280x960 (FULL)', after: resolution + ' (' + currentDisplayMode + ' · ' + presetLabel + ')' }
+    { param: 'CS2 Video, Reflex & Kontrast', before: '1280x960 (FULL)', after: resolution + ' (' + currentDisplayMode + ' · ' + presetLabel + ' · Reflex=' + currentReflexMode + ' · Kontrast=' + currentPlayerContrast + ')' }
   ], () => {
     playSfx('ok');
+    persistCrashSafeState('Video-Lock: ' + videoPreset + ' · ' + resolution + ' · Reflex=' + currentReflexMode + ' · Kontrast=' + currentPlayerContrast);
     window.leeted.run('video_launch_set', '', currentRate, {
       launchOptions,
       resolution,
       displayMode: currentDisplayMode,
-      videoPreset
+      videoPreset,
+      playerContrast: currentPlayerContrast,
+      reflexMode: currentReflexMode
     });
   });
 }
 
 $('bAnalyze').onclick = () => { customArmed = false; document.body.classList.remove('custom'); applyLang(); start('analyze'); };
-$('bFix').onclick = () => openProposalDialog(L === 'de' ? 'EXPRESS FIX AUSFÜHREN' : 'RUN EXPRESS FIX', [
-  { param: L === 'de' ? 'Alle geeigneten System- & Netcode-Tweaks' : 'All suitable System & Netcode Tweaks', before: L === 'de' ? 'Prüfung' : 'Check', after: '100% Pro Standard (MTU 1420 · 1:1 Mouse · EnableGR535=0)' }
-], () => start('fix'));
-$('bPro').onclick = () => openProposalDialog(L === 'de' ? 'PRO-MODUS (INKL. KERNEL BCDEDIT)' : 'RUN PRO MODE (INCL. KERNEL BCDEDIT)', [
-  { param: 'BCDEdit Kernel Timer & Hypervisor', before: 'Default', after: 'tscsyncpolicy Enhanced · disabledynamictick yes' }
-], () => start('pro'));
+$('bFix').onclick = () => {
+  guardProfileOverwrite(L === 'de' ? 'EXPRESS FIX (PRO STANDARD)' : 'EXPRESS FIX (PRO STANDARD)', () => {
+    openProposalDialog(L === 'de' ? 'EXPRESS FIX AUSFÜHREN' : 'RUN EXPRESS FIX', [
+      { param: L === 'de' ? 'Alle geeigneten System- & Netcode-Tweaks' : 'All suitable System & Netcode Tweaks', before: L === 'de' ? 'Prüfung' : 'Check', after: '100% Pro Standard (MTU 1420 · 1:1 Mouse · EnableGR535=0)' }
+    ], () => start('fix'));
+  });
+};
+$('bPro').onclick = () => {
+  guardProfileOverwrite(L === 'de' ? 'PRO / ULTIMATE MODUS' : 'PRO / ULTIMATE MODE', () => {
+    openProposalDialog(L === 'de' ? 'PRO-MODUS (INKL. KERNEL BCDEDIT)' : 'RUN PRO MODE (INCL. KERNEL BCDEDIT)', [
+      { param: 'BCDEdit Kernel Timer & Hypervisor', before: 'Default', after: 'tscsyncpolicy Enhanced · disabledynamictick yes' }
+    ], () => start('pro'));
+  });
+};
 $('bCustom').onclick = () => {
   playSfx('tick');
   if (!customArmed) { customArmed = true; document.body.classList.add('custom'); applyLang(); }
@@ -1867,22 +2410,102 @@ function renderGuideStep() {
   card.style.left = leftPos + 'px';
 }
 
-function renderSysTable(m) {
-  const rows = [
-    ['CPU', m.cpu],
-    ['Threads', '6C / ' + m.threads + 'T (-threads ' + currentThreads + ')'],
-    ['RAM', m.ram + ' GB (Standby-Purge Ready)'],
-    ['GPU', m.gpu],
-    ['Board', m.board],
-    ['Route / NIC', m.netAdapter || 'Ethernet'],
-    ['MTU / TTL', 'MTU 1420 · TTL ' + currentTTL],
-    ['CS2 Rate', currentRate + ' (' + rateMap[currentRate] + ' · 1 Tick)'],
-    ['CS2 Sens', L === 'en' ? '0.33 (Key J: 0.25–1.00 · Y=1.5)' : '0.33 (Taste J: 0.25–1.00 · Y=1.5)'],
-    ['CS2 Radar', '1.15 / 0.42 (Zoom 1.3 / 1.0)'],
-    ['R13 Voice', L === 'en' ? 'ALT+V Clutch · M Silent-Mute' : 'ALT+V Clutch · M Silent-Mute'],
-    ['NVIDIA FTS', 'EnableGR535=0 · LowLat=1']
+function renderSysTable(raw) {
+  const m = raw || {};
+  const afdBytes = Number(m.afdWindowBytes) || afdMap[currentRate] || 65536;
+  const afdKb = Math.round(afdBytes / 1024);
+  const resVal = ($('lvResSelect') && $('lvResSelect').value) || m.resolution || '1280x960';
+  const profVal = ($('customProfSelect') && $('customProfSelect').value) || m.activeProfile || 'PRO_STD';
+  const tickTxt = currentExtraTick === 1 ? '1 (NEU-STD · JITTER)' : (currentExtraTick === 0 ? '0 (DIREKT)' : '2 (PACKET-LOSS)');
+  const ragTxt = currentKillRagdolls === 1 ? '1 (EIN · NEU-STD)' : '0 (AUS)';
+  const reflexTxt = currentReflexMode === 2 ? '2 (EIN + BOOST)' : (currentReflexMode === 1 ? '1 (EIN)' : '0 (AUS)');
+  const bkStamp = m.lastBackupStamp || lastBackupMeta.lastBackupTime || 'Dokumente\\LEETED_BACKUPS';
+
+  const groups = [
+    {
+      title: '01 · PC HARDWARE (10)',
+      open: true,
+      rows: [
+        ['CPU', m.cpu || 'Intel Core i7-8700K'],
+        ['Kerne / Threads', (m.coresPhys || 6) + 'C / ' + (m.threads || 12) + 'T (-threads ' + currentThreads + ')'],
+        ['CPU-Takt', m.cpuClockMhz ? (m.cpuClockMhz + ' MHz') : '4700 MHz (Turbo)'],
+        ['RAM Gesamt / Frei', (m.ram || 32) + ' GB (' + (m.ramFreeGb != null ? m.ramFreeGb + ' GB frei' : 'Ready') + ')'],
+        ['Standby-Liste', m.standbyMb != null ? (m.standbyMb + ' MB · Purge') : 'NT Purge Ready'],
+        ['GPU', m.gpu || 'NVIDIA GeForce RTX'],
+        ['GPU VRAM', m.gpuVramGb ? (m.gpuVramGb + ' GB GDDR6') : 'Dedicated VRAM'],
+        ['GPU-Treiber', m.gpuDriver || 'NVIDIA Game Ready'],
+        ['Mainboard & BIOS', (m.board || 'Mainboard') + ' · ' + (m.biosVersion || 'UEFI')],
+        ['OS / Build & Uptime', (m.os || 'Windows 10/11') + ' (' + (m.build || '22631') + ') · ' + (m.uptimeHours != null ? m.uptimeHours + 'h' : 'Live')]
+      ]
+    },
+    {
+      title: '02 · WINDOWS KERNEL & POWER (8)',
+      open: true,
+      rows: [
+        ['Energieplan', m.powerScheme || 'Ultimate Performance'],
+        ['NT Kernel Timer', (m.timerResMs || '0.50') + ' ms (Locked)'],
+        ['Win32PrioritySep', m.win32PrioSep || '0x26 (38 · Short)'],
+        ['MMCSS Games Prio', m.mmcssGamesPrio != null ? (m.mmcssGamesPrio + ' (High)') : '6 (High)'],
+        ['MMCSS GPU Prio', m.mmcssGpuPrio != null ? (m.mmcssGpuPrio + ' (Max)') : '8 (Max)'],
+        ['SystemResponsiveness', m.sysResponsiveness != null ? (m.sysResponsiveness + '% (Realtime)') : '0% (100% CS2)'],
+        ['DisablePagingExec', m.disablePagingExec != null ? String(m.disablePagingExec) : '1 (Kernel RAM)'],
+        ['GameDVR / FSO', m.gameDvrState || 'DVR AUS · FSO Disabled']
+      ]
+    },
+    {
+      title: '03 · NETCODE · AFD · TCP/IP (9)',
+      open: true,
+      rows: [
+        ['Route / NIC', m.netAdapter || 'Ethernet'],
+        ['Link-Speed & IPv4', (m.nicLinkSpeed || '1 Gbps') + ' · ' + (m.localIpv4 || 'LAN')],
+        ['Ethernet / VPN MTU', 'ETH ' + currentMtu + ' · VPN ' + (m.vpnMtu || 1420) + ' B'],
+        ['Live-TTL', 'TTL ' + currentTTL + ' (~' + currentRtt + ' ms)'],
+        ['Windows AFD Rcv/Snd', afdKb + ' KB (' + currentRate + ')'],
+        ['TcpNoDelay / AckFreq', m.tcpNoDelayState || (currentExtraTick === 2 ? 'NoDelay=1 · AckFreq=2' : 'NoDelay=1 · AckFreq=1')],
+        ['NetThrottlingIndex', m.netThrottlingIdx != null ? String(m.netThrottlingIdx) : (currentExtraTick === 0 ? '0xFFFFFFFF' : '10 (1T Shield)')],
+        ['QoS Reservierung', m.qosReservedPct != null ? (m.qosReservedPct + '%') : '0% (Psched=0)'],
+        ['DNS-Stack', m.dnsServers || 'Low-Latency DNS']
+      ]
+    },
+    {
+      title: '04 · INPUT · MOUSE · DISPLAY (6)',
+      open: true,
+      rows: [
+        ['CPL 1:1 Mouse', m.mouseTuple || 'Speed=0 · T1=0 · T2=0'],
+        ['SmoothMouseCurve', m.mouseCurveLinear === false ? 'Abweichung' : '1:1 Linear-Hex (SPI)'],
+        ['HID / Mouclass Queue', m.mouhidQueue ? (m.mouhidQueue + ' Events') : '32 (Low Latency)'],
+        ['CS2 Aufloesung / Mode', resVal + ' · ' + currentDisplayMode],
+        ['NVIDIA GR535 / LowLat', 'EnableGR535=0 · LowLat=1'],
+        ['NVIDIA Reflex', reflexTxt]
+      ]
+    },
+    {
+      title: '05 · CS2 R14 AKTIV & BACKUP (11)',
+      open: true,
+      rows: [
+        ['Aktives Setup-Profil', profVal],
+        ['Pin / Boot-Persistenz', isPinned ? 'FIXIERT · REBOOT-SAFE' : 'TEMPORAER · MATCH'],
+        ['CS2 Rate (+ Throttle)', currentRate + ' (' + (rateMap[currentRate] || 98304) + ' · ' + afdKb + 'KB)'],
+        ['CS2 Extra Tick', tickTxt],
+        ['Kill-Ragdolls', ragTxt],
+        ['Spielerkontrast', currentPlayerContrast === 1 ? '1 (EIN)' : '0 (AUS)'],
+        ['Sens-Matrix', '0.205 / 0.33 / SPACE 0.405'],
+        ['Messer-Modus', '0.21 + ATTAX Alias'],
+        ['ATTAX-Kette & Post-Shot', '+attack->ch0->ch1 · CSH8...'],
+        ['E-Logik (Utility)', 'Flash>Smoke / Decoy>Waffe'],
+        ['Voice/Radar & Backup', 'ALT+V · ' + bkStamp]
+      ]
+    }
   ];
-  $('sys').innerHTML = rows.map(r => `<div class="sys-row"><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join('');
+
+  $('sys').innerHTML = groups.map(g =>
+    `<details class="collapse collapse-arrow sys-group"${g.open ? ' open' : ''}>` +
+      `<summary class="collapse-title"><span>${esc(g.title)}</span></summary>` +
+      `<div class="collapse-content">` +
+        g.rows.map(r => `<div class="sys-row"><b>${esc(r[0])}</b><span title="${esc(r[1])}">${esc(r[1])}</span></div>`).join('') +
+      `</div>` +
+    `</details>`
+  ).join('');
 }
 
 /* Engine-Nachrichten verarbeiten */
@@ -1901,10 +2524,39 @@ window.leeted.onEngine(m => {
       if (m.savedRate && rateMap[m.savedRate]) {
         currentRate = m.savedRate;
         document.querySelectorAll('#ratebox button').forEach(el => el.classList.toggle('on', el.dataset.r === currentRate));
+        updateRateAfdUI();
+      }
+      if (typeof m.cs2ExtraTick === 'number' && [0, 1, 2].includes(m.cs2ExtraTick)) {
+        currentExtraTick = m.cs2ExtraTick;
+        updateTickRagdollUI();
+      }
+      if (typeof m.cs2KillRagdolls === 'number') {
+        currentKillRagdolls = m.cs2KillRagdolls === 0 ? 0 : 1;
+        updateTickRagdollUI();
+      }
+      if (m.lastBackupStamp || m.backupCount != null) {
+        lastBackupMeta.lastBackupTime = m.lastBackupStamp || lastBackupMeta.lastBackupTime;
+        if (m.backupCount != null) lastBackupMeta.snapshotCount = m.backupCount;
+        updateBackupWidgetUI();
       }
       if (m.optTtl) {
         currentTTL = m.optTtl;
         document.querySelectorAll('#ttlbox button[data-ttl]').forEach(el => el.classList.toggle('on', Number(el.dataset.ttl) === Number(currentTTL)));
+      }
+      if (m.targetMtu) currentMtu = Number(m.targetMtu) || 1460;
+      if (Array.isArray(m.calibAdapters)) calibAdaptersList = m.calibAdapters;
+      if (m.calibAdapter) {
+        currentCalibAdapter = m.calibAdapter;
+        localStorage.setItem('dkz-leeted-calib-nic', currentCalibAdapter);
+      }
+      updateCalibNicBtnUI();
+      if (typeof m.playerContrast === 'number') {
+        currentPlayerContrast = m.playerContrast;
+        syncPlayerContrastChipUI();
+      }
+      if (typeof m.reflexMode === 'number') {
+        currentReflexMode = m.reflexMode;
+        if ($('lvReflexSelect')) $('lvReflexSelect').value = String(currentReflexMode);
       }
       if (m.launchThreads) {
         currentThreads = m.launchThreads;
@@ -1921,7 +2573,7 @@ window.leeted.onEngine(m => {
         $('lvVideoPresetSelect').value = m.videoPreset;
       }
       if (m.activeProfile && $('customProfSelect')) {
-        $('customProfSelect').value = m.activeProfile;
+        hydrateCustomProfileOptions(m.activeProfile);
       }
       if (m.customChecks) {
         m.customChecks.split(',').filter(Boolean).forEach(id => selected.add(id));
@@ -1932,7 +2584,7 @@ window.leeted.onEngine(m => {
       }
       renderSysTable(m);
       renderGauges();
-      feed(I[L].sysOk + m.os + ' · ' + m.vendor + ' · TTL ' + m.optTtl + ' · MTU 1420 · -threads ' + currentThreads, 'inf');
+      feed(I[L].sysOk + m.os + ' · ' + m.vendor + ' · TTL ' + m.optTtl + ' · MTU ' + currentMtu + ' · -threads ' + currentThreads, 'inf');
       break;
     }
     case 'check':
@@ -1957,19 +2609,26 @@ window.leeted.onEngine(m => {
     case 'rate_updated':
       currentRate = m.rate;
       document.querySelectorAll('#ratebox button').forEach(el => el.classList.toggle('on', el.dataset.r === currentRate));
+      updateRateAfdUI();
       renderGauges();
-      if (lastSysInfo) renderSysTable(lastSysInfo);
+      renderSysTable(lastSysInfo || {});
       playSfx('ok');
       showToast((L === 'en' ? 'Bandwidth active: ' : 'Bandbreite aktiv: ') + m.rate, m.text, 'ok');
       feed(m.text, 'ok');
       break;
     case 'ttl_updated':
       currentTTL = m.ttl;
+      if (m.mtu) currentMtu = Number(m.mtu) || currentMtu;
+      if (m.calibAdapter) {
+        currentCalibAdapter = m.calibAdapter;
+        updateCalibNicBtnUI();
+      }
       document.querySelectorAll('#ttlbox button[data-ttl]').forEach(el => el.classList.toggle('on', Number(el.dataset.ttl) === Number(currentTTL)));
       renderGauges();
       if (lastSysInfo) renderSysTable(lastSysInfo);
+      persistCrashSafeState('Kalibrierung aktiv: TTL ' + currentTTL + ' · MTU ' + currentMtu + ' (' + currentCalibAdapter + ')');
       playSfx('ok');
-      showToast('Server-TTL: ' + m.ttl, m.text, 'ok');
+      showToast('Server-TTL: ' + m.ttl + ' · MTU ' + currentMtu, m.text, 'ok');
       feed(m.text, 'ok');
       break;
     case 'pin_updated':
@@ -1988,9 +2647,34 @@ window.leeted.onEngine(m => {
     case 'tool_installed':
       playSfx('ok'); showToast(L === 'en' ? 'Tool installed' : 'Tool eingebunden', m.text, 'ok'); feed(m.text, 'ok'); loadTools(); break;
     case 'video_launch_updated':
+      if (typeof m.reflexMode === 'number') {
+        currentReflexMode = m.reflexMode;
+        if ($('lvReflexSelect')) $('lvReflexSelect').value = String(currentReflexMode);
+      }
+      if (typeof m.playerContrast === 'number') {
+        currentPlayerContrast = m.playerContrast;
+        syncPlayerContrastChipUI();
+      }
       playSfx('round'); showToast(L === 'en' ? 'Launch & Video Lock saved' : 'Start- & Video-Lock fixiert', m.text, 'ok'); feed(m.text, 'ok'); break;
+    case 'teamspeak':
+      playSfx('ok'); showToast('TeamSpeak 3', m.text || 'TeamSpeak Client Status aktualisiert', 'ok'); feed(m.text || 'TeamSpeak 3 aktiv', 'ok'); break;
+    case 'gamemode':
+      playSfx(m.active ? 'round' : 'ok'); showToast('GAME MODE', m.text || (m.active ? 'GAME MODE AKTIV' : 'GAME MODE BEENDET'), 'ok'); feed(m.text || 'GAME MODE Update', 'inf'); break;
     case 'ttl_clean_pref_updated':
       skipTtlOnClean = m.skip; break;
+    case 'backup_result': {
+      if (m.snapshotCount != null) lastBackupMeta.snapshotCount = m.snapshotCount;
+      if (m.lastBackupTime || m.lastBackupStamp || m.latestSnapshot) {
+        lastBackupMeta.lastBackupTime = m.lastBackupTime || m.lastBackupStamp || m.latestSnapshot;
+      }
+      if (typeof m.restoreBatExists === 'boolean') lastBackupMeta.restoreBatExists = m.restoreBatExists;
+      updateBackupWidgetUI();
+      renderSysTable(lastSysInfo || {});
+      playSfx('ok');
+      showToast('GAME-FEELING BACKUP', 'Snapshot gespeichert: ' + (m.latestSnapshot || 'Dokumente\\LEETED_BACKUPS'), 'ok');
+      feed('✓ Backup aktualisiert: ' + (m.latestSnapshot || 'Dokumente\\LEETED_BACKUPS'), 'ok');
+      break;
+    }
     case 'vault_state': {
       if (m.state && m.state.journal) {
         if ($('jrWasWar'))   $('jrWasWar').textContent   = m.state.journal.wasWar || '';
@@ -2036,27 +2720,208 @@ window.leeted.onEngine(m => {
   }
 });
 
+const LEETERM_API_BASE = window.location.protocol === 'file:' ? 'http://127.0.0.1:1337' : '';
 const CUSTOM_PROFILES = {
-  PRO_STD: ['mtu_ttl','cs2rate','netstack','tcp_ports','cplmouse','power','park','usb','hib','hags','msi','nv_lowlat','gpuprio','dvr','gamemode','sysresp','cs2prio','svctrim','bgapps','vfx','wupause','hpet','r14_zerobind','r14_lowlatsleep','r14_vidpreset','lte_qos'],
+  PRO_STD: ['mtu_ttl','cs2rate','netstack','tcp_ports','cplmouse','power','park','usb','hib','hags','msi','nv_lowlat','npi_bigclan','gpuprio','dvr','gamemode','sysresp','cs2prio','svctrim','bgapps','vfx','wupause','hpet','r14_zerobind','r14_lowlatsleep','r14_vidpreset','lte_qos'],
+  GAMEMODE_LOW_RATE: ['mtu_ttl','cs2rate','netstack','tcp_ports','cplmouse','power','park','r14_zerobind','r14_lowlatsleep','cs2prio','sysresp','gamemode','dvr','npi_bigclan'],
   LTE_PRO: ['mtu_ttl','cs2rate','netstack','tcp_ports','lte_qos','cplmouse','r14_zerobind','r14_lowlatsleep','cs2prio','sysresp'],
-  FPS_BOOST: ['cplmouse','power','park','usb','hib','hags','msi','nv_lowlat','gpuprio','dvr','gamemode','sysresp','cs2prio','svctrim','bgapps','vfx','r14_zerobind','r14_lowlatsleep','r14_vidpreset'],
+  FPS_BOOST: ['cplmouse','power','park','usb','hib','hags','msi','nv_lowlat','npi_bigclan','gpuprio','dvr','gamemode','sysresp','cs2prio','svctrim','bgapps','vfx','r14_zerobind','r14_lowlatsleep','r14_vidpreset'],
   SAFE_FACEIT: ['mtu_ttl','cs2rate','netstack','cplmouse','power','park','hags','nv_lowlat','dvr','cs2prio','r14_zerobind','r14_lowlatsleep']
 };
+const SETUP_PROFILES_LS = 'leeted_setup_profiles_v1';
+
+function loadSavedSetupProfilesMap() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(SETUP_PROFILES_LS) || '[]');
+    const map = {};
+    if (Array.isArray(arr)) arr.forEach(p => { if (p && p.id) map[p.id] = p; });
+    return map;
+  } catch (_) { return {}; }
+}
+
+function hydrateCustomProfileOptions(preferId) {
+  const sel = $('customProfSelect');
+  if (!sel) return;
+  const map = loadSavedSetupProfilesMap();
+  Object.values(map).forEach(p => {
+    if (![...sel.options].some(o => o.value === p.id)) {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.name || p.id;
+      sel.appendChild(opt);
+    }
+  });
+  const targetId = preferId || localStorage.getItem('leeted_active_setup_profile') || sel.value;
+  if (targetId && [...sel.options].some(o => o.value === targetId)) sel.value = targetId;
+}
+
+function buildCurrentFullSetupSnapshot() {
+  return {
+    ratePreset: currentRate,
+    extraTick: currentExtraTick,
+    killRagdolls: currentKillRagdolls,
+    ttl: currentTTL,
+    mtu: currentMtu,
+    launchThreads: currentThreads,
+    pinned: isPinned,
+    videoPreset: $('lvVideoPresetSelect') ? $('lvVideoPresetSelect').value : 'ULTIMATE',
+    reflexMode: currentReflexMode,
+    playerContrast: currentPlayerContrast,
+    resolution: $('lvResSelect') ? $('lvResSelect').value : '1280x960',
+    displayMode: currentDisplayMode,
+    launchOptions: $('lvLaunchInput') ? $('lvLaunchInput').value.trim() : '-high -threads 12 -novid -freq 999 +fps_max 999 +exec valve.rc',
+    customChecks: [...selected].join(',')
+  };
+}
+
+let profileBaselineSnapshot = null;
+let lastConfirmedProfileId = 'PRO_STD';
+let pendingGuardCtx = null;
+
+function captureProfileBaseline() {
+  profileBaselineSnapshot = buildCurrentFullSetupSnapshot();
+  if ($('customProfSelect')) lastConfirmedProfileId = $('customProfSelect').value || 'PRO_STD';
+}
+
+function computeProfileDiffs() {
+  if (!profileBaselineSnapshot) return [];
+  const cur = buildCurrentFullSetupSnapshot();
+  const fields = [
+    ['ratePreset', 'CS2 Rate'],
+    ['extraTick', 'CS2 Extra Tick'],
+    ['killRagdolls', 'Kill-Ragdolls'],
+    ['ttl', 'Server-TTL'],
+    ['launchThreads', 'CPU Threads'],
+    ['videoPreset', 'Video-Preset'],
+    ['reflexMode', 'NVIDIA Reflex'],
+    ['playerContrast', 'Spielerkontrast'],
+    ['resolution', 'Aufloesung'],
+    ['displayMode', 'Darstellung']
+  ];
+  const diffs = [];
+  fields.forEach(([k, label]) => {
+    if (String(profileBaselineSnapshot[k]) !== String(cur[k])) {
+      diffs.push({ label, before: String(profileBaselineSnapshot[k]), after: String(cur[k]) });
+    }
+  });
+  return diffs;
+}
+
+function guardProfileOverwrite(actionLabel, onProceed, onCancel) {
+  const diffs = computeProfileDiffs();
+  if (!diffs.length) {
+    if (typeof onProceed === 'function') onProceed();
+    return;
+  }
+  pendingGuardCtx = { actionLabel, onProceed, onCancel };
+  if ($('pgTitle')) $('pgTitle').textContent = 'ABWEICHUNG VOR: ' + actionLabel;
+  if ($('pgDiffBody')) {
+    $('pgDiffBody').innerHTML = diffs.map(d =>
+      `<tr><td>${esc(d.label)}</td><td class="a">${esc(d.before)}</td><td class="x">→</td><td class="b">${esc(d.after)}</td></tr>`
+    ).join('');
+  }
+  const pgSel = $('pgExistingSelect');
+  const mainSel = $('customProfSelect');
+  if (pgSel && mainSel) {
+    pgSel.innerHTML = [...mainSel.options].map(o => `<option value="${esc(o.value)}">${esc(o.textContent)}</option>`).join('');
+    pgSel.value = lastConfirmedProfileId || mainSel.value;
+  }
+  playSfx('ask');
+  if ($('profileGuardModal')) $('profileGuardModal').classList.add('open');
+}
+
+function resolveProfileGuard(choice) {
+  const ctx = pendingGuardCtx;
+  pendingGuardCtx = null;
+  if ($('profileGuardModal')) $('profileGuardModal').classList.remove('open');
+  if (choice === 'new') {
+    if (ctx && typeof ctx.onCancel === 'function') ctx.onCancel();
+    const suggested = `Custom ${currentRate} T${currentExtraTick} ${$('lvVideoPresetSelect') ? $('lvVideoPresetSelect').value : 'PRO'}`;
+    openCreateProfileModal('guard', suggested);
+    return;
+  }
+  if (choice === 'existing') {
+    const pick = $('pgExistingSelect') ? $('pgExistingSelect').value : lastConfirmedProfileId;
+    if ($('customProfSelect') && pick) $('customProfSelect').value = pick;
+    applyCustomProfilePreset(pick);
+    return;
+  }
+  if (choice === 'overwrite') {
+    if (ctx && typeof ctx.onProceed === 'function') ctx.onProceed();
+    return;
+  }
+  if (ctx && typeof ctx.onCancel === 'function') ctx.onCancel();
+  playSfx('tick');
+}
+
+function onCustomProfileSelectChange(nextProfKey) {
+  const prevId = lastConfirmedProfileId || 'PRO_STD';
+  guardProfileOverwrite(
+    'PROFIL-WECHSEL -> ' + nextProfKey,
+    () => applyCustomProfilePreset(nextProfKey),
+    () => { if ($('customProfSelect')) $('customProfSelect').value = prevId; }
+  );
+}
+
+function openCreateProfileModal(source, prefillName) {
+  playSfx('ask');
+  const snap = buildCurrentFullSetupSnapshot();
+  if ($('npSummary')) {
+    $('npSummary').textContent = `Rate: ${snap.ratePreset} · Tick ${snap.extraTick} · Rag ${snap.killRagdolls} · Video: ${snap.videoPreset} · ${snap.launchThreads} Threads · TTL ${snap.ttl} · ${selected.size} Tweaks`;
+  }
+  if ($('npNameInput')) {
+    $('npNameInput').value = typeof prefillName === 'string' ? prefillName : '';
+    setTimeout(() => $('npNameInput').focus(), 40);
+  }
+  if ($('newProfileModal')) $('newProfileModal').classList.add('open');
+}
+
+function confirmCreateNamedProfile() {
+  const rawName = ($('npNameInput') ? $('npNameInput').value : '').trim() || `Setup ${currentRate} ${$('lvVideoPresetSelect') ? $('lvVideoPresetSelect').value : 'PRO'}`;
+  const profId = 'USR_' + (rawName.toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 22) || String(Date.now()));
+  const snap = buildCurrentFullSetupSnapshot();
+  let arr = [];
+  try { arr = JSON.parse(localStorage.getItem(SETUP_PROFILES_LS) || '[]'); } catch (_) { arr = []; }
+  if (!Array.isArray(arr)) arr = [];
+  const entry = { id: profId, name: rawName, builtin: false, settings: snap };
+  const idx = arr.findIndex(x => x && x.id === profId);
+  if (idx >= 0) arr[idx] = entry; else arr.push(entry);
+  localStorage.setItem(SETUP_PROFILES_LS, JSON.stringify(arr));
+  localStorage.setItem('leeted_active_setup_profile', profId);
+  hydrateCustomProfileOptions(profId);
+  fetch(`${LEETERM_API_BASE}/api/profiles`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'save', id: profId, name: rawName, settings: snap })
+  }).catch(() => {});
+  if ($('newProfileModal')) $('newProfileModal').classList.remove('open');
+  captureProfileBaseline();
+  renderSysTable(lastSysInfo || {});
+  playSfx('round');
+  persistCrashSafeState('Setup-Profil angelegt: ' + rawName + ' (' + snap.ratePreset + ' / ' + snap.videoPreset + ')');
+  window.leeted.vaultAction('save_state', { stateJson: JSON.stringify({ ...snap, customProfile: profId, activeProfile: profId }) });
+  showToast('SETUP-PROFIL ANGELEGT', `"${rawName}" gespeichert (${snap.ratePreset}, ${snap.videoPreset}, ${selected.size} Checks) — bleibt auch nach Reboot aktiv!`, 'ok');
+}
 
 function persistCrashSafeState(actionDesc) {
   const prof = $('customProfSelect') ? $('customProfSelect').value : 'PRO_STD';
+  localStorage.setItem('leeted_active_setup_profile', prof);
   const vidP = $('lvVideoPresetSelect') ? $('lvVideoPresetSelect').value : 'STD';
-  const lo   = $('lvLaunchInput') ? $('lvLaunchInput').value : '-high -threads 12 -novid -freq 143 +fps_max 999 +exec valve.rc';
+  const lo   = $('lvLaunchInput') ? $('lvLaunchInput').value : '-high -threads 12 -novid -freq 999 +fps_max 999 +exec valve.rc';
   const res  = $('lvResSelect') ? $('lvResSelect').value : '1280x960';
   const st = {
     rate: currentRate,
     ttl: currentTTL,
+    mtu: currentMtu,
+    calibAdapter: currentCalibAdapter,
     threads: currentThreads,
     pinned: isPinned,
     launchOptions: lo,
     resolution: res,
     displayMode: currentDisplayMode,
     videoPreset: vidP,
+    playerContrast: currentPlayerContrast,
+    reflexMode: currentReflexMode,
     customProfile: prof,
     customChecks: [...selected].join(','),
     journal: {
@@ -2074,7 +2939,12 @@ function persistCrashSafeState(actionDesc) {
 }
 
 function applyCustomProfilePreset(profKey) {
+  const map = loadSavedSetupProfilesMap();
+  const savedEntry = map[profKey];
   let list = CUSTOM_PROFILES[profKey];
+  if (!list && savedEntry && savedEntry.settings && savedEntry.settings.customChecks) {
+    list = String(savedEntry.settings.customChecks).split(',').filter(Boolean);
+  }
   if (profKey === 'USER_SAVED') {
     const saved = localStorage.getItem('dkz-leeted-user-profile-checks');
     list = saved ? saved.split(',').filter(Boolean) : CUSTOM_PROFILES.PRO_STD;
@@ -2091,24 +2961,74 @@ function applyCustomProfilePreset(profKey) {
       cbx.classList.toggle('on', on);
     }
   });
-  if (profKey === 'FPS_BOOST' && $('lvVideoPresetSelect')) {
-    $('lvVideoPresetSelect').value = 'BOOST';
-  } else if (profKey === 'PRO_STD' && $('lvVideoPresetSelect')) {
-    $('lvVideoPresetSelect').value = 'STD';
+  const s = (savedEntry && savedEntry.settings) || {};
+  if (s.ratePreset) {
+    currentRate = s.ratePreset;
+    document.querySelectorAll('#ratebox button').forEach(el => el.classList.toggle('on', el.dataset.r === currentRate));
+    window.leeted.run('rate_live', '', currentRate);
   }
+  if (s.launchThreads) setThreads(Number(s.launchThreads));
+  if (s.videoPreset && $('lvVideoPresetSelect')) $('lvVideoPresetSelect').value = s.videoPreset;
+  else if (profKey === 'FPS_BOOST' && $('lvVideoPresetSelect')) $('lvVideoPresetSelect').value = 'BOOST';
+  else if (profKey === 'PRO_STD' && $('lvVideoPresetSelect')) $('lvVideoPresetSelect').value = 'ULTIMATE';
+  if (typeof s.reflexMode === 'number' && $('lvReflexSelect')) { currentReflexMode = s.reflexMode; $('lvReflexSelect').value = String(s.reflexMode); }
+  if (typeof s.playerContrast === 'number') { currentPlayerContrast = s.playerContrast; syncPlayerContrastChipUI(); }
+  if (s.resolution && $('lvResSelect')) $('lvResSelect').value = s.resolution;
+  if (s.displayMode) setDisplayModeUI(s.displayMode);
+  if (s.launchOptions && $('lvLaunchInput')) { $('lvLaunchInput').value = s.launchOptions; syncLaunchFlagPills(); }
+  if (s.videoPreset || s.launchOptions || s.resolution) {
+    window.leeted.run('video_launch_set', '', currentRate, {
+      launchOptions: $('lvLaunchInput') ? $('lvLaunchInput').value : s.launchOptions,
+      resolution: $('lvResSelect') ? $('lvResSelect').value : s.resolution,
+      displayMode: currentDisplayMode,
+      videoPreset: $('lvVideoPresetSelect') ? $('lvVideoPresetSelect').value : s.videoPreset,
+      playerContrast: currentPlayerContrast,
+      reflexMode: currentReflexMode
+    });
+  }
+  fetch(`${LEETERM_API_BASE}/api/profiles`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'apply', id: profKey })
+  }).catch(() => {});
   playSfx('ok');
-  persistCrashSafeState('Profil gewechselt auf ' + profKey + ' (' + selected.size + ' Checks aktiv)');
-  feed('Benutzerdefiniert-Profil aktiv: ' + profKey + ' (' + selected.size + ' Checks markiert)', 'ok');
+  captureProfileBaseline();
+  renderSysTable(lastSysInfo || {});
+  persistCrashSafeState('Profil gewechselt auf ' + (savedEntry ? savedEntry.name : profKey) + ' (' + selected.size + ' Checks aktiv)');
+  feed('Setup-Profil aktiv (Reboot-Persistent): ' + (savedEntry ? savedEntry.name : profKey) + ' (' + selected.size + ' Checks)', 'ok');
 }
 
 function saveCurrentAsUserProfile() {
+  const snap = buildCurrentFullSetupSnapshot();
   localStorage.setItem('dkz-leeted-user-profile-checks', [...selected].join(','));
+  let arr = [];
+  try { arr = JSON.parse(localStorage.getItem(SETUP_PROFILES_LS) || '[]'); } catch (_) { arr = []; }
+  if (!Array.isArray(arr)) arr = [];
+  const idx = arr.findIndex(x => x && x.id === 'USER_SAVED');
+  const entry = { id: 'USER_SAVED', name: 'MEIN PROFIL (Gespeichert)', builtin: false, settings: snap };
+  if (idx >= 0) arr[idx] = entry; else arr.push(entry);
+  localStorage.setItem(SETUP_PROFILES_LS, JSON.stringify(arr));
   if ($('customProfSelect')) $('customProfSelect').value = 'USER_SAVED';
+  fetch(`${LEETERM_API_BASE}/api/profiles`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'save', id: 'USER_SAVED', name: 'MEIN PROFIL (Gespeichert)', settings: snap })
+  }).catch(() => {});
   playSfx('round');
-  persistCrashSafeState('Eigenes Profil gespeichert (' + selected.size + ' Checks) + Git Snapshot');
+  captureProfileBaseline();
+  renderSysTable(lastSysInfo || {});
+  persistCrashSafeState('Eigenes Profil gespeichert (' + selected.size + ' Checks · Rate ' + snap.ratePreset + ') + Git Snapshot');
   window.leeted.vaultAction('sync', { debugNote: 'User Saved Profile (' + selected.size + ' checks)' });
-  showToast('PROFIL & GIT GESICHERT', 'Auswahl (' + selected.size + ' Checks) crash-sicher gespeichert & in Git-Vault (Acc 52645) versioniert!', 'ok');
+  showToast('PROFIL & GIT GESICHERT', 'Auswahl (' + selected.size + ' Checks · Rate ' + snap.ratePreset + ') boot-persistent gespeichert!', 'ok');
 }
+
+hydrateCustomProfileOptions();
+fetch(`${LEETERM_API_BASE}/api/profiles`).then(r => r.json()).then(j => {
+  if (j && j.ok && Array.isArray(j.profiles)) {
+    localStorage.setItem(SETUP_PROFILES_LS, JSON.stringify(j.profiles));
+    hydrateCustomProfileOptions(j.activeProfile);
+  }
+}).catch(() => {});
 
 function openGitVaultModal() {
   playSfx('ask');
@@ -2130,7 +3050,157 @@ function gitCheckoutHash(hash) {
 
 function triggerSilentGitDebug() {
   window.leeted.vaultAction('debug', { debugNote: 'Silent Diagnostic Telemetry from FINAL MASTER' });
-  feed('🐞 Silent Git-Debug: Telemetrie- & State-Snapshot lautlos im Hintergrund nach Git/GitHub geschrieben.', 'ok');
+  feed('⚙ Silent Git-Debug: Telemetrie- & State-Snapshot lautlos im Hintergrund nach Git/GitHub geschrieben.', 'ok');
+}
+
+/* Game-Feeling Backup & Restore Modul (Dokumente\LEETED_BACKUPS) */
+function applyBackupVaultMeta(obj) {
+  if (!obj) return;
+  const v = obj.vault || obj.result || obj;
+  if (v.snapshotCount != null) lastBackupMeta.snapshotCount = v.snapshotCount;
+  if (v.lastBackupStamp || v.lastBackupTime || v.latestSnapshot) {
+    lastBackupMeta.lastBackupTime = v.lastBackupStamp || v.lastBackupTime || v.latestSnapshot;
+  }
+  if (typeof v.restoreBatExists === 'boolean') lastBackupMeta.restoreBatExists = v.restoreBatExists;
+  updateBackupWidgetUI();
+  renderSysTable(lastSysInfo || {});
+}
+
+function updateBackupWidgetUI() {
+  if ($('bkSnapCount') && lastBackupMeta.snapshotCount != null) {
+    $('bkSnapCount').textContent = String(lastBackupMeta.snapshotCount);
+  }
+  if ($('bkLastStamp') && lastBackupMeta.lastBackupTime) {
+    $('bkLastStamp').textContent = String(lastBackupMeta.lastBackupTime);
+  }
+  if ($('bkRestoreStatus')) {
+    $('bkRestoreStatus').textContent = lastBackupMeta.restoreBatExists ? 'RESTORE_ALL.BAT ✓' : 'RESTORE_ALL.BAT';
+  }
+}
+
+async function refreshSuiteBackups() {
+  try {
+    const r = await fetch(`${LEETERM_API_BASE}/api/backups`, { cache: 'no-store' });
+    if (!r.ok) return;
+    const j = await r.json();
+    applyBackupVaultMeta(j);
+  } catch (_) {}
+}
+
+async function runSuiteBackup(action) {
+  playSfx('ok');
+  if (action === 'open_dir') {
+    feed('Oeffne Backup-Ordner C:\\Users\\BAZE²\\Documents\\LEETED_BACKUPS ...', 'inf');
+    window.leeted.openDirect('backups_dir');
+    fetch(`${LEETERM_API_BASE}/api/backups`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'open_dir' })
+    }).catch(() => {});
+    return;
+  }
+  const fixName = ($('bkMouseFixName') ? $('bkMouseFixName').value : 'LEETED_Linear_Current').trim() || 'LEETED_Linear_Current';
+  const apiActMap = {
+    Netcode: { action: 'net', backupMode: 'backup_area', areas: 'Netcode' },
+    Mouse: { action: 'mouse', backupMode: 'backup_area', areas: 'Mouse' },
+    GameFeeling: { action: 'game', backupMode: 'backup_area', areas: 'GameFeeling' },
+    Registry: { action: 'reg', backupMode: 'backup_area', areas: 'Registry' },
+    fast: { action: 'backup_fast', backupMode: 'backup_fast' },
+    gen_restore: { action: 'gen_restore', backupMode: 'gen_restore' },
+    mousefix: { action: 'mousefix', backupMode: 'mousefix', fixName }
+  };
+  const payload = apiActMap[action] || { action: 'backup_fast', backupMode: 'backup_fast' };
+
+  feed('Backup gestartet (' + payload.action + (payload.areas ? ' · ' + payload.areas : '') + ') -> Dokumente\\LEETED_BACKUPS ...', 'inf');
+  window.leeted.run('backup', '', currentRate, payload);
+  try {
+    const r = await fetch(`${LEETERM_API_BASE}/api/backups`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const j = await r.json();
+    if (j && j.ok !== false) {
+      applyBackupVaultMeta(j);
+      const snapLbl = (j.vault && j.vault.latestSnapshot) || (j.result && j.result.latestSnapshot) || j.latestSnapshot || payload.action;
+      showToast('GAME-FEELING BACKUP', 'Gesichert in Dokumente\\LEETED_BACKUPS (' + snapLbl + ')', 'ok');
+      feed('✓ Backup fertig: ' + snapLbl, 'ok');
+      return;
+    }
+  } catch (_) {}
+  showToast('BACKUP GESTARTET', payload.action + ' -> Dokumente\\LEETED_BACKUPS', 'ok');
+}
+
+async function hydrateFromApiIfBrowser() {
+  try {
+    const [sr, cr] = await Promise.all([
+      fetch(`${LEETERM_API_BASE}/api/sysinfo`, { cache: 'no-store' }).catch(() => null),
+      fetch(`${LEETERM_API_BASE}/api/cfg-options`, { cache: 'no-store' }).catch(() => null)
+    ]);
+    if (cr && cr.ok) {
+      const cj = await cr.json();
+      const opts = cj && cj.options;
+      if (opts) {
+        if ([0, 1, 2].includes(Number(opts.opt_extra_tick))) currentExtraTick = Number(opts.opt_extra_tick);
+        if ([0, 1].includes(Number(opts.opt_ragdolls_kills))) currentKillRagdolls = Number(opts.opt_ragdolls_kills);
+        updateTickRagdollUI();
+      }
+    }
+    if (sr && sr.ok) {
+      const sj = await sr.json();
+      if (sj && sj.sysinfo) {
+        lastSysInfo = Object.assign({}, lastSysInfo || {}, sj.sysinfo);
+        if (sj.sysinfo.savedRate && rateMap[sj.sysinfo.savedRate]) {
+          currentRate = sj.sysinfo.savedRate;
+          document.querySelectorAll('#ratebox button').forEach(el => el.classList.toggle('on', el.dataset.r === currentRate));
+          updateRateAfdUI();
+        }
+        if (typeof sj.sysinfo.cs2ExtraTick === 'number') {
+          currentExtraTick = sj.sysinfo.cs2ExtraTick;
+          updateTickRagdollUI();
+        }
+        if (typeof sj.sysinfo.cs2KillRagdolls === 'number') {
+          currentKillRagdolls = sj.sysinfo.cs2KillRagdolls === 0 ? 0 : 1;
+          updateTickRagdollUI();
+        }
+        renderGauges();
+        renderSysTable(lastSysInfo);
+      }
+    }
+  } catch (_) {}
+}
+
+/* Synchronisation mit CS2 Feature Toggles Popup (dkz-feature-toggles.js) */
+window.addEventListener('leeted:cfg-options-updated', (ev) => {
+  const opts = ev && ev.detail && ev.detail.options;
+  if (opts) {
+    if ([0, 1, 2].includes(Number(opts.opt_extra_tick))) currentExtraTick = Number(opts.opt_extra_tick);
+    if ([0, 1].includes(Number(opts.opt_ragdolls_kills))) currentKillRagdolls = Number(opts.opt_ragdolls_kills);
+    updateTickRagdollUI();
+    renderGauges();
+    renderSysTable(lastSysInfo || {});
+  }
+  if (ev && ev.detail && ev.detail.message) feed(ev.detail.message, 'ok');
+});
+
+/* 12-Spalten GridStack Board fuer Normal Suite UI */
+if (window.DkZGridstack && $('suiteGrid')) {
+  window.DkZSuiteGrid = window.DkZGridstack.mount($('suiteGrid'), {
+    storageKey: 'leeted_suite_gridstack_v008',
+    itemSelector: '.dkz-gs-item',
+    defaultLayout: [
+      { id: 'suite-sys', w: 3 },
+      { id: 'suite-mid', w: 6 },
+      { id: 'suite-right', w: 3 },
+      { id: 'suite-backup', w: 12 }
+    ],
+    minW: 3,
+    maxW: 12,
+    editBtn: $('btnSuiteGridEdit'),
+    resetBtn: $('btnSuiteGridReset'),
+    editLabelOn: 'GRID EDIT · AN',
+    editLabelOff: 'GRID EDIT',
+    onLog: (msg) => feed(msg, 'inf')
+  });
 }
 
 window.leeted.onExit(() => lock(false));
@@ -2139,10 +3209,17 @@ setTheme(currentTheme, true);
 setUIScale(currentScaleMode);
 setTileSize(currentTileSize);
 setLang(L, true);
+updateRateAfdUI();
+updateTickRagdollUI();
+renderSysTable(lastSysInfo || {});
+captureProfileBaseline();
+refreshSuiteBackups();
+hydrateFromApiIfBrowser();
 window.leeted.syncUIState({ theme: currentTheme, lang: L });
 loadTools();
 feed(I[L].ready, 'inf');
 </script>
+<script src="./dkz-leeterm-drawer.js"></script>
 </body>
 </html>
 

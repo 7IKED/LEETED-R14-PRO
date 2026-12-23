@@ -1,0 +1,218 @@
+{
+  "schemaVersion": "1.0.0",
+  "release": "v1.33.7.008[beta]",
+  "baseline": "R14-GOLD-2026-12-12",
+  "brand": "LEETED™ (LΞΞ7ΞÐ™) | Powered by DEVKiTZ™ (DkZ™)",
+  "architectureRule": "90/10 — cfg/leeted/core/*.cfg remains untouched; all future guides, addons, macros, tools, and kernel hooks attach via Slots A–E.",
+  "ironConstraints": {
+    "cfgEncoding": "utf-8-no-bom",
+    "ps1Encoding": "utf-8-with-bom",
+    "jsonEncoding": "utf-8-no-bom",
+    "maxCfgLineChars": 295,
+    "maxCfgFileBytes": 50000,
+    "maxSource2AliasDepth": 5,
+    "runtimeBindsInsideAliases": 0,
+    "requireInfoCommentAboveExecutable": true,
+    "forbidAutoRegImportOrReboot": true
+  },
+  "slots": [
+    {
+      "slot": "A",
+      "id": "slotA_3d_guides",
+      "nameDe": "3D Map & Utility Guides (CSAFAP / Refrag)",
+      "nameEn": "3D Map & Utility Guides (CSAFAP / Refrag)",
+      "brand": "LEETED™",
+      "targetPath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\annotations\\local\\*.txt",
+      "stagingEntryPoint": "cfg/leeted/practice.cfg",
+      "syncScript": "SYNC_CSAFAP_3D_GUIDES.ps1",
+      "aliasPattern": "alias \"guide_<map>_<side>\" \"annotation_load <file_stem>\"",
+      "requiredConvar": "sv_allow_annotations_access_level 2",
+      "verification": [
+        "SYNC_CSAFAP_3D_GUIDES.ps1 -VerifyOnly -Json",
+        "AUDIT_R14_CFG.ps1"
+      ]
+    },
+    {
+      "slot": "B",
+      "id": "slotB_cs2_addons",
+      "nameDe": "Modulare CS2 Bind- & Subfunktions-Addons",
+      "nameEn": "Modular CS2 Bind & Subfunction Addons",
+      "brand": "LEETED™",
+      "targetPath": "cfg/user/addons/*.cfg",
+      "stagingEntryPoint": "cfg/user/user_options.cfg",
+      "uiRegistry": "app/renderer/feature-map.json",
+      "apiEndpoints": [
+        "GET /api/cfg-options",
+        "POST /api/cfg-options"
+      ],
+      "pointerPattern": "opt_addon_<name>_1 / opt_addon_<name>_0 + opt_sub_<name>_<sub_id>_1/_0",
+      "verification": [
+        "STRESS_TEST_R14_CFG.ps1",
+        "AUDIT_R14_CFG.ps1",
+        "verify_v008_cfg.py (depth_limit=5)"
+      ]
+    },
+    {
+      "slot": "C",
+      "id": "slotC_notes_mirror",
+      "nameDe": "Notes-Mirror & Sharecode-Trigger (F2 / ALT+F2)",
+      "nameEn": "Notes-Mirror & Sharecode Triggers (F2 / ALT+F2)",
+      "brand": "LEETED™",
+      "targetPath": "notes/00_INBOX/*.md",
+      "stagingEntryPoint": "cfg/user/user_notes_mirror.cfg",
+      "syncScript": "notes/SYNC_NOTES_TO_CFG.py",
+      "supportedTags": [
+        "#ch-note",
+        "@crosshair1",
+        "@crosshair2",
+        "@crosshair3",
+        "@crosshair4",
+        "@crosshair5",
+        "#ts3",
+        "#dc",
+        "#strat-note"
+      ],
+      "ingameKeybinds": {
+        "showNotes": "F2 (scancode59)",
+        "liveReload": "ALT+F2"
+      },
+      "verification": [
+        "python notes/SYNC_NOTES_TO_CFG.py",
+        "AUDIT_R14_CFG.ps1"
+      ]
+    },
+    {
+      "slot": "D",
+      "id": "slotD_suite_tools",
+      "nameDe": "Suite & LEETERM Tool-Karten (1-Klick Installer)",
+      "nameEn": "Suite & LEETERM Tool Cards (1-Click Installer)",
+      "brand": "LEETED™",
+      "targetPath": "app/renderer/index.html#toolsContainer",
+      "uiRegistry": "app/renderer/leeted-integration-manifest.json",
+      "apiEndpoints": [
+        "GET /api/status",
+        "GET /api/settings",
+        "POST /api/settings",
+        "GET /api/profiles",
+        "POST /api/profiles",
+        "GET /api/backups",
+        "POST /api/backups",
+        "POST /api/launch"
+      ],
+      "descriptorRequiredFields": [
+        "id",
+        "cat",
+        "name",
+        "nameEn",
+        "desc",
+        "descEn",
+        "installVia",
+        "launchAction"
+      ],
+      "verification": [
+        "Playwright 1280x960 & 1920x1080 scrollWidth <= innerWidth",
+        "0 console/page errors",
+        "esc() XSS audit"
+      ]
+    },
+    {
+      "slot": "E",
+      "id": "slotE_kernel_hooks",
+      "nameDe": "Windows Kernel- / Netcode-Sync-Hooks",
+      "nameEn": "Windows Kernel / Netcode Sync Hooks",
+      "brand": "DEVKiTZ™",
+      "targetPath": "app/scripts/LEETED_Engine.ps1",
+      "preChangeSnapshotScript": "app/scripts/LEETED_Backup.ps1",
+      "preChangeSnapshotMode": "backup_fast",
+      "backupVault": "C:\\Users\\BAZE²\\Documents\\LEETED_BACKUPS",
+      "parallelHooks": [
+        {
+          "trigger": "opt_extra_tick (0|1|2)",
+          "engineMode": "tick_ragdoll_set",
+          "windowsKeys": [
+            "TcpAckFrequency",
+            "TcpNoDelay",
+            "TcpDelAckTicks",
+            "Multimedia\\SystemProfile\\NetworkThrottlingIndex"
+          ]
+        },
+        {
+          "trigger": "ratePreset (LOW|MID|HIGH|LAN)",
+          "engineMode": "rate_live",
+          "windowsKeys": [
+            "AFD\\Parameters\\DefaultReceiveWindow",
+            "AFD\\Parameters\\DefaultSendWindow",
+            "Tcpip\\Parameters\\TcpWindowSize"
+          ]
+        }
+      ],
+      "verification": [
+        "UTF-8 BOM == True (0xEF 0xBB 0xBF)",
+        "PS 5.1 Parser::ParseFile errors == 0",
+        "LEETED_Backup.ps1 -Mode list"
+      ]
+    }
+  ],
+  "registeredTools": [
+    {
+      "id": "game_feeling_backup",
+      "slot": "D+E",
+      "cat": "BACKUP",
+      "name": "Game-Feeling Backup & Restore",
+      "nameEn": "Game-Feeling Backup & Restore",
+      "desc": "Sichert Registry, Netcode, Maus (1:1 MouseFix), Game-Feeling & CS2 CFG nach Dokumente\\LEETED_BACKUPS.",
+      "descEn": "Backs up Registry, Netcode, Mouse (1:1 MouseFix), Game-Feeling & CS2 CFG to Documents\\LEETED_BACKUPS.",
+      "installVia": "builtin-ps1",
+      "launchAction": "backups_dir",
+      "requiresAdmin": false
+    },
+    {
+      "id": "cs2_server_picker",
+      "slot": "D",
+      "cat": "NET",
+      "name": "CS2 Server Picker",
+      "nameEn": "CS2 Server Picker",
+      "desc": "Blockiert/priorisiert Valve SDR-Relays fuer minimalen Ping & stabilen Jitter.",
+      "descEn": "Filters/prioritizes Valve SDR relays for lowest ping & stable jitter.",
+      "installVia": "local-exe",
+      "launchAction": "server_picker",
+      "requiresAdmin": true
+    },
+    {
+      "id": "nvidia_profile_inspector",
+      "slot": "D+E",
+      "cat": "GPU",
+      "name": "NVIDIA Profile Inspector (BIG Clan / 999 FPS)",
+      "nameEn": "NVIDIA Profile Inspector (BIG Clan / 999 FPS)",
+      "desc": "Importiert leeted-bigclan-cs2.nip fuer Low-Latency & unbegrenzte FPS.",
+      "descEn": "Applies leeted-bigclan-cs2.nip for low latency & uncapped FPS.",
+      "installVia": "builtin-ps1",
+      "launchAction": "npi_open",
+      "requiresAdmin": true
+    },
+    {
+      "id": "teamspeak_3",
+      "slot": "D",
+      "cat": "COMMS",
+      "name": "TeamSpeak 3 Pro Client",
+      "nameEn": "TeamSpeak 3 Pro Client",
+      "desc": "Startet oder installiert TeamSpeak 3 inkl. Notes-Mirror #ts3 IP-Uebergabe.",
+      "descEn": "Launches or installs TeamSpeak 3 with Notes-Mirror #ts3 IP handoff.",
+      "installVia": "winget",
+      "launchAction": "teamspeak",
+      "requiresAdmin": false
+    },
+    {
+      "id": "discord_pip",
+      "slot": "D",
+      "cat": "COMMS",
+      "name": "Discord Always-On-Top PiP",
+      "nameEn": "Discord Always-On-Top PiP",
+      "desc": "Schwebendes Discord Overlay in der Suite (minimiert sauber auf X).",
+      "descEn": "Floating Discord overlay inside the Suite (minimizes cleanly on X).",
+      "installVia": "builtin-electron",
+      "launchAction": "discord_pip",
+      "requiresAdmin": false
+    }
+  ]
+}

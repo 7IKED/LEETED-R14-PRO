@@ -1,0 +1,85 @@
+name: Release LEETED R14 PRO
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to create or update (e.g. v1.33.7.008-beta)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Package release archive
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          TAG="${INPUT_TAG:-$GITHUB_REF_NAME}"
+          ZIP_NAME="LEETED_R14_PRO_${TAG}_CFG_SUITE.zip"
+          echo "TAG=${TAG}" >> "$GITHUB_ENV"
+          echo "ZIP_NAME=${ZIP_NAME}" >> "$GITHUB_ENV"
+          zip -r "$ZIP_NAME" \
+            cfg \
+            desktop-app \
+            startup \
+            notes \
+            workflows \
+            STRESS_TEST_R14_CFG.ps1 \
+            AUDIT_R14_CFG.ps1 \
+            APPLY_R14_SWAP.ps1 \
+            ANALYZE_CS2_LOG.ps1 \
+            ENGINE_BASELINE_2026-12-12.md \
+            README.md \
+            docs/PLUGIN_AND_GUIDE_INTEGRATION_BLUEPRINT.md \
+            -x "*/node_modules/*" "*/dist/*" "*/__pycache__/*" "*.log" "*.bak"
+          ls -lh "$ZIP_NAME"
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          PRERELEASE_FLAG=""
+          if echo "$TAG" | grep -Eq "-(beta|alpha|rc)"; then
+            PRERELEASE_FLAG="--prerelease"
+          fi
+          ASSETS=(
+            "$ZIP_NAME"
+            "docs/LEETED_R14_PRO_BINDS_KOMBOS_HANDBUCH_v1.33.7.008.pdf"
+            "docs/LEETED_R14_PRO_BINDS_KOMBOS_HANDBUCH_v1.33.7.008_HELL.pdf"
+            "docs/LEETED_R14_PRO_BINDS_KOMBOS_HANDBUCH_v1.33.7.008.html"
+            "docs/LEETED_R14_MASTER_EXTENDED_BLAUPAUSE_HYPERFRAME_v1.33.7.008.pdf"
+            "docs/LEETED_R14_MASTER_EXTENDED_BLAUPAUSE_HYPERFRAME_v1.33.7.008_HELL.pdf"
+            "docs/LEETED_R14_MASTER_EXTENDED_BLAUPAUSE_HYPERFRAME_v1.33.7.008.html"
+          )
+          NOTES_FILE="RELEASE_NOTES_v1.33.7.008.md"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${ASSETS[@]}" --clobber
+            if [ -f "$NOTES_FILE" ]; then
+              gh release edit "$TAG" --title "LEETED™ R14 PRO & DEVKiTZ™ Suite $TAG" --notes-file "$NOTES_FILE"
+            fi
+          else
+            if [ -f "$NOTES_FILE" ]; then
+              gh release create "$TAG" "${ASSETS[@]}" \
+                --title "LEETED™ R14 PRO & DEVKiTZ™ Suite $TAG" \
+                --notes-file "$NOTES_FILE" \
+                $PRERELEASE_FLAG
+            else
+              gh release create "$TAG" "${ASSETS[@]}" \
+                --title "LEETED™ R14 PRO & DEVKiTZ™ Suite $TAG" \
+                --generate-notes \
+                $PRERELEASE_FLAG
+            fi
+          fi

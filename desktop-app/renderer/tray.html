@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="de" data-theme="dark">
 <head>
 <meta charset="UTF-8">
@@ -124,9 +124,9 @@ html, body {
   <div class="tray-hdr">
     <div class="lt-logo" style="cursor:pointer" onclick="act('open-main')">
       <div class="lt-emb" id="trayLogo"></div>
-      <span class="lt-word">LEET<b>ED</b></span>
+      <span class="lt-word">LΞΞ7<b>ΞÐ™</b></span>
     </div>
-    <span class="ver">v1.33.7.77</span>
+    <span class="ver">v1.33.7.007[beta]</span>
 
     <div class="hdr-end">
       <div class="lt-seg" id="trThemeSeg">
@@ -173,11 +173,11 @@ html, body {
     <div class="t-sec">
       <div class="t-lbl">
         <span data-i18n="lblRate">// LIVE-BANDBREITE (CS2 RATE · 1 TICK)</span>
-        <span class="val" id="trRateVal">LOW · 98304</span>
+        <span class="val" id="trRateVal">MID · 393216</span>
       </div>
       <div class="t-seg cols-4" id="trRateSeg">
-        <button data-r="LOW" class="on" onclick="act('set-rate',{rate:'LOW'})">LOW<br><small>98304</small></button>
-        <button data-r="MID" onclick="act('set-rate',{rate:'MID'})">MID<br><small>393216</small></button>
+        <button data-r="LOW" onclick="act('set-rate',{rate:'LOW'})">LOW<br><small>98304</small></button>
+        <button data-r="MID" class="on" onclick="act('set-rate',{rate:'MID'})">MID<br><small>393216</small></button>
         <button data-r="HIGH" onclick="act('set-rate',{rate:'HIGH'})">HIGH<br><small>524288</small></button>
         <button data-r="LAN" onclick="act('set-rate',{rate:'LAN'})">LAN<br><small>786432</small></button>
       </div>
@@ -190,7 +190,7 @@ html, body {
         <span class="val" id="trTtlVal">TTL 58 · MTU 1420</span>
       </div>
       <button class="lt-btn" onclick="act('calibrate-ttl')">
-        <span data-i18n="btnCalib">⚡ JETZT LIVE AUTO-KALIBRIEREN (VALVE EU)</span>
+        <span data-i18n="btnCalib">LIVE AUTO-KALIBRIEREN (VALVE EU)</span>
       </button>
       <div class="t-seg cols-6" id="trTtlSeg">
         <button data-t="54" onclick="act('set-ttl',{ttl:54})">54</button>
@@ -229,20 +229,21 @@ html, body {
         <button class="lt-btn" title="Öffnet cfg/leeted/R14_HELP.cfg (Taste I = Live-Info & ALT+I = Bedienungsanleitung)" onclick="act('open-direct',{target:'leeted_r14_help'})">I / MANUAL</button>
         <button class="lt-btn" title="Öffnet das In-Game Steam-Overlay Taktik-Board (cfg/taktik.html)" onclick="act('open-direct',{target:'taktik_html'})" data-i18n="btnTaktik">TAKTIK</button>
       </div>
+      <button class="lt-btn" style="margin-top:4px" title="4-Ordner Gamer Notes &amp; CS2 F2 Crosshair/TS3/Discord Mirror im Taktik-Board" onclick="act('open-direct',{target:'taktik_html'})" data-i18n="btnNotesF2">NOTES (F2) &amp; CFG-MIRROR</button>
     </div>
   </div>
 
   <!-- FOOTER ACTIONS -->
   <div class="tray-ftr">
     <button class="lt-btn pri" style="background:var(--ok);color:#060608" onclick="act('pure-clean')">
-      <span data-i18n="pureClean">🧹 NUR CLEAN (RAM · STANDBY · GPU · STEAM · TTL)</span>
+      <span data-i18n="pureClean">NUR CLEAN (RAM · STANDBY · GPU · STEAM · TTL)</span>
     </button>
     <div class="t-grid-2">
       <button class="lt-btn" style="box-shadow:inset 0 0 0 1px var(--info);color:var(--info)" onclick="act('open-direct',{target:'clean_start_cs2'})">
-        <span data-i18n="cleanStart">⚡ CLEAN &amp; CS2 START</span>
+        <span data-i18n="cleanStart">CLEAN &amp; CS2 START</span>
       </button>
       <button class="lt-btn pri" onclick="act('open-direct',{target:'pro_reboot'})">
-        <span data-i18n="proReboot">🔥 PRO-REBOOT</span>
+        <span data-i18n="proReboot">PRO-REBOOT</span>
       </button>
     </div>
   </div>
@@ -254,7 +255,7 @@ const $ = id => document.getElementById(id);
 $('trayLogo').innerHTML = window.DkZLeeted.logoSVG;
 
 let st = {
-  rate: 'LOW',
+  rate: 'MID',
   ttl: 58,
   threads: 12,
   pinned: true,
@@ -274,15 +275,16 @@ const TR_I18N = {
     btnAotOff: 'FENSTER IMMER IM VORDERGRUND: AUS',
     lblRate: '// LIVE-BANDBREITE (CS2 RATE · 1 TICK)',
     lblTtl: '// LIVE-TTL & STANDARD-MTU 1420',
-    btnCalib: '⚡ JETZT LIVE AUTO-KALIBRIEREN (VALVE EU)',
+    btnCalib: 'LIVE AUTO-KALIBRIEREN (VALVE EU)',
     lblDispTh: '// THREADS & MONITOR-SWITCH',
     btnBenq: 'NUR BENQ 143HZ',
     btnDual: 'BEIDE MONITORE',
     lblQuick: '// DIREKTVERWEISE & OVERLAYS',
     btnTaktik: 'TAKTIK',
-    pureClean: '🧹 NUR CLEAN (RAM · STANDBY · GPU · STEAM · TTL)',
-    cleanStart: '⚡ CLEAN & CS2 START',
-    proReboot: '🔥 PRO-REBOOT'
+    btnNotesF2: 'NOTES (F2) & CFG-MIRROR',
+    pureClean: 'NUR CLEAN (RAM · STANDBY · GPU · STEAM · TTL)',
+    cleanStart: 'CLEAN & CS2 START',
+    proReboot: 'PRO-REBOOT'
   },
   en: {
     openMain: 'OPEN MAIN WINDOW (COMMAND CENTER)',
@@ -293,15 +295,16 @@ const TR_I18N = {
     btnAotOff: 'WINDOW ALWAYS ON TOP: OFF',
     lblRate: '// LIVE BANDWIDTH (CS2 RATE · 1 TICK)',
     lblTtl: '// LIVE TTL & STANDARD MTU 1420',
-    btnCalib: '⚡ AUTO-CALIBRATE TTL NOW (VALVE EU)',
+    btnCalib: 'AUTO-CALIBRATE TTL NOW (VALVE EU)',
     lblDispTh: '// THREADS & MONITOR SWITCH',
     btnBenq: 'BENQ 143HZ ONLY',
     btnDual: 'DUAL MONITORS',
     lblQuick: '// DIRECT LINKS & OVERLAYS',
     btnTaktik: 'TACTICS',
-    pureClean: '🧹 CLEAN ONLY (RAM · STANDBY · GPU · STEAM · TTL)',
-    cleanStart: '⚡ CLEAN & CS2 START',
-    proReboot: '🔥 PRO REBOOT'
+    btnNotesF2: 'NOTES (F2) & CFG MIRROR',
+    pureClean: 'CLEAN ONLY (RAM · STANDBY · GPU · STEAM · TTL)',
+    cleanStart: 'CLEAN & CS2 START',
+    proReboot: 'PRO REBOOT'
   }
 };
 
@@ -347,7 +350,7 @@ function renderTray() {
   aotBtn.querySelector('span').textContent = st.alwaysOnTop ? dict.btnAotOn : dict.btnAotOff;
   aotBtn.classList.toggle('pri', Boolean(st.alwaysOnTop));
 
-  $('trRateVal').textContent = `${st.rate} · ${rateVals[st.rate] || 98304}`;
+  $('trRateVal').textContent = `${st.rate} · ${rateVals[st.rate] || 393216}`;
   document.querySelectorAll('#trRateSeg button').forEach(b => b.classList.toggle('on', b.dataset.r === st.rate));
 
   $('trTtlVal').textContent = `TTL ${st.ttl} · MTU 1420`;

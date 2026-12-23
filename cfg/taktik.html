@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>LEETED™ Taktik-Board v2.0 | 7 CS2 Maps · Canvas · setpos · IGL Economy</title>
+<title>LΞΞ7ΞÐ™ Taktik-Board v2.0 | 7 CS2 Maps · Canvas · setpos · IGL Economy</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112.5,600..800;125,700..900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -331,6 +331,64 @@ html, body {
   font-size: 11.5px;
   display: none;
 }
+
+.notes-shell {
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 0 16px 26px;
+}
+.notes-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1.1fr;
+  gap: 12px;
+  margin-top: 8px;
+}
+@media (max-width: 1180px) { .notes-grid { grid-template-columns: 1fr; } }
+.notes-box {
+  background: var(--surface-2);
+  clip-path: var(--cut-s);
+  box-shadow: inset 0 0 0 1px var(--border-1);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.notes-ch-row {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) 44px;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 8px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--border-1);
+}
+.notes-ch-svg {
+  width: 40px;
+  height: 40px;
+  background: #0b0c10;
+  box-shadow: inset 0 0 0 1px var(--border-1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.notes-pre {
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--border-1);
+  padding: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  line-height: 1.48;
+  color: var(--fg-2);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 310px;
+  overflow-y: auto;
+}
+textarea.eco-num {
+  min-height: 82px;
+  resize: vertical;
+  line-height: 1.45;
+}
 </style>
 </head>
 <body>
@@ -340,7 +398,7 @@ html, body {
   <div class="brand-row">
     <a class="lt-btn" href="./index.html" title="Zurueck zu LEETERM[WEB]™*">← LEETERM[WEB]™*</a>
     <div>
-      <div class="lt-disp" style="font-size:17px;font-weight:800;">LEETED™ TAKTIK-BOARD v2.0</div>
+      <div class="lt-disp" style="font-size:17px;font-weight:800;">LΞΞ7ΞÐ™ TAKTIK-BOARD v2.0</div>
       <div class="mono" style="font-size:10px;color:var(--fg-3);">7 ACTIVE CS2 MAPS · CANVAS · PRO SETPOS LINEUPS · IGL ECONOMY &amp; C4 TIMER</div>
     </div>
   </div>
@@ -350,6 +408,7 @@ html, body {
       <button type="button" data-th="light">Hell</button>
       <button type="button" data-th="matrix">Matrix</button>
     </div>
+    <button type="button" class="lt-btn" id="btnToggleNotes">NOTES (F2)</button>
     <button type="button" class="lt-btn" id="btnSoundTick">AUDIO TICK · EIN</button>
     <button type="button" class="lt-btn ok" id="btnCopyPrac">PRAC CONFIG KOPIEREN</button>
   </div>
@@ -471,6 +530,53 @@ html, body {
     </div>
   </aside>
 </main>
+
+<!-- EXPANDABLE 4-ORDNER GAMER NOTES & F2 CFG-MIRROR -->
+<section class="notes-shell" id="notesPanel" style="display:none;">
+  <div class="card">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+      <div>
+        <div class="lt-eyebrow">4-ORDNER GAMER NOTES &lt;-&gt; CS2 F2 / ALT+F2 MIRROR (v1.33.7.007[beta])</div>
+        <div class="mono" style="font-size:11px;color:var(--fg-3);margin-top:2px;">Quelle: notes/01_AKTIV/P-LEETED-GAMER-NOTES.md · Taste F2 = Ingame-Notes-Board · ALT+F2 = Live Reload (F1 bleibt CS2 Default)</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button type="button" class="lt-btn pri" id="btnNotesSave">NOTES SPEICHERN</button>
+        <button type="button" class="lt-btn" id="btnNotesExportMd">EXPORT .MD</button>
+        <button type="button" class="lt-btn ok" id="btnNotesExportCfg">EXPORT USER_NOTES_MIRROR.CFG</button>
+        <button type="button" class="lt-btn" id="btnNotesReset">RESET</button>
+      </div>
+    </div>
+
+    <div class="notes-grid">
+      <div class="notes-box">
+        <div class="lt-eyebrow">CROSSHAIR SLOTS 1..5 (CSGO-... / CS... / CONVARS)</div>
+        <div id="notesChList" style="display:grid;gap:6px;"></div>
+      </div>
+
+      <div class="notes-box">
+        <div class="lt-eyebrow">VOICE · TEAMSPEAK 3 · DISCORD · TAKTIK-NOTIZEN</div>
+        <label class="mono" style="font-size:10px;color:var(--fg-3);">#ts3 HOST:PORT | LABEL</label>
+        <input type="text" class="eco-num" id="notesTs3Input" placeholder="ts3.leeted-clan.gg:9987 | LEETED Main TS3">
+        <label class="mono" style="font-size:10px;color:var(--fg-3);">#dc DISCORD HANDLE / SERVER</label>
+        <input type="text" class="eco-num" id="notesDcInput" placeholder="discord.gg/leeted-cs2 · 777#1337">
+        <label class="mono" style="font-size:10px;color:var(--fg-3);">#strat-note REGELN / CALLS (1 ZEILE PRO CALL)</label>
+        <textarea class="eco-num" id="notesStratsInput" placeholder="F3 = CT-Taktik + HF GL | F4 = T-Taktik..."></textarea>
+      </div>
+
+      <div class="notes-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          <div class="lt-eyebrow">LIVE VORSCHAU</div>
+          <div class="lt-seg" id="notesPreviewSeg">
+            <button type="button" class="on" data-np="f2">F2 KONSOLE</button>
+            <button type="button" data-np="cfg">MIRROR.CFG</button>
+            <button type="button" data-np="md">NOTES.MD</button>
+          </div>
+        </div>
+        <div class="notes-pre" id="notesPreviewHost"></div>
+      </div>
+    </div>
+  </div>
+</section>
 
 <script>
 (() => {
@@ -1174,6 +1280,288 @@ html, body {
     toast('CS2 Practice Lineup-Command kopiert!');
   });
 
+  // 4-Ordner Gamer Notes <-> F2 CFG-Mirror
+  const NOTES_KEY = 'leeted_gamer_notes_v1';
+  const B57_ALPHA = 'ABCDEFGHJKLMNOPQRSTUVWXYZabcdefhijkmnopqrstuvwxyz23456789';
+  const DEFAULT_NOTES = {
+    open: false,
+    previewTab: 'f2',
+    ts3: 'ts3.leeted-clan.gg:9987 | LEETED Main Scrim & Pracc TS3',
+    dc: 'discord.gg/leeted-cs2 · Lead: 777#1337 | DEVKiTZ x LEETED Hub',
+    strats: [
+      'F3 = CT-Taktik + HF GL | F4 = T-Taktik | F5-F8 Standard | F9-F10 Rush | F11-F12 Eco',
+      'SPACE = 0.41 Sens + Bhop Wheel | Loslassen = 0.33 (ohne Q immer Hauptwaffe)',
+      'Q = Pistole (+E = Messer/Pistole) | SPACE+Q = Messer bis SPACE-Release',
+      'NUM = say !allstar | RCTRL + KP_1..9 = Team-Call + Funkspruch | ALT+F2 = Reload'
+    ],
+    ch: [
+      { slot: 1, label: 'Start-STD (Neonrot Dynamic Gap 4)', payload: 'cl_crosshairstyle 1;cl_crosshair_gap 4;cl_crosshair_thickness 1;cl_crosshairdot 1;cl_crosshaircolor_r 255;cl_crosshaircolor_g 16;cl_crosshaircolor_b 64;cl_crosshaircolor_a 96;cl_crosshair_drawoutline 2' },
+      { slot: 2, label: 'Pro-Dot Static (Scharf 0px Rot)', payload: 'cl_crosshairstyle 4;cl_crosshairdot 1;cl_crosshairsize 0;cl_crosshair_length 0;cl_crosshair_thickness 1;cl_crosshair_gap 0;cl_crosshair_drawoutline 2;cl_crosshaircolor_r 255;cl_crosshaircolor_g 16;cl_crosshaircolor_b 64;cl_crosshaircolor_a 255' },
+      { slot: 3, label: 'ATTAX Spray-Mode (Weiss Transparent)', payload: 'cl_crosshairstyle 4;cl_crosshair_gap -1;cl_crosshair_length 3;cl_crosshair_thickness 1;cl_crosshairdot 0;cl_crosshair_t 0;cl_crosshaircolor_r 255;cl_crosshaircolor_g 255;cl_crosshaircolor_b 255;cl_crosshaircolor_a 200;cl_crosshair_drawoutline 2' },
+      { slot: 4, label: 'Smoke Lineup Cyan Long-Arms', payload: 'cl_crosshairstyle 4;cl_crosshair_gap 2;cl_crosshair_length 1000;cl_crosshair_thickness 0.5;cl_crosshairdot 1;cl_crosshaircolor_r 0;cl_crosshaircolor_g 255;cl_crosshaircolor_b 255;cl_crosshaircolor_a 220;cl_crosshair_drawoutline 1' },
+      { slot: 5, label: 'Donk Rifle Static (CS2 Sharecode)', payload: 'CSTA9otOpUQFBwG2tOQ4S9hH8kuhHoFcupWXo2yLTYY4MR' }
+    ]
+  };
+
+  function cloneNotes(obj) { return JSON.parse(JSON.stringify(obj)); }
+  let notesState = (() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(NOTES_KEY) || 'null');
+      if (saved && Array.isArray(saved.ch) && saved.ch.length === 5) return saved;
+    } catch (_) {}
+    return cloneNotes(DEFAULT_NOTES);
+  })();
+
+  function decodeSharecodeJs(code) {
+    const s = String(code || '').trim();
+    const sbyte = (v) => (v > 127 ? v - 256 : v);
+    if (s.startsWith('CS') && s.length === 46 && [...s.slice(2)].every((c) => B57_ALPHA.includes(c))) {
+      let n = 0n;
+      for (let i = s.length - 1; i >= 2; i--) n = n * 57n + BigInt(B57_ALPHA.indexOf(s[i]));
+      const bytes = new Uint8Array(32);
+      for (let i = 31; i >= 0; i--) { bytes[i] = Number(n & 0xffn); n >>= 8n; }
+      let sum = 0; for (let i = 1; i < 32; i++) sum = (sum + bytes[i]) & 0xff;
+      if (bytes[0] !== sum) return null;
+      return {
+        fmt: 'cs2-v1', gap: sbyte(bytes[4]), length: Math.min(20, bytes[16] || 2),
+        thickness: Math.max(1, bytes[13] & 0x3f), dot: 0, t: 0,
+        r: bytes[5], g: bytes[6], b: bytes[7], a: bytes[8],
+        convars: `crosshair 1;cl_crosshairstyle ${(bytes[14] & 7) <= 5 ? (bytes[14] & 7) : 4};cl_crosshair_recoil ${(bytes[14] >> 4) & 1};cl_crosshair_gap ${sbyte(bytes[4])};cl_crosshair_length ${bytes[16]};cl_crosshair_thickness ${Math.max(1, bytes[13] & 0x3f)};cl_crosshair_drawoutline ${(bytes[13] >> 6) & 3};cl_crosshaircolor_r ${bytes[5]};cl_crosshaircolor_g ${bytes[6]};cl_crosshaircolor_b ${bytes[7]};cl_crosshaircolor_a ${bytes[8]}`
+      };
+    }
+    if (s.startsWith('CSGO-') && s.length === 34) {
+      const pay = s.slice(5).replace(/-/g, '');
+      if (pay.length !== 25 || ![...pay].every((c) => B57_ALPHA.includes(c))) return null;
+      let n = 0n;
+      for (let i = pay.length - 1; i >= 0; i--) n = n * 57n + BigInt(B57_ALPHA.indexOf(pay[i]));
+      const bytes = new Uint8Array(18);
+      for (let i = 17; i >= 0; i--) { bytes[i] = Number(n & 0xffn); n >>= 8n; }
+      let sum = 0; for (let i = 1; i < 18; i++) sum = (sum + bytes[i]) & 0xff;
+      if (bytes[0] !== sum) return null;
+      const fl = bytes[14];
+      return {
+        fmt: 'CSGO-18B', gap: sbyte(bytes[3]) / 10, length: bytes[15] / 10, thickness: bytes[13] / 10,
+        dot: (fl >> 4) & 1, t: (fl >> 6) & 1, r: bytes[5], g: bytes[6], b: bytes[7], a: (fl >> 5) & 1 ? bytes[8] : 255,
+        convars: `crosshair 1;cl_crosshairstyle ${(fl >> 1) & 7};cl_crosshairdot ${(fl >> 4) & 1};cl_crosshair_t ${(fl >> 6) & 1};cl_crosshair_gap ${sbyte(bytes[3]) / 10};cl_crosshair_length ${bytes[15] / 10};cl_crosshair_thickness ${bytes[13] / 10};cl_crosshaircolor_r ${bytes[5]};cl_crosshaircolor_g ${bytes[6]};cl_crosshaircolor_b ${bytes[7]};cl_crosshaircolor_a ${(fl >> 5) & 1 ? bytes[8] : 255}`
+      };
+    }
+    return null;
+  }
+
+  function parseChMeta(payload) {
+    const dec = decodeSharecodeJs(payload);
+    if (dec) return dec;
+    const raw = String(payload || '');
+    const num = (rx, def) => { const m = raw.match(rx); return m ? Number(m[1]) : def; };
+    return {
+      fmt: raw.includes('cl_crosshair') ? 'ConVars' : 'Default',
+      gap: num(/cl_crosshair_?gap\s+(-?[\d.]+)/i, 1),
+      length: num(/cl_crosshair_?(?:length|size)\s+([\d.]+)/i, 3),
+      thickness: num(/cl_crosshair_?thickness\s+([\d.]+)/i, 1),
+      dot: num(/cl_crosshairdot\s+([01])/i, 0),
+      t: num(/cl_crosshair_t\s+([01])/i, 0),
+      r: num(/cl_crosshaircolor_r\s+(\d+)/i, 250),
+      g: num(/cl_crosshaircolor_g\s+(\d+)/i, 30),
+      b: num(/cl_crosshaircolor_b\s+(\d+)/i, 78),
+      a: num(/cl_crosshaircolor_a\s+(\d+)/i, 230),
+      convars: raw.trim() || 'crosshair 1;cl_crosshairstyle 4'
+    };
+  }
+
+  function renderCrosshairSvg(meta) {
+    const col = `rgba(${meta.r},${meta.g},${meta.b},${Math.max(0.25, (meta.a || 230) / 255).toFixed(2)})`;
+    const g = Math.max(1, Math.min(7, Math.round(Number(meta.gap) + 3)));
+    const len = Math.max(2, Math.min(9, Math.round(Number(meta.length) > 20 ? 9 : Number(meta.length) + 1)));
+    const th = Math.max(1, Math.min(3, Math.round(Number(meta.thickness))));
+    const topArm = meta.t ? '' : `<line x1="20" y1="${20 - g}" x2="20" y2="${20 - g - len}" stroke="${col}" stroke-width="${th}"/>`;
+    const dot = meta.dot ? `<circle cx="20" cy="20" r="${Math.max(1, th * 0.7)}" fill="${col}"/>` : '';
+    return `<svg viewBox="0 0 40 40" width="38" height="38">${topArm}<line x1="20" y1="${20 + g}" x2="20" y2="${20 + g + len}" stroke="${col}" stroke-width="${th}"/><line x1="${20 - g}" y1="20" x2="${20 - g - len}" y2="20" stroke="${col}" stroke-width="${th}"/><line x1="${20 + g}" y1="20" x2="${20 + g + len}" y2="20" stroke="${col}" stroke-width="${th}"/>${dot}</svg>`;
+  }
+
+  function asciiClean(s) {
+    return String(s || '').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/"/g, "'").replace(/[^\x20-\x7E]/g, ' ').trim();
+  }
+
+  function buildNotesMarkdown() {
+    const lines = [
+      '---',
+      'id: P-LEETED-GAMER-NOTES',
+      'brand: LEETED™',
+      'version: v1.33.7.007[beta]',
+      'hotkey_ingame: F2 (scancode59) | ALT+F2 Reload',
+      '---',
+      '',
+      '# P-LEETED-GAMER-NOTES',
+      ''
+    ];
+    notesState.ch.forEach((c) => lines.push(`#ch-note ${c.slot} | ${c.label} | ${c.payload}`));
+    lines.push('', `#ts3 ${notesState.ts3}`, `#dc ${notesState.dc}`, '');
+    notesState.strats.forEach((st) => lines.push(`#strat-note ${st}`));
+    return lines.join('\n') + '\n';
+  }
+
+  function buildNotesCfg() {
+    const out = [
+      '// LΞΞ7ΞÐ™ R14 PRO v1.33.7.007[beta] — USER NOTES & F2 CFG-MIRROR',
+      '// F2 = Konsole mit Notizen/Crosshairs/TS3/Discord | ALT+F2 = Live-Reload',
+      ''
+    ];
+    const add = (info, stmt) => { out.push(`//#info (${info})`); out.push(stmt); };
+    const bNames = [];
+    notesState.ch.forEach((c) => {
+      const m = parseChMeta(c.payload);
+      const safeCmd = asciiClean(m.convars).slice(0, 180) || 'crosshair 1';
+      add(`notes_ch${c.slot}_p1 | ${asciiClean(c.label)}`, `alias "notes_ch${c.slot}_p1" "${safeCmd}"`);
+      add(`notes_ch${c.slot}_msg | Status`, `alias "notes_ch${c.slot}_msg" "echo >>> [NOTES CH${c.slot}: ${asciiClean(c.label)} (${m.fmt})] <<<"`);
+      add(`notes_ch${c.slot} | Aktiviert Notiz-CH ${c.slot}`, `alias "notes_ch${c.slot}" "notes_ch${c.slot}_p1;notes_ch${c.slot}_msg"`);
+      const bn = `notes_b_ch${c.slot}`;
+      add(`F2 Board CH${c.slot}`, `alias "${bn}" "echo   * notes_ch${c.slot} : ${asciiClean(c.label).slice(0, 56)}"`);
+      bNames.push(bn);
+    });
+    add('notes_ts | TS3 Adresse', `alias "notes_ts" "echo   * TS3 : ${asciiClean(notesState.ts3).slice(0, 90)}"`);
+    add('notes_dc | Discord Info', `alias "notes_dc" "echo   * DC  : ${asciiClean(notesState.dc).slice(0, 90)}"`);
+    const stNames = [];
+    notesState.strats.slice(0, 6).forEach((st, i) => {
+      const sa = `notes_b_st${i + 1}`;
+      add(`F2 Strat ${i + 1}`, `alias "${sa}" "echo   * [${i + 1}] ${asciiClean(st).slice(0, 92)}"`);
+      stNames.push(sa);
+    });
+    add('notes_hdr | Trennlinie', 'alias "notes_hdr" "echo ================================================================================"');
+    add('notes_board_p1 | Crosshairs+Voice', `alias "notes_board_p1" "notes_hdr;${bNames.join(';')};notes_ts;notes_dc;notes_hdr"`);
+    add('notes_board_p2 | Strat-Notizen', `alias "notes_board_p2" "${stNames.join(';')}${stNames.length ? ';' : ''}notes_hdr"`);
+    add('notes | F2 Console Board', 'alias "notes" "log_flags General -donotecho;clear;notes_board_p1;notes_board_p2;showconsole"');
+    add('notes_reload | ALT+F2 Reload', 'alias "notes_reload" "log_flags InputService +donotecho;exec user/user_notes_mirror.cfg;echo >>> [ALT+F2: USER NOTES-MIRROR NEU GELADEN!] <<<"');
+    add('r14_f2_notes | F2 Basis', 'alias "r14_f2_notes" "notes"');
+    add('r14_f2_cur | F2 Zeiger', 'alias "r14_f2_cur" "r14_f2_notes"');
+    add('r14_f2_alt_on | +cmalt', 'alias "r14_f2_alt_on" "alias r14_f2_cur notes_reload"');
+    add('r14_f2_alt_off | -cmalt', 'alias "r14_f2_alt_off" "alias r14_f2_cur r14_f2_notes"');
+    return out.join('\n') + '\n';
+  }
+
+  function renderNotesUI() {
+    const panel = document.getElementById('notesPanel');
+    const toggleBtn = document.getElementById('btnToggleNotes');
+    panel.style.display = notesState.open ? 'block' : 'none';
+    toggleBtn.classList.toggle('pri', Boolean(notesState.open));
+    document.getElementById('notesTs3Input').value = notesState.ts3 || '';
+    document.getElementById('notesDcInput').value = notesState.dc || '';
+    document.getElementById('notesStratsInput').value = (notesState.strats || []).join('\n');
+
+    const chHost = document.getElementById('notesChList');
+    chHost.innerHTML = notesState.ch.map((c, idx) => {
+      const m = parseChMeta(c.payload);
+      return `<div class="notes-ch-row">
+        <span class="mono" style="font-size:10px;color:var(--accent-ink);">notes_ch${c.slot}<br><small style="color:var(--fg-3);">${esc(m.fmt)}</small></span>
+        <div style="display:grid;gap:4px;">
+          <input type="text" class="eco-num" data-nch-lbl="${idx}" value="${esc(c.label)}" placeholder="Label">
+          <input type="text" class="eco-num" data-nch-pay="${idx}" value="${esc(c.payload)}" placeholder="CS... / CSGO-... / cl_crosshair...">
+        </div>
+        <div class="notes-ch-svg" title="${esc(m.convars)}">${renderCrosshairSvg(m)}</div>
+      </div>`;
+    }).join('');
+
+    chHost.querySelectorAll('[data-nch-lbl]').forEach((inp) => {
+      inp.addEventListener('input', () => {
+        notesState.ch[Number(inp.getAttribute('data-nch-lbl'))].label = inp.value;
+        renderNotesPreview();
+      });
+    });
+    chHost.querySelectorAll('[data-nch-pay]').forEach((inp) => {
+      inp.addEventListener('input', () => {
+        const idx = Number(inp.getAttribute('data-nch-pay'));
+        notesState.ch[idx].payload = inp.value;
+        const m = parseChMeta(inp.value);
+        const row = inp.closest('.notes-ch-row');
+        if (row) {
+          const svgBox = row.querySelector('.notes-ch-svg');
+          if (svgBox) svgBox.innerHTML = renderCrosshairSvg(m);
+        }
+        renderNotesPreview();
+      });
+    });
+    renderNotesPreview();
+  }
+
+  function renderNotesPreview() {
+    document.querySelectorAll('#notesPreviewSeg button').forEach((b) => {
+      b.classList.toggle('on', b.getAttribute('data-np') === notesState.previewTab);
+    });
+    const host = document.getElementById('notesPreviewHost');
+    if (notesState.previewTab === 'cfg') {
+      host.textContent = buildNotesCfg();
+    } else if (notesState.previewTab === 'md') {
+      host.textContent = buildNotesMarkdown();
+    } else {
+      const chLines = notesState.ch.map((c) => `  * notes_ch${c.slot} : ${c.label}`);
+      const stLines = notesState.strats.map((s, i) => `  * [${i + 1}] ${s}`);
+      host.textContent = [
+        '====================================================================',
+        '  LΞΞ7ΞÐ™ NOTES & F2 CFG-MIRROR (Taktik-Board <-> CS2 F2 Konsole)',
+        '====================================================================',
+        ...chLines,
+        `  * TS3 : ${notesState.ts3}`,
+        `  * DC  : ${notesState.dc}`,
+        '--------------------------------------------------------------------',
+        ...stLines,
+        '===================================================================='
+      ].join('\n');
+    }
+  }
+
+  function pullNotesInputs() {
+    notesState.ts3 = document.getElementById('notesTs3Input').value.trim();
+    notesState.dc = document.getElementById('notesDcInput').value.trim();
+    notesState.strats = document.getElementById('notesStratsInput').value.split('\n').map((s) => s.trim()).filter(Boolean);
+  }
+
+  function downloadFile(name, text, mime) {
+    const blob = new Blob([text], { type: mime });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  document.getElementById('btnToggleNotes').addEventListener('click', () => {
+    notesState.open = !notesState.open;
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notesState));
+    renderNotesUI();
+  });
+  document.getElementById('notesTs3Input').addEventListener('input', () => { pullNotesInputs(); renderNotesPreview(); });
+  document.getElementById('notesDcInput').addEventListener('input', () => { pullNotesInputs(); renderNotesPreview(); });
+  document.getElementById('notesStratsInput').addEventListener('input', () => { pullNotesInputs(); renderNotesPreview(); });
+  document.querySelectorAll('#notesPreviewSeg button').forEach((b) => {
+    b.addEventListener('click', () => {
+      notesState.previewTab = b.getAttribute('data-np');
+      renderNotesPreview();
+    });
+  });
+  document.getElementById('btnNotesSave').addEventListener('click', () => {
+    pullNotesInputs();
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notesState));
+    toast('Gamer Notes im Board gespeichert (leeted_gamer_notes_v1)');
+  });
+  document.getElementById('btnNotesExportMd').addEventListener('click', () => {
+    pullNotesInputs();
+    downloadFile('P-LEETED-GAMER-NOTES.md', buildNotesMarkdown(), 'text/markdown');
+    toast('P-LEETED-GAMER-NOTES.md exportiert -> notes/01_AKTIV/');
+  });
+  document.getElementById('btnNotesExportCfg').addEventListener('click', () => {
+    pullNotesInputs();
+    downloadFile('user_notes_mirror.cfg', buildNotesCfg(), 'text/plain');
+    toast('user_notes_mirror.cfg exportiert -> cfg/user/ (ALT+F2 Reload)');
+  });
+  document.getElementById('btnNotesReset').addEventListener('click', () => {
+    const keepOpen = notesState.open;
+    notesState = cloneNotes(DEFAULT_NOTES);
+    notesState.open = keepOpen;
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notesState));
+    renderNotesUI();
+    toast('Standard Gamer-Notes wiederhergestellt');
+  });
+
+  renderNotesUI();
   setTheme(appState.theme);
   selectMap(appState.mapKey);
   renderTokens();
@@ -1182,5 +1570,6 @@ html, body {
   renderClock(115);
 })();
 </script>
+<script src="./dkz-leeterm-drawer.js"></script>
 </body>
 </html>

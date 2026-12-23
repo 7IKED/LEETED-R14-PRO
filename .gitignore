@@ -1,0 +1,7 @@
+node_modules/
+dist/
+__pycache__/
+*.log
+*.bak
+.DS_Store
+Thumbs.db

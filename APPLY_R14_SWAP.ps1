@@ -62,19 +62,24 @@ if (Test-Path $mirrorCfg) {
 }
 Write-Host "[3/5] Projekt-Mirror LEETED_R12_PRO_CFG synchronisiert" -ForegroundColor Green
 
-# 4. Steam localconfig.vdf LaunchOptions (-high -threads 12 -novid -freq 143 +fps_max 999 +exec valve.rc)
-$defaultLo = "-high -threads 12 -novid -freq 143 +fps_max 999 +exec valve.rc"
+# 4. Steam localconfig.vdf LaunchOptions (Standard 999 Hz: -high -threads 12 -novid -freq 999 +fps_max 999 +exec valve.rc; 143 Hz optional via TargetFreq)
+$leetedReg = "HKCU:\Software\LEETED\Netcode"
+if (-not (Test-Path $leetedReg)) { New-Item -Path $leetedReg -Force | Out-Null }
+$regSnap = Get-ItemProperty $leetedReg -ErrorAction SilentlyContinue
+$targetFq = if ($regSnap -and $regSnap.TargetFreq -in @(999,143)) { [int]$regSnap.TargetFreq } else { 999 }
+$defaultLo = "-high -threads 12 -novid -freq $targetFq +fps_max 999 +exec valve.rc"
 $vdfPath = "C:\Program Files (x86)\Steam\userdata\52645\config\localconfig.vdf"
 if (Test-Path $vdfPath) {
     $vdf = Get-Content $vdfPath -Raw -Encoding UTF8
     $vdf = [regex]::Replace($vdf, '("730"\s*\{[^}]*?"LaunchOptions"\s+")[^"]*(")', "`${1}$defaultLo`${2}", [System.Text.RegularExpressions.RegexOptions]::Singleline)
-    Set-Content $vdfPath $vdf -Encoding UTF8
+    [System.IO.File]::WriteAllText($vdfPath, $vdf, (New-Object System.Text.UTF8Encoding($false)))
 }
-$leetedReg = "HKCU:\Software\LEETED\Netcode"
-if (Test-Path $leetedReg) {
-    Set-ItemProperty -Path $leetedReg -Name "LockedLaunchOptions" -Value $defaultLo -Force
+Set-ItemProperty -Path $leetedReg -Name "TargetFreq" -Value $targetFq -Type DWord -Force
+Set-ItemProperty -Path $leetedReg -Name "LockedLaunchOptions" -Value $defaultLo -Force
+if (-not $regSnap.LockedVideoPreset -or $regSnap.LockedVideoPreset -eq "STD") {
+    Set-ItemProperty -Path $leetedReg -Name "LockedVideoPreset" -Value "ULTIMATE" -Force
 }
-Write-Host "[4/5] Steam LaunchOptions auf '-high -threads 12 +exec valve.rc' umgestellt" -ForegroundColor Green
+Write-Host "[4/5] Steam LaunchOptions auf '$defaultLo' (${targetFq}Hz Standard) umgestellt" -ForegroundColor Green
 
 # 5. LEETED Setup App & Startup Scripts aktualisieren (+ alte app.asar entfernen, damit Electron 100% die neue resources\app lädt!)
 $oldAsar = "C:\Users\BAZE²\Desktop\LEETED_Setup_v1.33.7.77\resources\app.asar"
@@ -93,8 +98,17 @@ foreach ($targetApp in @($appSrc, $appRepo, $appDesk)) {
     if (Test-Path $targetApp) {
         Copy-Item "$stageRoot\app\main.js" "$targetApp\main.js" -Force
         Copy-Item "$stageRoot\app\scripts\LEETED_Engine.ps1" "$targetApp\scripts\LEETED_Engine.ps1" -Force
+        if (Test-Path "$stageRoot\app\scripts\leeterm-server.js") {
+            Copy-Item "$stageRoot\app\scripts\leeterm-server.js" "$targetApp\scripts\leeterm-server.js" -Force
+        }
         Copy-Item "$stageRoot\app\renderer\index.html" "$targetApp\renderer\index.html" -Force
         Copy-Item "$stageRoot\app\renderer\tray.html" "$targetApp\renderer\tray.html" -Force
+        if (Test-Path "$stageRoot\app\renderer\gamemode.html") {
+            Copy-Item "$stageRoot\app\renderer\gamemode.html" "$targetApp\renderer\gamemode.html" -Force
+        }
+        if (Test-Path "$stageRoot\app\renderer\dkz-leeterm-drawer.js") {
+            Copy-Item "$stageRoot\app\renderer\dkz-leeterm-drawer.js" "$targetApp\renderer\dkz-leeterm-drawer.js" -Force
+        }
     }
 }
 if (Test-Path $startupDir) {

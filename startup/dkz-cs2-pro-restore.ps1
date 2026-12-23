@@ -8,10 +8,15 @@
 # ==============================================================================
 param(
     [switch]$RebootNow,
-    [switch]$Silent
+    [switch]$Silent,
+    [switch]$ResetDefaults
 )
 
 $ErrorActionPreference = "SilentlyContinue"
+function Write-Utf8NoBom([string]$Path, [string]$Text) {
+    if (Test-Path $Path) { try { (Get-Item $Path -Force).IsReadOnly = $false } catch {} }
+    [System.IO.File]::WriteAllText($Path, $Text, (New-Object System.Text.UTF8Encoding($false)))
+}
 
 function Write-ProLog([string]$msg, [string]$color = "Green") {
     if (-not $Silent) {
@@ -33,57 +38,115 @@ if (Test-Path $keysPath) {
     Copy-Item $keysPath "$keysPath.bak_dkz" -Force
     $k = Get-Content $keysPath -Raw -Encoding UTF8
     $k = $k -replace '"MOUSE1"\s+"\+qyf"', '"MOUSE1"		"+cmf"'
-    $k = $k -replace '"CTRL"\s+"\+duck"', '"CTRL"		"+ctrl_duck"'
+    $k = $k -replace '"CTRL"\s+"\+ctrl_duck"', '"CTRL"		"+duck"'
     $k = $k -replace '"TAB"\s+"\+rz_b"', '"TAB"		"+radarzoom"'
     $k = $k -replace '"b"\s+"buymenu"', '"b"		"+buy"'
     $k = $k -replace '"n"\s+"\+jump_n"', '"n"		"+r14_n_jump_mode"'
-    $k = $k -replace '"SPACE"\s+"<unbound>"', '"SPACE"		"+qys"'
+    $k = $k -replace '"SPACE"\s+"(<unbound>|\+jump)"', '"SPACE"		"+qys"'
+    $k = $k -replace '"ENTER"\s+"messagemode"', '"ENTER"		"r14_enter_act"'
     $k = $k -replace '"MWHEELDOWN"\s+"\+jump"', '"MWHEELDOWN"		"+r14_mwdown"'
     if ($k -notmatch '"w"\s+"\+r14_w_fwd"') {
         $k = $k -replace '("v"\s+"[^"]+")', "`$1`r`n		`"w`"		`"+r14_w_fwd`""
     }
+    if ($k -notmatch '"RCTRL"\s+"r14_arrows_mode_toggle"') {
+        $k = $k -replace '("CTRL"\s+"[^"]+")', "`$1`r`n		`"RCTRL`"		`"r14_arrows_mode_toggle`""
+    }
+    if ($k -notmatch '"u"\s+"r14_lineup_ch_toggle"') {
+        $k = $k -replace '("t"\s+"[^"]+")', "`$1`r`n		`"u`"		`"r14_lineup_ch_toggle`""
+    }
     if ($k -notmatch '"MOUSE_X"\s+"yaw"') {
         $k = $k -replace '"MOUSE_Y"\s+"pitch"', "`"MOUSE_X`"		`"yaw`"`r`n		`"MOUSE_Y`"		`"pitch`""
     }
-    # Entferne verstellte Practice-Binds (MOUSE4 Rethrow / MOUSE5 Noclip), damit autoexec.cfg / Pro-Standard greift
+    # Entferne verstellte Practice-Binds (MOUSE4 Rethrow / MOUSE5 Noclip) und setze MOUSE4 auf r14_turn180
     $k = $k -replace '\s*"MOUSE4"\s+"sv_rethrow_last_grenade"', ''
     $k = $k -replace '\s*"MOUSE5"\s+"noclip"', ''
     $k = $k -replace '\s*"MOUSE4"\s+"noclip"', ''
     $k = $k -replace '\s*"MOUSE5"\s+"sv_rethrow_last_grenade"', ''
-    Set-Content $keysPath $k -Encoding UTF8
-    Write-ProLog "[1/7] CS2 User-Keys (R14): w/+r14_w_fwd, b/+buy, n/+r14_n_jump_mode, SPACE/+qys, MWDown/+r14_mwdown, MOUSE1/+cmf & CTRL/+ctrl_duck gesichert"
+    if ($k -notmatch '"MOUSE4"\s+"r14_turn180"') {
+        $k = $k -replace '("MOUSE3"\s+"[^"]+")', "`$1`r`n		`"MOUSE4`"		`"r14_turn180`""
+    }
+    Write-Utf8NoBom $keysPath $k
+    Write-ProLog "[1/7] CS2 User-Keys (R14): w, b, n, SPACE, ENTER, RCTRL, u, MOUSE4 (180-Turn), MWDown, MOUSE1 & CTRL gesichert"
 }
 $userCvarsPath = Join-Path $cfgRoot "cs2_user_convars_0_slot0.vcfg"
 if (Test-Path $userCvarsPath) {
     $uc = Get-Content $userCvarsPath -Raw -Encoding UTF8
     $uc = $uc -replace '"cl_buywheel_donate_key"\s+"0"', '"cl_buywheel_donate_key"		"1"'
-    $uc = $uc -replace '"cl_use_opens_buy_menu"\s+"false"', '"cl_use_opens_buy_menu"		"true"'
-    Set-Content $userCvarsPath $uc -Encoding UTF8
+    $uc = $uc -replace '"cl_use_opens_buy_menu"\s+"true"', '"cl_use_opens_buy_menu"		"false"'
+    Write-Utf8NoBom $userCvarsPath $uc
 }
 
 # ------------------------------------------------------------------------------
-# 2. CS2 MACHINE CONVARS (cs2_machine_convars.vcfg): rate 98304 (LOW Standard), cl_net_buffer_ticks 0, trusted_launch 1
+# 2. PERSISTIERTE EINSTELLUNGEN + PROFIL-HYDRATION (KEIN UNGEWOLLTER RESET BEI REBOOT!)
 # ------------------------------------------------------------------------------
+$leetedRoot = "HKCU:\Software\LEETED"
+if (-not (Test-Path $leetedRoot)) { New-Item -Path $leetedRoot -Force | Out-Null }
 $leetedReg = "HKCU:\Software\LEETED\Netcode"
 if (-not (Test-Path $leetedReg)) { New-Item -Path $leetedReg -Force | Out-Null }
+if ($ResetDefaults) {
+    Set-ItemProperty -Path $leetedRoot -Name "Cs2ExtraTick" -Value 1 -Type DWord -Force
+    Set-ItemProperty -Path $leetedRoot -Name "Cs2KillRagdolls" -Value 1 -Type DWord -Force
+    Set-ItemProperty -Path $leetedReg -Name "Cs2ExtraTick" -Value 1 -Type DWord -Force
+    Set-ItemProperty -Path $leetedReg -Name "Cs2KillRagdolls" -Value 1 -Type DWord -Force
+    Set-ItemProperty -Path $leetedReg -Name "RatePreset" -Value "MID" -Force
+    Set-ItemProperty -Path $leetedReg -Name "RateValue" -Value 393216 -Type DWord -Force
+    Set-ItemProperty -Path $leetedReg -Name "GameModeRatePreset" -Value "LOW" -Force
+    Set-ItemProperty -Path $leetedReg -Name "GameModeAutoThrottle" -Value 1 -Type DWord -Force
+    Set-ItemProperty -Path $leetedReg -Name "TargetMtu" -Value 1460 -Type DWord -Force
+    Set-ItemProperty -Path $leetedReg -Name "CustomTTL" -Value 58 -Type DWord -Force
+    Set-ItemProperty -Path $leetedReg -Name "LaunchThreads" -Value 12 -Type DWord -Force
+    Set-ItemProperty -Path $leetedReg -Name "TargetFreq" -Value 999 -Type DWord -Force
+    Set-ItemProperty -Path $leetedReg -Name "LockedVideoPreset" -Value "ULTIMATE" -Force
+    Set-ItemProperty -Path $leetedReg -Name "ReflexMode" -Value 2 -Type DWord -Force
+    Set-ItemProperty -Path $leetedReg -Name "PlayerContrast" -Value 1 -Type DWord -Force
+    Set-ItemProperty -Path $leetedReg -Name "DebugMode" -Value 0 -Type DWord -Force
+    Set-ItemProperty -Path $leetedReg -Name "LockedResolution" -Value "1280x960" -Force
+    Set-ItemProperty -Path $leetedReg -Name "LockedDisplayMode" -Value "FULL" -Force
+    Set-ItemProperty -Path $leetedReg -Name "LockedLaunchOptions" -Value "-high -threads 12 -novid -freq 999 +fps_max 999 +exec valve.rc" -Force
+    Set-ItemProperty -Path $leetedReg -Name "ActiveCustomProfile" -Value "PRO_STD" -Force
+    Remove-ItemProperty -Path $leetedReg -Name "SavedBaseSens" -Force -ErrorAction SilentlyContinue
+}
 $regNetPreset = Get-ItemProperty $leetedReg -ErrorAction SilentlyContinue
+$profilesJsonPath = "C:\DEVKiTZ\04_SYSTEM\LEETED_USER_VAULTS\SETUP_PROFILES.json"
+if ((-not $ResetDefaults) -and (Test-Path $profilesJsonPath) -and $regNetPreset.ActiveCustomProfile) {
+    try {
+        $pStore = Get-Content $profilesJsonPath -Raw -Encoding UTF8 | ConvertFrom-Json
+        $actProf = $pStore.profiles | Where-Object { $_.id -eq $regNetPreset.ActiveCustomProfile } | Select-Object -First 1
+        if ($actProf -and $actProf.settings) {
+            $ps = $actProf.settings
+            if (-not $regNetPreset.RatePreset -and $ps.ratePreset) { Set-ItemProperty -Path $leetedReg -Name "RatePreset" -Value ([string]$ps.ratePreset) -Force }
+            if (-not $regNetPreset.RateValue -and $ps.rateValue) { Set-ItemProperty -Path $leetedReg -Name "RateValue" -Value ([int]$ps.rateValue) -Type DWord -Force }
+            if (-not $regNetPreset.GameModeRatePreset -and $ps.gameModeRatePreset) { Set-ItemProperty -Path $leetedReg -Name "GameModeRatePreset" -Value ([string]$ps.gameModeRatePreset) -Force }
+            if ($null -eq $regNetPreset.GameModeAutoThrottle -and $null -ne $ps.gameModeAutoThrottle) { Set-ItemProperty -Path $leetedReg -Name "GameModeAutoThrottle" -Value $(if([bool]$ps.gameModeAutoThrottle){1}else{0}) -Type DWord -Force }
+            if (-not $regNetPreset.LockedVideoPreset -and $ps.videoPreset) { Set-ItemProperty -Path $leetedReg -Name "LockedVideoPreset" -Value ([string]$ps.videoPreset) -Force }
+            $regNetPreset = Get-ItemProperty $leetedReg -ErrorAction SilentlyContinue
+        }
+    } catch {}
+}
 if (-not $regNetPreset.RatePreset) {
-    Set-ItemProperty -Path $leetedReg -Name "RatePreset" -Value "LOW" -Force
-    Set-ItemProperty -Path $leetedReg -Name "RateValue" -Value 98304 -Type DWord -Force
+    Set-ItemProperty -Path $leetedReg -Name "RatePreset" -Value "MID" -Force
+    Set-ItemProperty -Path $leetedReg -Name "RateValue" -Value 393216 -Type DWord -Force
     $regNetPreset = Get-ItemProperty $leetedReg -ErrorAction SilentlyContinue
 }
-$savedRateVal = if ($regNetPreset.RateValue) { [int]$regNetPreset.RateValue } else { 98304 }
+if (-not $regNetPreset.GameModeRatePreset) { Set-ItemProperty -Path $leetedReg -Name "GameModeRatePreset" -Value "LOW" -Force }
+if ($null -eq $regNetPreset.GameModeAutoThrottle) { Set-ItemProperty -Path $leetedReg -Name "GameModeAutoThrottle" -Value 1 -Type DWord -Force }
+$savedRateVal = if ($regNetPreset.RateValue) { [int]$regNetPreset.RateValue } else { 393216 }
 $savedTargetMtu = if ($regNetPreset.TargetMtu -and [int]$regNetPreset.TargetMtu -ge 1280) { [int]$regNetPreset.TargetMtu } else { 1460 }
 $savedCustomTtl = if ($regNetPreset.CustomTTL -and [int]$regNetPreset.CustomTTL -ge 32) { [int]$regNetPreset.CustomTTL } else { 58 }
+$afdWinCalc = if ($savedRateVal -le 98304) { 65536 } elseif ($savedRateVal -le 393216) { 131072 } elseif ($savedRateVal -le 524288) { 262144 } else { 524288 }
+Set-ItemProperty -Path $leetedRoot -Name "AfdWindowBytes" -Value $afdWinCalc -Type DWord -Force
+Set-ItemProperty -Path $leetedReg -Name "AfdWindowBytes" -Value $afdWinCalc -Type DWord -Force
 
 $csgoCfgDir = "C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\csgo\cfg"
 $userOptPath = Join-Path $csgoCfgDir "user\user_options.cfg"
-$optTick = "1"; $optRagdoll = "false"; $optContrast = "0"; $optAo = "0"; $optReflex = "0"; $optSleepTick = "false"; $optHdr = "-1"; $optVidPreset = "STD"
+$leetedRootProps = Get-ItemProperty $leetedRoot -ErrorAction SilentlyContinue
+$optTick = if ($leetedRootProps -and $null -ne $leetedRootProps.Cs2ExtraTick) { [string]$leetedRootProps.Cs2ExtraTick } else { "1" }
+$optRagdoll = if ($leetedRootProps -and $null -ne $leetedRootProps.Cs2KillRagdolls) { if ([int]$leetedRootProps.Cs2KillRagdolls -eq 1) { "true" } else { "false" } } else { "true" }
+$optContrast = "1"; $optAo = "1"; $optReflex = "2"; $optSleepTick = "false"; $optHdr = "3"; $optVidPreset = "ULTIMATE"
 if ($regNetPreset -and $regNetPreset.LockedVideoPreset) { $optVidPreset = $regNetPreset.LockedVideoPreset }
 if ($regNetPreset -and $null -ne $regNetPreset.PlayerContrast) { $optContrast = [string]$regNetPreset.PlayerContrast }
 if ($regNetPreset -and $null -ne $regNetPreset.ReflexMode) {
     $optReflex = [string]$regNetPreset.ReflexMode
-    $optSleepTick = if ($optReflex -eq "2") { "true" } else { "false" }
 }
 if (Test-Path $userOptPath) {
     $uLines = Get-Content $userOptPath -Encoding UTF8 | Where-Object { $_ -notmatch '^\s*//' -and $_ -match '\S' }
@@ -98,16 +161,17 @@ if (Test-Path $userOptPath) {
         if ($ul -match '\bopt_nvidia_reflex_([012])\b') {
             if ($null -eq $regNetPreset.ReflexMode) {
                 $optReflex = $Matches[1]
-                $optSleepTick = if ($optReflex -eq "2") { "true" } else { "false" }
             }
         }
         if ($ul -match '\bopt_hfr_hdr_1\b') { $optHdr = "3" }
         if ($ul -match '\bopt_hfr_hdr_0\b') { $optHdr = "-1" }
+        if ($ul -match '\bopt_video_preset_3\b' -and -not $regNetPreset.LockedVideoPreset) { $optVidPreset = "ULTIMATE" }
         if ($ul -match '\bopt_video_preset_2\b' -and -not $regNetPreset.LockedVideoPreset) { $optVidPreset = "LEETED" }
         if ($ul -match '\bopt_video_preset_1\b' -and -not $regNetPreset.LockedVideoPreset) { $optVidPreset = "BOOST" }
         if ($ul -match '\bopt_video_preset_0\b' -and -not $regNetPreset.LockedVideoPreset) { $optVidPreset = "STD" }
     }
 }
+$optSleepTick = "false"
 
 $mconvPath = Join-Path $cfgRoot "cs2_machine_convars.vcfg"
 if (Test-Path $mconvPath) {
@@ -125,20 +189,25 @@ if (Test-Path $mconvPath) {
     $m = $m -replace '"trusted_launch"\s+"[0-9]+"', '"trusted_launch"		"1"'
     $m = $m -replace '"cl_allow_animated_avatars"\s+"true"', '"cl_allow_animated_avatars"		"false"'
     $m = $m -replace '"r_show_build_info"\s+"true"', '"r_show_build_info"		"false"'
-    $m = $m -replace '"fps_max"\s+"[0-9.]+"', '"fps_max"		"999"'
-    Set-Content $mconvPath $m -Encoding UTF8
-    Write-ProLog "[2/7] CS2 Machine-Convars: rate=$savedRateVal, cl_net_buffer_ticks=$optTick, Kontrast=$optContrast, Reflex=$optReflex"
+    $m = $m -replace '"fps_max"\s+"[0-9.]+"', '"fps_max"		"0"'
+    Write-Utf8NoBom $mconvPath $m
+    Write-ProLog "[2/7] CS2 Machine-Convars: rate=$savedRateVal, cl_net_buffer_ticks=$optTick, Kontrast=$optContrast, Reflex=$optReflex, Preset=$optVidPreset"
 }
 
 # ------------------------------------------------------------------------------
-# 3. CS2 USER CONVARS (cs2_user_convars_0_slot0.vcfg): Sensitivity 0.33 (R12 Standard 1:0.33), EQ Crisp, Boost Player Contrast
+# 3. CS2 USER CONVARS (cs2_user_convars_0_slot0.vcfg): Gespeicherte Sens schuetzen (Reset NUR mit -ResetDefaults), EQ Crisp, Kontrast
 # ------------------------------------------------------------------------------
 $uconvPath = Join-Path $cfgRoot "cs2_user_convars_0_slot0.vcfg"
 if (Test-Path $uconvPath) {
     Copy-Item $uconvPath "$uconvPath.bak_dkz" -Force
     $u = Get-Content $uconvPath -Raw -Encoding UTF8
-    $u = $u -replace '"sensitivity"\s+"[0-9.]+"', '"sensitivity"		"0.330000"'
-    $u = $u -replace '"sensitivity_y_scale"\s+"[0-9.]+"', '"sensitivity_y_scale"		"1.500000"'
+    if ($ResetDefaults -or $u -notmatch '"sensitivity"\s+"[0-9.]+"') {
+        $u = $u -replace '"sensitivity"\s+"[0-9.]+"', '"sensitivity"		"0.330000"'
+        $u = $u -replace '"sensitivity_y_scale"\s+"[0-9.]+"', '"sensitivity_y_scale"		"1.500000"'
+    } elseif ($regNetPreset -and $regNetPreset.SavedBaseSens) {
+        $bs = [string]$regNetPreset.SavedBaseSens
+        $u = $u -replace '"sensitivity"\s+"[0-9.]+"', "`"sensitivity`"		`"$bs`""
+    }
     $u = $u -replace '"r_player_visibility_mode"\s+"[0-9]+"', "`"r_player_visibility_mode`"		`"$optContrast`""
     $u = $u -replace '"cl_crosshair_friendly_warning"\s+"[0-9]+"', '"cl_crosshair_friendly_warning"		"0"'
     $u = $u -replace '"cl_show_observer_crosshair"\s+"[0-9]+"', '"cl_show_observer_crosshair"		"0"'
@@ -146,20 +215,20 @@ if (Test-Path $uconvPath) {
     $u = $u -replace '"snd_mute_losefocus"\s+"(true|false)"', '"snd_mute_losefocus"		"false"'
     $u = $u -replace '"snd_headphone_eq"\s+"[0-9]+"', '"snd_headphone_eq"		"1"'
     $u = $u -replace '"snd_spatialize_lerp"\s+"[0-9.]+"', '"snd_spatialize_lerp"		"0.500000"'
-    Set-Content $uconvPath $u -Encoding UTF8
-    Write-ProLog "[3/7] CS2 User-Convars: Sensitivity 0.33 (R12 Standard 1:0.33), Y-Scale 1.5, Crisp EQ & Spielerkontrast ($optContrast)"
+    Write-Utf8NoBom $uconvPath $u
+    Write-ProLog "[3/7] CS2 User-Convars: Persistente Sens geschuetzt, EQ & Spielerkontrast ($optContrast)"
 }
-foreach ($cfName in @("valve.rc", "leeted\R11_final.cfg", "leeted\R12_STATE.cfg", "leeted\R12_FIXED_INPUT.cfg", "leeted\R13_STATE.cfg", "leeted\R13_FIXED_INPUT.cfg", "leeted\R14_STATE.cfg", "leeted\R14_FIXED_INPUT.cfg")) {
+foreach ($cfName in @("valve.rc", "leeted\R11_final.cfg", "leeted\R13_STATE.cfg", "leeted\R13_FIXED_INPUT.cfg", "leeted\R14_STATE.cfg", "leeted\R14_STATE_1.cfg", "leeted\R14_STATE_2.cfg", "leeted\R14_FIXED_INPUT.cfg")) {
     $cfPath = Join-Path $csgoCfgDir $cfName
     if (Test-Path $cfPath) {
         $rf = Get-Content $cfPath -Raw -Encoding UTF8
-        $rf = $rf -replace 'rate\s+"?[0-9]+"?', 'rate "98304"'
-        Set-Content $cfPath $rf -Encoding UTF8
+        $rfNew = $rf -replace '(?m)^rate\s+"?[0-9]+"?', "rate `"$savedRateVal`""
+        if ($rfNew -ne $rf) { Write-Utf8NoBom $cfPath $rfNew }
     }
 }
 
 # ------------------------------------------------------------------------------
-# 4. CS2 VIDEO SETTINGS (cs2_video.txt): Gespeicherte Auflösung (Standard 1280x960 4:3 Stretched @ 144Hz) & Darstellung (Standard Fullscreen) schützen!
+# 4. CS2 VIDEO SETTINGS (cs2_video.txt): Gespeicherte Auflösung (Standard 1280x960 4:3 Stretched @ 999Hz) & Darstellung (Standard Fullscreen) schützen!
 # ------------------------------------------------------------------------------
 $vidPath = Join-Path $cfgRoot "cs2_video.txt"
 if (Test-Path $vidPath) {
@@ -174,7 +243,21 @@ if (Test-Path $vidPath) {
 
     $v = Get-Content $vidPath -Raw -Encoding UTF8
     $v = $v -replace '"setting\.r_low_latency"\s+"[0-9\-]+"', "`"setting.r_low_latency`"		`"$optReflex`""
-    if ($optVidPreset -eq "LEETED") {
+    if ($optVidPreset -eq "ULTIMATE") {
+        $v = $v -replace '"setting\.r_low_latency"\s+"[0-9\-]+"', "`"setting.r_low_latency`"		`"$(if($optReflex -in @('0','1','2')){$optReflex}else{'2'})`""
+        $v = $v -replace '"setting\.msaa_samples"\s+"[0-9\-]+"', '"setting.msaa_samples"		"0"'
+        $v = $v -replace '"setting\.r_csgo_cmaa_enable"\s+"[0-9\-]+"', '"setting.r_csgo_cmaa_enable"		"1"'
+        $v = $v -replace '"setting\.videocfg_shadow_quality"\s+"[0-9\-]+"', '"setting.videocfg_shadow_quality"		"3"'
+        $v = $v -replace '"setting\.videocfg_dynamic_shadows"\s+"[0-9\-]+"', '"setting.videocfg_dynamic_shadows"		"1"'
+        $v = $v -replace '"setting\.videocfg_texture_detail"\s+"[0-9\-]+"', '"setting.videocfg_texture_detail"		"2"'
+        $v = $v -replace '"setting\.r_texturefilteringquality"\s+"[0-9\-]+"', '"setting.r_texturefilteringquality"		"2"'
+        $v = $v -replace '"setting\.shaderquality"\s+"[0-9\-]+"', '"setting.shaderquality"		"0"'
+        $v = $v -replace '"setting\.videocfg_particle_detail"\s+"[0-9\-]+"', '"setting.videocfg_particle_detail"		"0"'
+        $v = $v -replace '"setting\.videocfg_ao_detail"\s+"[0-9\-]+"', '"setting.videocfg_ao_detail"		"2"'
+        $v = $v -replace '"setting\.videocfg_parallax_detail"\s+"[0-9\-]+"', '"setting.videocfg_parallax_detail"		"1"'
+        $v = $v -replace '"setting\.videocfg_hdr_detail"\s+"[0-9\-]+"', '"setting.videocfg_hdr_detail"		"3"'
+        $v = $v -replace '"setting\.videocfg_fsr_detail"\s+"[0-9\-]+"', '"setting.videocfg_fsr_detail"		"0"'
+    } elseif ($optVidPreset -eq "LEETED") {
         $v = $v -replace '"setting\.msaa_samples"\s+"[0-9\-]+"', '"setting.msaa_samples"		"0"'
         $v = $v -replace '"setting\.r_csgo_cmaa_enable"\s+"[0-9\-]+"', '"setting.r_csgo_cmaa_enable"		"1"'
         $v = $v -replace '"setting\.videocfg_shadow_quality"\s+"[0-9\-]+"', '"setting.videocfg_shadow_quality"		"3"'
@@ -183,7 +266,7 @@ if (Test-Path $vidPath) {
         $v = $v -replace '"setting\.r_texturefilteringquality"\s+"[0-9\-]+"', '"setting.r_texturefilteringquality"		"1"'
         $v = $v -replace '"setting\.shaderquality"\s+"[0-9\-]+"', '"setting.shaderquality"		"0"'
         $v = $v -replace '"setting\.videocfg_particle_detail"\s+"[0-9\-]+"', '"setting.videocfg_particle_detail"		"0"'
-        $v = $v -replace '"setting\.videocfg_ao_detail"\s+"[0-9\-]+"', '"setting.videocfg_ao_detail"		"1"'
+        $v = $v -replace '"setting\.videocfg_ao_detail"\s+"[0-9\-]+"', '"setting.videocfg_ao_detail"		"2"'
         $v = $v -replace '"setting\.videocfg_parallax_detail"\s+"[0-9\-]+"', '"setting.videocfg_parallax_detail"		"1"'
         $v = $v -replace '"setting\.videocfg_hdr_detail"\s+"[0-9\-]+"', '"setting.videocfg_hdr_detail"		"3"'
         $v = $v -replace '"setting\.videocfg_fsr_detail"\s+"[0-9\-]+"', '"setting.videocfg_fsr_detail"		"0"'
@@ -222,21 +305,22 @@ if (Test-Path $vidPath) {
         $v = $v -replace '"setting.nowindowborder"\s+"[0-9]+"', '"setting.nowindowborder"		"1"'
     }
     $v = $v -replace '"setting.mat_vsync"\s+"[0-9]+"', '"setting.mat_vsync"		"0"'
-    Set-Content $vidPath $v -Encoding UTF8
-    Write-ProLog "[4/7] CS2 Video-Config: ${resW}x${resH} ($dispMode) @ 144Hz, VSync OFF, NVIDIA Reflex=$optReflex"
+    Write-Utf8NoBom $vidPath $v
+    Write-ProLog "[4/7] CS2 Video-Config: ${resW}x${resH} ($dispMode) · Preset=$optVidPreset @ 999Hz, VSync OFF, NVIDIA Reflex=$optReflex"
 }
 
 # ------------------------------------------------------------------------------
-# 5. STEAM LAUNCH OPTIONS (localconfig.vdf): Gespeicherte LaunchOptions schützen (Standard: -high -threads 12 +exec valve.rc)
+# 5. STEAM LAUNCH OPTIONS (localconfig.vdf): Gespeicherte LaunchOptions schützen (Standard: -high -threads 12 -novid -freq 999 +fps_max 999 +exec valve.rc)
 # ------------------------------------------------------------------------------
 $vdfPath = "C:\Program Files (x86)\Steam\userdata\52645\config\localconfig.vdf"
 $regNet = Get-ItemProperty "HKCU:\Software\LEETED\Netcode" -ErrorAction SilentlyContinue
-$lockedLaunch = if ($regNet -and $regNet.LockedLaunchOptions) { $regNet.LockedLaunchOptions } else { "-high -threads 12 -novid -freq 999 +fps_max 999 +exec valve.rc" }
+$targetFq = if ($regNet -and $regNet.TargetFreq -in @(999,143)) { [int]$regNet.TargetFreq } else { 999 }
+$lockedLaunch = if ($regNet -and $regNet.LockedLaunchOptions) { $regNet.LockedLaunchOptions } else { "-high -threads 12 -novid -freq $targetFq +fps_max 999 +exec valve.rc" }
 if (Test-Path $vdfPath) {
     $vdf = Get-Content $vdfPath -Raw -Encoding UTF8
     $vdfClean = [regex]::Replace($vdf, '("730"\s*\{[^}]*?"LaunchOptions"\s+")[^"]*(")', "`${1}$lockedLaunch`${2}", [System.Text.RegularExpressions.RegexOptions]::Singleline)
     if ($vdfClean -ne $vdf) {
-        Set-Content $vdfPath $vdfClean -Encoding UTF8
+        Write-Utf8NoBom $vdfPath $vdfClean
     }
     Write-ProLog "[5/7] Steam Launch Options: '$lockedLaunch' (Gesichert & Fixiert)"
 }
@@ -336,10 +420,13 @@ Set-ItemProperty -Path "HKCU:\Control Panel\Accessibility\Keyboard Response" -Na
 # 6b. Machine-Level Registry (MMCSS, PriorityControl, HAGS, AFD, TCP/IP, cs2.exe High Priority)
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if ($isAdmin) {
-    # MMCSS & Games GPU Priority
+    # MMCSS & Games GPU Priority (Tick-aware NetworkThrottlingIndex)
     $mmProfile = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile"
-    Set-ItemProperty -Path $mmProfile -Name "NetworkThrottlingIndex" -Value 0xFFFFFFFF -Type DWord -Force
+    $netThrotVal = if ($optTick -eq "0") { -1 } else { 10 }
+    Set-ItemProperty -Path $mmProfile -Name "NetworkThrottlingIndex" -Value $netThrotVal -Type DWord -Force
     Set-ItemProperty -Path $mmProfile -Name "SystemResponsiveness" -Value 0 -Type DWord -Force
+    Set-ItemProperty -Path $leetedRoot -Name "NetThrottlingIdx" -Value $netThrotVal -Type DWord -Force
+    Set-ItemProperty -Path $leetedReg -Name "NetThrottlingIdx" -Value $netThrotVal -Type DWord -Force
     $gamesTask = "$mmProfile\Tasks\Games"
     New-Item -Path $gamesTask -Force | Out-Null
     Set-ItemProperty -Path $gamesTask -Name "GPU Priority" -Value 8 -Type DWord -Force
@@ -360,6 +447,18 @@ if ($isAdmin) {
         Set-ItemProperty -Path $ftsKey -Name "EnableGR535" -Value 0 -Type DWord -Force
     }
     Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\nvlddmkm" -Name "EnableLowLatencyMode" -Value 1 -Type DWord -Force
+    $dispClassRoot = "HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}"
+    if (Test-Path $dispClassRoot) {
+        Get-ChildItem $dispClassRoot -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -match '^\d{4}$' } | ForEach-Object {
+            $dp = Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue
+            if ($dp -and ($dp.ProviderName -match 'NVIDIA' -or $dp.DriverDesc -match 'NVIDIA|GeForce|RTX|GTX')) {
+                Set-ItemProperty -Path $_.PSPath -Name "PowerMizerEnable" -Value 1 -Type DWord -Force -ErrorAction SilentlyContinue
+                Set-ItemProperty -Path $_.PSPath -Name "PowerMizerLevel" -Value 1 -Type DWord -Force -ErrorAction SilentlyContinue
+                Set-ItemProperty -Path $_.PSPath -Name "PowerMizerLevelAC" -Value 1 -Type DWord -Force -ErrorAction SilentlyContinue
+                Set-ItemProperty -Path $_.PSPath -Name "PerfLevelSrc" -Value 0x2222 -Type DWord -Force -ErrorAction SilentlyContinue
+            }
+        }
+    }
     $cs2ExePath = "C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\bin\win64\cs2.exe"
     $hkcuLayers = "HKCU:\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers"
     if (-not (Test-Path $hkcuLayers)) { New-Item -Path $hkcuLayers -Force | Out-Null }
@@ -370,15 +469,17 @@ if ($isAdmin) {
     Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\mouclass\Parameters" -Name "MouseDataQueueSize" -Value 32 -Type DWord -Force
 # [DISABLED]     Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\kbdclass\Parameters" -Name "KeyboardDataQueueSize" -Value 32 -Type DWord -Force
 
-    # AFD & TCP/IP Socket Tuning (LEETED v2.2 PRO — LOW Rate 64KB Anti-Bloat Buffer)
+    # AFD & TCP/IP Socket Tuning (Synchron mit RatePreset / GameModeRate & ExtraTick)
     $afd = "HKLM:\SYSTEM\CurrentControlSet\Services\AFD\Parameters"
     New-Item -Path $afd -Force | Out-Null
-    Set-ItemProperty -Path $afd -Name "DefaultReceiveWindow" -Value 65536 -Type DWord -Force
-    Set-ItemProperty -Path $afd -Name "DefaultSendWindow" -Value 65536 -Type DWord -Force
+    $afdWin = $afdWinCalc
+    Set-ItemProperty -Path $afd -Name "DefaultReceiveWindow" -Value $afdWin -Type DWord -Force
+    Set-ItemProperty -Path $afd -Name "DefaultSendWindow" -Value $afdWin -Type DWord -Force
     Set-ItemProperty -Path $afd -Name "FastSendDatagramThreshold" -Value $savedTargetMtu -Type DWord -Force
     Set-ItemProperty -Path $afd -Name "DynamicSendBufferDisable" -Value 0 -Type DWord -Force
 
     $tcp = "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters"
+    Set-ItemProperty -Path $tcp -Name "TcpWindowSize" -Value $afdWin -Type DWord -Force
     Set-ItemProperty -Path $tcp -Name "DefaultTTL" -Value $savedCustomTtl -Type DWord -Force
     Set-ItemProperty -Path $tcp -Name "MaxUserPort" -Value 65534 -Type DWord -Force
     Set-ItemProperty -Path $tcp -Name "TcpTimedWaitDelay" -Value 30 -Type DWord -Force
@@ -400,9 +501,13 @@ if ($isAdmin) {
         } else {
             $ipP = Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue
             if ($ipP.DhcpIPAddress -or $ipP.IPAddress -or $_.PSChildName -ieq "{9D70786B-0139-4434-A410-7A6F917775ED}") {
-                Set-ItemProperty -Path $_.PSPath -Name "TcpAckFrequency" -Value 1 -Type DWord -Force
-                Set-ItemProperty -Path $_.PSPath -Name "TCPNoDelay" -Value 1 -Type DWord -Force
-                Set-ItemProperty -Path $_.PSPath -Name "TcpDelAckTicks" -Value 0 -Type DWord -Force
+                $tickAck = if ($optTick -eq "2") { 2 } else { 1 }
+                $tickDel = if ($optTick -eq "2") { 1 } else { 0 }
+                Set-ItemProperty -Path $_.PSPath -Name "TcpAckFrequency" -Value $tickAck -Type DWord -Force
+                Set-ItemProperty -Path $_.PSPath -Name "TcpDelAckTicks" -Value $tickDel -Type DWord -Force
+                if ($optTick -in @("0","1")) {
+                    Set-ItemProperty -Path $_.PSPath -Name "TCPNoDelay" -Value 1 -Type DWord -Force
+                }
             }
         }
     }
@@ -422,8 +527,20 @@ if ($isAdmin) {
         Stop-Service -Name $svc -Force -ErrorAction SilentlyContinue
     }
     ipconfig /flushdns | Out-Null
+
+    # NVIDIA Profile Inspector BIG Clan / 999 FPS Profil + Autostart Task v1.33.7.77 absichern
+    $npiExe = "C:\Users\BAZE²\Desktop\LEETED_Setup_v1.33.7.77\tools\NvidiaProfileInspector\nvidiaProfileInspector.exe"
+    $npiNip = "C:\Users\BAZE²\Desktop\LEETED_Setup_v1.33.7.77\tools\NvidiaProfileInspector\leeted-bigclan-cs2.nip"
+    if ((Test-Path $npiExe) -and (Test-Path $npiNip)) {
+        $npiP = Start-Process -FilePath $npiExe -ArgumentList "`"$npiNip`" -silentImport" -Wait -PassThru -NoNewWindow
+        if ($npiP -and $npiP.ExitCode -eq 0) {
+            Set-ItemProperty -Path "HKCU:\Software\LEETED\Netcode" -Name "NpiApplied" -Value 1 -Type DWord -Force
+            Set-ItemProperty -Path "HKCU:\Software\LEETED\Netcode" -Name "NpiProfile" -Value "BIG_CLAN_999FPS" -Force
+        }
+    }
+    Enable-ScheduledTask -TaskName "DEVKiTZ_LEETED_v1_33_7_77_Admin_Boot" -ErrorAction SilentlyContinue | Out-Null
 }
-Write-ProLog "[6/7] Windows REGS: CPLMouseFix 1:1, GameDVR OFF, MMCSS=0, HAGS=2, AFD/TCP TTL=56 & Ultimate Power aktiv"
+Write-ProLog "[6/7] Windows REGS: CPLMouseFix 1:1, BIG Clan NPI, Autostart v1.33.7.77, GameDVR OFF, MMCSS=0, HAGS=2, AFD=$afdWin TCP/TTL=$savedCustomTtl & Ultimate Power aktiv"
 
 # ------------------------------------------------------------------------------
 # 7. OPTIONAL: 1-CLICK SAUBERER PRO-GAMER NEUSTART (RUNTER- & HOCHFAHREN)

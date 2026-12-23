@@ -3,8 +3,12 @@
 # Owner: 777 · Verhindert VAC-Fehler (AppCompatFlags RUNASADMIN Fix),
 #              leert Cache & RAM, startet CS2 nicht-elevated ueber Explorer/Steam
 # ==============================================================================
-param([switch]$GameMode)
+param([switch]$GameMode, [switch]$ResetDefaults)
 $ErrorActionPreference = "SilentlyContinue"
+function Write-Utf8NoBom([string]$Path, [string]$Text) {
+    if (Test-Path $Path) { try { (Get-Item $Path -Force).IsReadOnly = $false } catch {} }
+    [System.IO.File]::WriteAllText($Path, $Text, (New-Object System.Text.UTF8Encoding($false)))
+}
 
 Write-Host "====================================================================" -ForegroundColor Cyan
 Write-Host "  DEVKiTZ x LEETED -- STEAM CACHE / RAM CLEANER & CS2 LAUNCH (730) " -ForegroundColor Cyan
@@ -54,6 +58,18 @@ foreach ($ftsKey in @(
     Set-ItemProperty -Path $ftsKey -Name "EnableGR535" -Value 0 -Type DWord -Force -ErrorAction SilentlyContinue
 }
 Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\nvlddmkm" -Name "EnableLowLatencyMode" -Value 1 -Type DWord -Force -ErrorAction SilentlyContinue
+$dispClassRoot = "HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}"
+if (Test-Path $dispClassRoot) {
+    Get-ChildItem $dispClassRoot -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -match '^\d{4}$' } | ForEach-Object {
+        $dp = Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue
+        if ($dp -and ($dp.ProviderName -match 'NVIDIA' -or $dp.DriverDesc -match 'NVIDIA|GeForce|RTX|GTX')) {
+            Set-ItemProperty -Path $_.PSPath -Name "PowerMizerEnable" -Value 1 -Type DWord -Force -ErrorAction SilentlyContinue
+            Set-ItemProperty -Path $_.PSPath -Name "PowerMizerLevel" -Value 1 -Type DWord -Force -ErrorAction SilentlyContinue
+            Set-ItemProperty -Path $_.PSPath -Name "PowerMizerLevelAC" -Value 1 -Type DWord -Force -ErrorAction SilentlyContinue
+            Set-ItemProperty -Path $_.PSPath -Name "PerfLevelSrc" -Value 0x2222 -Type DWord -Force -ErrorAction SilentlyContinue
+        }
+    }
+}
 $ramGb = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1)
 if ($ramGb -ge 15.5) {
     Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management" -Name "DisablePagingExecutive" -Value 1 -Type DWord -Force -ErrorAction SilentlyContinue
@@ -69,22 +85,29 @@ if ($steamSvc -and $steamSvc.StartType -eq 'Disabled') {
     Write-Host "[OK] Steam Client Service reaktiviert (Manual)" -ForegroundColor Green
 }
 
-# 3. Trusted Launch + Pro-Gaming LOW-Rate (98304) & 0-Tick Buffer vor Spielstart erzwingen
+# 3. Trusted Launch + Gespeicherte Rate/Convars (Reset NUR bei -ResetDefaults)
 $leetedReg = "HKCU:\Software\LEETED\Netcode"
 if (-not (Test-Path $leetedReg)) { New-Item -Path $leetedReg -Force | Out-Null }
+if ($ResetDefaults) {
+    Set-ItemProperty -Path $leetedReg -Name "RatePreset" -Value "MID" -Force
+    Set-ItemProperty -Path $leetedReg -Name "RateValue" -Value 393216 -Type DWord -Force
+    Set-ItemProperty -Path $leetedReg -Name "GameModeRatePreset" -Value "LOW" -Force
+    Set-ItemProperty -Path $leetedReg -Name "GameModeAutoThrottle" -Value 1 -Type DWord -Force
+}
 $regNetPreset = Get-ItemProperty $leetedReg -ErrorAction SilentlyContinue
 if (-not $regNetPreset.RatePreset) {
-    Set-ItemProperty -Path $leetedReg -Name "RatePreset" -Value "LOW" -Force
-    Set-ItemProperty -Path $leetedReg -Name "RateValue" -Value 98304 -Type DWord -Force
+    Set-ItemProperty -Path $leetedReg -Name "RatePreset" -Value "MID" -Force
+    Set-ItemProperty -Path $leetedReg -Name "RateValue" -Value 393216 -Type DWord -Force
     $regNetPreset = Get-ItemProperty $leetedReg -ErrorAction SilentlyContinue
 }
-$savedRateVal = if ($regNetPreset.RateValue) { [int]$regNetPreset.RateValue } else { 98304 }
+$savedRateVal = if ($regNetPreset.RateValue) { [int]$regNetPreset.RateValue } else { 393216 }
 
 $cfgDir = "C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\csgo\cfg"
 $userOptPath = Join-Path $cfgDir "user\user_options.cfg"
-$optTick = "1"; $optRagdoll = "false"; $optContrast = "0"; $optAo = "0"; $optReflex = "0"; $optSleepTick = "false"; $optHdr = "-1"; $optVidPreset = "STD"
+$optTick = "0"; $optRagdoll = "false"; $optContrast = "1"; $optAo = "1"; $optReflex = "2"; $optSleepTick = "false"; $optHdr = "3"; $optVidPreset = "ULTIMATE"
 if ($regNetPreset -and $regNetPreset.LockedVideoPreset) { $optVidPreset = $regNetPreset.LockedVideoPreset }
 if ($regNetPreset -and $null -ne $regNetPreset.PlayerContrast) { $optContrast = [string]$regNetPreset.PlayerContrast }
+if ($regNetPreset -and $null -ne $regNetPreset.ReflexMode) { $optReflex = [string]$regNetPreset.ReflexMode }
 if (Test-Path $userOptPath) {
     $uLines = Get-Content $userOptPath -Encoding UTF8 | Where-Object { $_ -notmatch '^\s*//' -and $_ -match '\S' }
     foreach ($ul in $uLines) {
@@ -96,16 +119,17 @@ if (Test-Path $userOptPath) {
             if ($null -eq $regNetPreset.PlayerContrast) { $optContrast = $Matches[1] }
         }
         if ($ul -match '\bopt_nvidia_reflex_([012])\b') {
-            $optReflex = $Matches[1]
-            $optSleepTick = if ($optReflex -eq "2") { "true" } else { "false" }
+            if ($null -eq $regNetPreset.ReflexMode) { $optReflex = $Matches[1] }
         }
         if ($ul -match '\bopt_hfr_hdr_1\b') { $optHdr = "3" }
         if ($ul -match '\bopt_hfr_hdr_0\b') { $optHdr = "-1" }
+        if ($ul -match '\bopt_video_preset_3\b' -and -not $regNetPreset.LockedVideoPreset) { $optVidPreset = "ULTIMATE" }
         if ($ul -match '\bopt_video_preset_2\b' -and -not $regNetPreset.LockedVideoPreset) { $optVidPreset = "LEETED" }
         if ($ul -match '\bopt_video_preset_1\b' -and -not $regNetPreset.LockedVideoPreset) { $optVidPreset = "BOOST" }
         if ($ul -match '\bopt_video_preset_0\b' -and -not $regNetPreset.LockedVideoPreset) { $optVidPreset = "STD" }
     }
 }
+$optSleepTick = "false"
 
 $mconvPath = "C:\Program Files (x86)\Steam\userdata\52645\730\local\cfg\cs2_machine_convars.vcfg"
 if (Test-Path $mconvPath) {
@@ -119,15 +143,30 @@ if (Test-Path $mconvPath) {
     $m = $m -replace '"r_show_build_info"\s+"true"', '"r_show_build_info"		"false"'
     $m = $m -replace '"r_player_visibility_mode"\s+"[0-9]+"', "`"r_player_visibility_mode`"		`"$optContrast`""
     $m = $m -replace '"engine_no_focus_sleep"\s+"[0-9]+"', '"engine_no_focus_sleep"		"0"'
-    Set-Content $mconvPath $m -Encoding UTF8
-    Write-Host "[OK] CS2 Start-Convars: rate=$savedRateVal, cl_net_buffer_ticks=$optTick, Kontrast=$optContrast, Reflex=$optReflex, Preset=$optVidPreset" -ForegroundColor Green
+    Write-Utf8NoBom $mconvPath $m
+    Write-Host "[OK] CS2 Start-Convars: rate=$savedRateVal, cl_net_buffer_ticks=$optTick, Kontrast=$optContrast, Reflex=$optReflex, Preset=$optVidPreset (999 Hz Standard)" -ForegroundColor Green
 }
 
 $vidPath = "C:\Program Files (x86)\Steam\userdata\52645\730\local\cfg\cs2_video.txt"
 if (Test-Path $vidPath) {
     $v = Get-Content $vidPath -Raw -Encoding UTF8
     $v = $v -replace '"setting\.r_low_latency"\s+"[0-9\-]+"', "`"setting.r_low_latency`"		`"$optReflex`""
-    if ($optVidPreset -eq "LEETED") {
+    if ($optVidPreset -eq "ULTIMATE") {
+        $v = $v -replace '"setting\.r_low_latency"\s+"[0-9\-]+"', "`"setting.r_low_latency`"		`"$(if($optReflex -in @('0','1','2')){$optReflex}else{'2'})`""
+        $v = $v -replace '"setting\.msaa_samples"\s+"[0-9\-]+"', '"setting.msaa_samples"		"0"'
+        $v = $v -replace '"setting\.r_csgo_cmaa_enable"\s+"[0-9\-]+"', '"setting.r_csgo_cmaa_enable"		"1"'
+        $v = $v -replace '"setting\.videocfg_shadow_quality"\s+"[0-9\-]+"', '"setting.videocfg_shadow_quality"		"3"'
+        $v = $v -replace '"setting\.videocfg_dynamic_shadows"\s+"[0-9\-]+"', '"setting.videocfg_dynamic_shadows"		"1"'
+        $v = $v -replace '"setting\.videocfg_texture_detail"\s+"[0-9\-]+"', '"setting.videocfg_texture_detail"		"2"'
+        $v = $v -replace '"setting\.r_texturefilteringquality"\s+"[0-9\-]+"', '"setting.r_texturefilteringquality"		"2"'
+        $v = $v -replace '"setting\.shaderquality"\s+"[0-9\-]+"', '"setting.shaderquality"		"0"'
+        $v = $v -replace '"setting\.videocfg_particle_detail"\s+"[0-9\-]+"', '"setting.videocfg_particle_detail"		"0"'
+        $v = $v -replace '"setting\.videocfg_ao_detail"\s+"[0-9\-]+"', '"setting.videocfg_ao_detail"		"1"'
+        $v = $v -replace '"setting\.videocfg_parallax_detail"\s+"[0-9\-]+"', '"setting.videocfg_parallax_detail"		"1"'
+        $v = $v -replace '"setting\.videocfg_hdr_detail"\s+"[0-9\-]+"', '"setting.videocfg_hdr_detail"		"3"'
+        $v = $v -replace '"setting\.videocfg_fsr_detail"\s+"[0-9\-]+"', '"setting.videocfg_fsr_detail"		"0"'
+        $v = $v -replace '"setting\.mat_vsync"\s+"[0-9\-]+"', '"setting.mat_vsync"		"0"'
+    } elseif ($optVidPreset -eq "LEETED") {
         $v = $v -replace '"setting\.msaa_samples"\s+"[0-9\-]+"', '"setting.msaa_samples"		"0"'
         $v = $v -replace '"setting\.r_csgo_cmaa_enable"\s+"[0-9\-]+"', '"setting.r_csgo_cmaa_enable"		"1"'
         $v = $v -replace '"setting\.videocfg_shadow_quality"\s+"[0-9\-]+"', '"setting.videocfg_shadow_quality"		"3"'
@@ -158,14 +197,14 @@ if (Test-Path $vidPath) {
         $v = $v -replace '"setting\.r_csgo_cmaa_enable"\s+"[0-9\-]+"', '"setting.r_csgo_cmaa_enable"		"1"'
         $v = $v -replace '"setting\.videocfg_parallax_detail"\s+"[0-9\-]+"', '"setting.videocfg_parallax_detail"		"1"'
     }
-    Set-Content $vidPath $v -Encoding UTF8
+    Write-Utf8NoBom $vidPath $v
 }
-foreach ($cfName in @("valve.rc", "leeted\R11_final.cfg", "leeted\R12_STATE.cfg", "leeted\R12_FIXED_INPUT.cfg", "leeted\R13_STATE.cfg", "leeted\R13_FIXED_INPUT.cfg", "leeted\R14_STATE.cfg", "leeted\R14_FIXED_INPUT.cfg")) {
+foreach ($cfName in @("valve.rc", "leeted\R11_final.cfg", "leeted\R13_STATE.cfg", "leeted\R13_FIXED_INPUT.cfg", "leeted\R14_STATE.cfg", "leeted\R14_STATE_1.cfg", "leeted\R14_STATE_2.cfg", "leeted\R14_FIXED_INPUT.cfg")) {
     $cfPath = Join-Path $cfgDir $cfName
     if (Test-Path $cfPath) {
         $rf = Get-Content $cfPath -Raw -Encoding UTF8
-        $rf = $rf -replace 'rate\s+"?[0-9]+"?', 'rate "98304"'
-        Set-Content $cfPath $rf -Encoding UTF8
+        $rfNew = $rf -replace '(?m)^rate\s+"?[0-9]+"?', "rate `"$savedRateVal`""
+        if ($rfNew -ne $rf) { Write-Utf8NoBom $cfPath $rfNew }
     }
 }
 
@@ -289,9 +328,25 @@ foreach ($p in Get-Process -ErrorAction SilentlyContinue) {
 }
 Write-Host "[OK] RAM Working Sets & NT Standby List geleert (StandbyPurge=$purged · Timer=${timerMs}ms)" -ForegroundColor Green
 
-# 6. CS2 verifiziert starten (App 730) + Process Priority Booster + optionaler Game Mode
+# 5b. NVIDIA Profile Inspector BIG Clan / 999 FPS Profil still anwenden
+$npiExe = "C:\Users\BAZE²\Desktop\LEETED_Setup_v1.33.7.77\tools\NvidiaProfileInspector\nvidiaProfileInspector.exe"
+$npiNip = "C:\Users\BAZE²\Desktop\LEETED_Setup_v1.33.7.77\tools\NvidiaProfileInspector\leeted-bigclan-cs2.nip"
+if ((Test-Path $npiExe) -and (Test-Path $npiNip)) {
+    Write-Host "[...] Wende NVIDIA Profile Inspector (BIG Clan / 999 FPS) an..." -ForegroundColor Cyan
+    $npiProc = Start-Process -FilePath $npiExe -ArgumentList "`"$npiNip`" -silentImport" -Wait -PassThru -NoNewWindow
+    if ($npiProc -and $npiProc.ExitCode -eq 0) {
+        $leetedReg = "HKCU:\Software\LEETED\Netcode"
+        if (Test-Path $leetedReg) {
+            Set-ItemProperty -Path $leetedReg -Name "NpiApplied" -Value 1 -Type DWord -Force
+            Set-ItemProperty -Path $leetedReg -Name "NpiProfile" -Value "BIG_CLAN_999FPS" -Force
+        }
+        Write-Host "[OK] NVIDIA BIG Clan Profil aktiv." -ForegroundColor Green
+    }
+}
+
+# 6. CS2 verifiziert starten (App 730) VOR Explorer-Kill durch Game Mode (verhindert UIPI-Block)
 Write-Host "[...] Starte CS2 verifiziert ueber Steam (AppID 730)..." -ForegroundColor Cyan
-if ((-not $GameMode) -and (Get-Process -Name "explorer" -ErrorAction SilentlyContinue)) {
+if (Get-Process -Name "explorer" -ErrorAction SilentlyContinue) {
     Start-Process explorer.exe -ArgumentList "steam://rungameid/730"
 } else {
     $steamExe = "C:\Program Files (x86)\Steam\steam.exe"
@@ -302,8 +357,13 @@ if ((-not $GameMode) -and (Get-Process -Name "explorer" -ErrorAction SilentlyCon
     }
 }
 if ($GameMode) {
-    $engPath = "C:\Users\BAZE²\Desktop\LEETED_Setup_v1.33.7.77\resources\app\scripts\LEETED_Engine.ps1"
-    if (Test-Path $engPath) {
+    Start-Sleep -Milliseconds 2500
+    $engPath = @(
+        "C:\DEVKiTZ\01_PROJECTS\LEETED_R14_STAGING\app\scripts\LEETED_Engine.ps1",
+        "C:\DEVKiTZ\01_PROJECTS\leeted-setup-v1.33.7.77\scripts\LEETED_Engine.ps1",
+        "C:\Users\BAZE²\Desktop\LEETED_Setup_v1.33.7.77\resources\app\scripts\LEETED_Engine.ps1"
+    ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if ($engPath) {
         & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $engPath -Mode gamemode_on
     }
 }

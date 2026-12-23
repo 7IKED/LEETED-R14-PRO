@@ -1,0 +1,141 @@
+/* ==========================================================================
+   DkZ GridStack v1.33.7.008 — Offline 12-Column Modular Grid Engine
+   Supports drag-handle reordering, +/- column width, mouse resize & persistence
+   ========================================================================== */
+
+.dkz-gs-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 8px;
+  align-items: stretch;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.dkz-gs-item {
+  position: relative;
+  grid-column: span var(--gs-w, 12);
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--border-1);
+  clip-path: var(--cut-s, polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px));
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow 140ms ease, transform 120ms ease, opacity 120ms ease;
+}
+
+.dkz-gs-grid.is-edit .dkz-gs-item {
+  box-shadow: inset 0 0 0 1px var(--accent-line, var(--border-2));
+}
+
+.dkz-gs-item.dragging {
+  opacity: 0.52;
+  transform: scale(0.99);
+}
+
+.dkz-gs-item.drag-over {
+  box-shadow: inset 0 0 0 2px var(--ok), var(--glow);
+}
+
+.dkz-gs-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 8px;
+  background: var(--surface-2);
+  box-shadow: inset 0 -1px 0 var(--border-1);
+  font-family: var(--font-mono, "JetBrains Mono", monospace);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-2);
+  flex: none;
+}
+
+.dkz-gs-grid.is-edit .dkz-gs-bar {
+  display: flex;
+}
+
+.dkz-gs-drag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: grab;
+  padding: 2px 6px;
+  background: var(--accent-soft);
+  color: var(--accent-ink, var(--accent));
+  clip-path: var(--cut-s);
+  user-select: none;
+}
+
+.dkz-gs-drag:active {
+  cursor: grabbing;
+}
+
+.dkz-gs-size-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dkz-gs-mini {
+  border: 0;
+  background: var(--surface-3);
+  color: var(--fg-1);
+  font-family: var(--font-mono, "JetBrains Mono", monospace);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  cursor: pointer;
+  clip-path: var(--cut-s);
+}
+
+.dkz-gs-mini:hover {
+  background: var(--accent);
+  color: var(--on-accent, #060608);
+}
+
+.dkz-gs-resize {
+  display: none;
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 14px;
+  height: 14px;
+  cursor: ew-resize;
+  border-right: 2px solid var(--accent-ink, var(--accent));
+  border-bottom: 2px solid var(--accent-ink, var(--accent));
+  opacity: 0.85;
+  z-index: 6;
+}
+
+.dkz-gs-grid.is-edit .dkz-gs-resize {
+  display: block;
+}
+
+.dkz-gs-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: clamp(8px, 0.9vw, 12px);
+}
+
+@media (max-width: 1020px) {
+  .dkz-gs-item[data-gs-w="3"] {
+    grid-column: span 6;
+  }
+  .dkz-gs-item[data-gs-w="6"] {
+    grid-column: span 12;
+  }
+}
+
+@media (max-width: 780px) {
+  .dkz-gs-item {
+    grid-column: span 12 !important;
+  }
+}

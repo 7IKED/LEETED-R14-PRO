@@ -1,0 +1,356 @@
+{
+  "schemaVersion": "1.33.7.008",
+  "engineBaseline": "R14-GOLD-2026-12-12",
+  "maxDepth": 5,
+  "configFile": "cfg/user/user_options.cfg",
+  "consoleSummaryAlias": "leeted_opts",
+  "presets": [
+    {
+      "id": "v008_new",
+      "alias": "opt_preset_v008_new",
+      "titleDe": "ALLE NEU (v1.33.7.008 START-STD)",
+      "titleEn": "ALL NEW (v1.33.7.008 DEFAULT)",
+      "options": {
+        "opt_attax": 1,
+        "opt_attax_chain": 1,
+        "opt_attax_recoil": 1,
+        "opt_sub_attax_sens_0205": 1,
+        "opt_postshot_cross": 1,
+        "opt_sub_postshot_restore": 1,
+        "opt_space_sens_0405": 1,
+        "opt_sub_space_cross": 1,
+        "opt_space_firstjump": 0,
+        "opt_knife_attax_021": 1,
+        "opt_sub_knife_sens": 1,
+        "opt_sub_knife_cross": 1,
+        "opt_e_flash_decoy": 1,
+        "opt_sub_e_hold_flash": 1,
+        "opt_sub_e_rel_decoy": 1,
+        "opt_extra_tick": 1,
+        "opt_ragdolls_kills": 1
+      }
+    },
+    {
+      "id": "v007_old",
+      "alias": "opt_preset_v007_old",
+      "titleDe": "ALLE ALT (v1.33.7.007 R14-GOLD)",
+      "titleEn": "ALL OLD (v1.33.7.007 R14-GOLD)",
+      "options": {
+        "opt_attax": 1,
+        "opt_attax_chain": 0,
+        "opt_attax_recoil": 1,
+        "opt_sub_attax_sens_0205": 1,
+        "opt_postshot_cross": 0,
+        "opt_sub_postshot_restore": 0,
+        "opt_space_sens_0405": 0,
+        "opt_sub_space_cross": 0,
+        "opt_space_firstjump": 0,
+        "opt_knife_attax_021": 0,
+        "opt_sub_knife_sens": 0,
+        "opt_sub_knife_cross": 0,
+        "opt_e_flash_decoy": 0,
+        "opt_sub_e_hold_flash": 0,
+        "opt_sub_e_rel_decoy": 0,
+        "opt_extra_tick": 0,
+        "opt_ragdolls_kills": 0
+      }
+    }
+  ],
+  "groups": [
+    {
+      "id": "fire_attax",
+      "titleDe": "Feuer & +attax Schuss-Kettenbind",
+      "titleEn": "Fire & +attax Chain Bind",
+      "optPrefix": "opt_attax_chain",
+      "values": [0, 1],
+      "defaultVal": 1,
+      "descDe": "Flache Source-2 Schuss-Kette (Depth <= 5): +attack als Token #1 -> crosshair 0 -> Fire/Sens/HUD/Sneak/ATTAX Setup -> crosshair 1 als allerletzter Befehl. Auf _0 gilt der alte direkte Wechsel.",
+      "subfunctions": [
+        {
+          "id": "attax_master",
+          "titleDe": "ATTAX Schuss-Crosshair aktiv",
+          "titleEn": "ATTAX Shot Crosshair Enabled",
+          "optPrefix": "opt_attax",
+          "values": [0, 1],
+          "defaultVal": 1,
+          "descDe": "Aktiviert oder deaktiviert das ATTAX-Crosshair beim Schiessen (MOUSE1)."
+        },
+        {
+          "id": "attax_recoil",
+          "titleDe": "ATTAX Follow-Recoil",
+          "titleEn": "ATTAX Follow Recoil",
+          "optPrefix": "opt_attax_recoil",
+          "values": [0, 1],
+          "defaultVal": 1,
+          "descDe": "ATTAX-Crosshair folgt dem Rueckstoss (cl_crosshair_recoil 1) oder bleibt statisch (0)."
+        },
+        {
+          "id": "attax_sens_0205",
+          "titleDe": "Sticky Schuss-Sens 0.205",
+          "titleEn": "Sticky Shot Sensitivity 0.205",
+          "optPrefix": "opt_sub_attax_sens_0205",
+          "values": [0, 1],
+          "defaultVal": 1,
+          "descDe": "1 = 0.205 Schuss-Sens (4:3 Standard), 0 = 0.25 Legacy-Schuss-Sens."
+        },
+        {
+          "id": "postshot_cross",
+          "titleDe": "Post-Shot Crosshair (CSH8ze...)",
+          "titleEn": "Post-Shot Crosshair (CSH8ze...)",
+          "optPrefix": "opt_postshot_cross",
+          "values": [0, 1],
+          "defaultVal": 1,
+          "descDe": "Nach MOUSE1-Release bleibt CSH8zeBWBNJswKDHBkprsDzuiYrYLqixknA83HG2tS724T aktiv bis SPACE, Q oder W gedrueckt wird; _0 stellt sofort cm_idle her."
+        }
+      ]
+    },
+    {
+      "id": "space_movement",
+      "titleDe": "SPACE Movement-Sens 0.405 & Crosshair",
+      "titleEn": "SPACE Movement Sens 0.405 & Crosshair",
+      "optPrefix": "opt_space_sens_0405",
+      "values": [0, 1],
+      "defaultVal": 1,
+      "descDe": "1 = 0.405 strikt nur solange SPACE gehalten wird (Release = 0.33). 0 = R14-GOLD Legacy 0.41.",
+      "subfunctions": [
+        {
+          "id": "space_move_cross",
+          "titleDe": "SPACE Move-Crosshair (CSOBVA...)",
+          "titleEn": "SPACE Move Crosshair (CSOBVA...)",
+          "optPrefix": "opt_sub_space_cross",
+          "values": [0, 1],
+          "defaultVal": 1,
+          "descDe": "1 = aktiviert CSOBVAa3zJrthBE9S3RQCeRrQ7RjoOAoD55HMs9iJUsfLW waehrend SPACE und stellt bei Release cm_idle (oder Knife ATTAX) her."
+        },
+        {
+          "id": "space_sens_master",
+          "titleDe": "SPACE Action-Sens aktiv",
+          "titleEn": "SPACE Action Sensitivity Enabled",
+          "optPrefix": "opt_j_space_sens",
+          "values": [0, 1],
+          "defaultVal": 1,
+          "descDe": "Schaltet die erhoehte SPACE-Drehsensibilitaet global ein (1) oder aus (0)."
+        },
+        {
+          "id": "space_firstjump",
+          "titleDe": "SPACE 1. Sprung vs. Wheel-Only",
+          "titleEn": "SPACE First Jump vs. Wheel-Only",
+          "optPrefix": "opt_space_firstjump",
+          "values": [0, 1],
+          "defaultVal": 0,
+          "descDe": "0 = Wheel-Only (SPACE aktiviert MWheelDown Bhop ohne +jump), 1 = 1. Druck springt + Wheel."
+        }
+      ]
+    },
+    {
+      "id": "knife_mode",
+      "titleDe": "Messer-Modus (r14_knife_attax_021)",
+      "titleEn": "Knife Mode (r14_knife_attax_021)",
+      "optPrefix": "opt_knife_attax_021",
+      "values": [0, 1],
+      "defaultVal": 1,
+      "descDe": "Kombi-Alias fuer Messer ohne SPACE (z.B. Q+E): aktiviert ATTAX-Crosshair + Messer-Sens 0.21. SPACE (0.405 + CSOBVA...) hat beim Halten immer Prioritaet.",
+      "subfunctions": [
+        {
+          "id": "knife_sens_021",
+          "titleDe": "Messer-Sens 0.21",
+          "titleEn": "Knife Sensitivity 0.21",
+          "optPrefix": "opt_sub_knife_sens",
+          "values": [0, 1],
+          "defaultVal": 1,
+          "descDe": "Setzt sensitivity 0.21 (Y-Scale 1.5) im Messer-Modus."
+        },
+        {
+          "id": "knife_attax_cross",
+          "titleDe": "Messer ATTAX-Crosshair",
+          "titleEn": "Knife ATTAX Crosshair",
+          "optPrefix": "opt_sub_knife_cross",
+          "values": [0, 1],
+          "defaultVal": 1,
+          "descDe": "Aktiviert das aktuelle ATTAX-Crosshair im Messer-Modus (Exit stellt 0.33 + cm_idle wieder her)."
+        }
+      ]
+    },
+    {
+      "id": "e_utility",
+      "titleDe": "Taste E Granaten- & Waffen-Logik",
+      "titleEn": "Key E Utility & Weapon Logic",
+      "optPrefix": "opt_e_flash_decoy",
+      "values": [0, 1],
+      "defaultVal": 1,
+      "descDe": "NEU (_1): E halten = Flash (slot7) > Smoke (slot8) > Knife | E loslassen = Decoy (slot9) > Hauptwaffe (slot1) > Pistole (slot2). ALT (_0): R14-GOLD C4/Decoy/Flash -> Smoke.",
+      "subfunctions": [
+        {
+          "id": "e_hold_flash",
+          "titleDe": "E Hold: Flash > Smoke",
+          "titleEn": "E Hold: Flash > Smoke",
+          "optPrefix": "opt_sub_e_hold_flash",
+          "values": [0, 1],
+          "defaultVal": 1,
+          "descDe": "1 = <hand;slot3;slot8;slot7 (Flash > Smoke > Knife), 0 = ALT <hand;slot3;slot7;slot9;slot5."
+        },
+        {
+          "id": "e_rel_decoy",
+          "titleDe": "E Release: Decoy > Hauptwaffe > Pistole",
+          "titleEn": "E Release: Decoy > Primary > Pistol",
+          "optPrefix": "opt_sub_e_rel_decoy",
+          "values": [0, 1],
+          "defaultVal": 1,
+          "descDe": "1 = <hand;slot3;hand>;slot2;slot1;slot9, 0 = ALT <hand;slot3;hand>;slot2;slot1;<hand;slot8."
+        }
+      ]
+    },
+    {
+      "id": "q_space_dfa",
+      "titleDe": "Q / SPACE Waffen-DFA & Waffenhand",
+      "titleEn": "Q / SPACE Weapon DFA & Viewmodel Hand",
+      "optPrefix": "opt_alt_qe_hand",
+      "values": [0, 1],
+      "defaultVal": 1,
+      "descDe": "Verifiziertes R14-GOLD Q+SPACE DFA (Q+SPACE -> slot3 -> SPACE-Up -> slot2 -> Q-Up -> slot1) inkl. ALT+Q/E Seitenwechsel & Hand-Animation.",
+      "subfunctions": [
+        {
+          "id": "alt_hand_anim",
+          "titleDe": "ALT Hand-Wechsel-Animation",
+          "titleEn": "ALT Hand Switch Animation",
+          "optPrefix": "opt_alt_hand_anim",
+          "values": [0, 1],
+          "defaultVal": 1,
+          "descDe": "Spielt Hand-Animation bei ALT Press/Release ab."
+        },
+        {
+          "id": "hand_left",
+          "titleDe": "Start-Waffenhand Links",
+          "titleEn": "Start Weapon Hand Left",
+          "optPrefix": "opt_hand_left",
+          "values": [0, 1],
+          "defaultVal": 0,
+          "descDe": "0 = Waffe rechts / Messer+Nades links, 1 = gespiegelt."
+        },
+        {
+          "id": "q_action_sens",
+          "titleDe": "Q Action-Sens (+1 Stufe)",
+          "titleEn": "Q Action Sensitivity (+1 Step)",
+          "optPrefix": "opt_j_q_sens",
+          "values": [0, 1],
+          "defaultVal": 0,
+          "descDe": "0 = Standard 0.33 bei Q (empfohlen), 1 = +1 Sens-Stufe bei Q."
+        }
+      ]
+    },
+    {
+      "id": "sneak_dfa",
+      "titleDe": "Freihand-Schleichen DFA (SPACE+2xSHIFT & ALT+SHIFT)",
+      "titleEn": "Hands-Free Sneak DFA (SPACE+2xSHIFT & ALT+SHIFT)",
+      "optPrefix": "opt_alt_sneak_hold",
+      "values": [0, 1],
+      "defaultVal": 1,
+      "descDe": "Freihand-Schleichen auf Depth <= 5: aktiviert per SPACE+2xSHIFT oder ALT+SHIFT, beendet per Schuss, naechstem SPACE oder SHIFT.",
+      "subfunctions": [
+        {
+          "id": "move_volume",
+          "titleDe": "Schritt-Audio-Boost beim Ducken/Schleichen",
+          "titleEn": "Step Audio Boost on Duck/Sneak",
+          "optPrefix": "opt_move_volume",
+          "values": [0, 1],
+          "defaultVal": 1,
+          "descDe": "1 = dynamischer Audio-Boost beim Ducken/Schleichen, 0 = konstant."
+        }
+      ]
+    },
+    {
+      "id": "net_tick_ragdolls",
+      "titleDe": "Netcode Extra-Tick & Kill-Ragdolls",
+      "titleEn": "Netcode Extra Tick & Kill Ragdolls",
+      "optPrefix": "opt_extra_tick",
+      "values": [0, 1, 2],
+      "defaultVal": 1,
+      "descDe": "CS2 cl_net_buffer_ticks (NEU-STD = 1 Tick mit Jitter-Schutz + parallelem Windows Netcode-Sync; 0 = LAN/Direkt, 2 = Packet-Loss).",
+      "subfunctions": [
+        {
+          "id": "ragdolls_kills",
+          "titleDe": "Kill-Ragdolls Client-Prediction",
+          "titleEn": "Kill Ragdolls Client Prediction",
+          "optPrefix": "opt_ragdolls_kills",
+          "values": [0, 1],
+          "defaultVal": 1,
+          "descDe": "cl_predict_kill_ragdolls: NEU-STD = 1 (true, sofortiges Kill-Feedback), 0 = false (Server)."
+        },
+        {
+          "id": "kontrast_verdeckung",
+          "titleDe": "Spielerkontrast & AO",
+          "titleEn": "Player Contrast & AO",
+          "optPrefix": "opt_kontrast_verdeckung",
+          "values": [0, 1],
+          "defaultVal": 1,
+          "descDe": "r_player_visibility_mode 1 (AN) / 0 (AUS)."
+        },
+        {
+          "id": "nvidia_reflex",
+          "titleDe": "NVIDIA Reflex Low Latency",
+          "titleEn": "NVIDIA Reflex Low Latency",
+          "optPrefix": "opt_nvidia_reflex",
+          "values": [0, 1, 2],
+          "defaultVal": 2,
+          "descDe": "0 = Aus, 1 = Aktiviert, 2 = Aktiviert + Boost (0.00ms Client-Tick-Sleep)."
+        }
+      ]
+    },
+    {
+      "id": "hud_audio_tactics",
+      "titleDe": "HUD, Audio, Graffiti, Drop & Debug",
+      "titleEn": "HUD, Audio, Graffiti, Drop & Debug",
+      "optPrefix": "opt_hud_state",
+      "values": [0, 1],
+      "defaultVal": 1,
+      "descDe": "Dynamisches HUD (Weiss=2 Normal, Rot=6 Schuss/SPACE/Q, Spielerfarbe=12 ALT/TAB) sowie Komfort-, Graffiti- und Taktik-Schalter.",
+      "subfunctions": [
+        {
+          "id": "g_graffiti",
+          "titleDe": "Taste G Graffiti-Menue & SPACE+G Fast-Graffiti",
+          "titleEn": "Key G Graffiti Menu & SPACE+G Fast Graffiti",
+          "optPrefix": "opt_g_graffiti",
+          "values": [0, 1],
+          "defaultVal": 1,
+          "descDe": "1 = G oeffnet Graffiti-Menue, SPACE+G sprueht sofort."
+        },
+        {
+          "id": "radar_voice",
+          "titleDe": "Team-Voice Ducking bei Radarzoom (TAB/R)",
+          "titleEn": "Team Voice Ducking on Radar Zoom",
+          "optPrefix": "opt_radar_voice",
+          "values": [0, 1],
+          "defaultVal": 1,
+          "descDe": "1 = Team-Voice auf 0.11 waehrend Radarzoom."
+        },
+        {
+          "id": "cross_menu",
+          "titleDe": "ALT + Pfeiltasten Crosshair-Editor",
+          "titleEn": "ALT + Arrow Keys Crosshair Editor",
+          "optPrefix": "opt_cross_menu",
+          "values": [0, 1],
+          "defaultVal": 1,
+          "descDe": "1 = ALT+Pfeiltasten wechselt Normal/ATTAX Form & 9/9 Farben live."
+        },
+        {
+          "id": "drop_fallback",
+          "titleDe": "CapsLock C4-Drop Granaten-Fallback",
+          "titleEn": "CapsLock C4-Drop Grenade Fallback",
+          "optPrefix": "opt_drop_fallback",
+          "values": [0, 1],
+          "defaultVal": 1,
+          "descDe": "1 = wirft Smoke/Decoy/Flash ab wenn keine C4 vorhanden."
+        },
+        {
+          "id": "debug_mode",
+          "titleDe": "Konsolen Engine-Debug-Modus",
+          "titleEn": "Console Engine Debug Mode",
+          "optPrefix": "opt_debug_mode",
+          "values": [0, 1],
+          "defaultVal": 0,
+          "descDe": "0 = Saubere User-Konsole (Standard), 1 = Volle Engine-Laufzeitlogs."
+        }
+      ]
+    }
+  ]
+}
