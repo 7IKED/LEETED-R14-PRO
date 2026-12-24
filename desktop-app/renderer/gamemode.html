@@ -80,24 +80,32 @@ body::before {
 .top-row,
 .gm-topbar {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: 6px 8px;
+  gap: 8px;
   height: auto;
   min-height: 36px;
   margin-bottom: 10px;
   max-width: 100%;
+  overflow: hidden;
 }
 .gm-topbar-ctrl {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 5px 6px;
   min-width: 0;
   max-width: 100%;
 }
-.gm-brand { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; max-width: 100%; }
+.gm-brand { display: inline-flex; align-items: center; gap: 7px; flex-wrap: nowrap; flex: none; min-width: 0; max-width: 52%; overflow: hidden; }
+.gm-topbar.gm-stage-1 .gm-eyebrow,
+.gm-topbar.gm-stage-2 .gm-eyebrow,
+.gm-topbar.gm-stage-3 .gm-eyebrow { display: none; }
+.gm-topbar.gm-stage-2 #gmPersistBadge,
+.gm-topbar.gm-stage-3 #gmPersistBadge { display: none; }
+.gm-topbar.gm-stage-2 .badge,
+.gm-topbar.gm-stage-3 .badge { padding: 4px 7px; font-size: 9.5px; }
 .gm-emb { width: 28px; height: 28px; flex: none; }
 .gm-eyebrow {
   font-family: var(--font-mono, 'JetBrains Mono', monospace);
@@ -1351,23 +1359,49 @@ p.lead { color: var(--fg-2); font-size: 12.2px; line-height: 1.48; max-width: 78
   loadStatus();
   refreshGmBackups();
 
-  // v1.33.7.009: Fluid Topbar (ResizeObserver + SVG Icon Collapse + Scroll + Hover-Popover)
+  // v1.33.7.009: 4-Stage Progressive Fluid Topbar (1-row, Resolution-/DPI-unabhaengig)
   (() => {
+    const topbar = document.querySelector('.gm-topbar');
     const sc = document.getElementById('gmTopScroller');
     const track = document.getElementById('gmTopTrack');
     const tip = document.createElement('div');
     tip.id = 'gmBarTooltip';
     document.body.appendChild(tip);
-    if (!sc || !track) return;
+    if (!topbar || !sc || !track) return;
     function gmEsc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function measureTrack() {
+      let tot = 0, vis = 0;
+      const gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap) || 5;
+      for (const ch of track.children) {
+        if (getComputedStyle(ch).display === 'none') continue;
+        tot += ch.getBoundingClientRect().width; vis++;
+      }
+      return Math.ceil(tot + Math.max(0, vis - 1) * gap + 4);
+    }
+    let raf = 0;
     function updateBar() {
-      const avail = sc.clientWidth;
-      if (avail <= 0) return;
+      topbar.classList.remove('gm-stage-1', 'gm-stage-2', 'gm-stage-3');
       track.classList.remove('is-compact-icons');
       sc.classList.remove('has-overflow');
-      if (track.scrollWidth > avail - 2) track.classList.add('is-compact-icons');
-      sc.classList.toggle('has-overflow', track.scrollWidth > track.clientWidth + 2);
+      let st = 0;
+      if (measureTrack() > sc.clientWidth - 2) {
+        topbar.classList.add('gm-stage-1');
+        st = 1;
+        if (measureTrack() > sc.clientWidth - 2) {
+          topbar.classList.remove('gm-stage-1');
+          topbar.classList.add('gm-stage-2');
+          track.classList.add('is-compact-icons');
+          st = 2;
+          if (measureTrack() > sc.clientWidth - 1) {
+            topbar.classList.add('gm-stage-3');
+            sc.classList.add('has-overflow');
+            st = 3;
+          }
+        }
+      }
+      topbar.setAttribute('data-bar-stage', String(st));
     }
+    const sched = () => { if (raf) cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { raf = 0; updateBar(); }); };
     sc.querySelectorAll('.gm-bar-arrow').forEach((b) => b.addEventListener('click', () => {
       const dir = Number(b.getAttribute('data-gm-dir')) || 1;
       track.scrollBy({ left: dir * 160, behavior: 'smooth' });
@@ -1393,12 +1427,14 @@ p.lead { color: var(--fg-2); font-size: 12.2px; line-height: 1.48; max-width: 78
       el.addEventListener('blur', () => { tip.style.display = 'none'; });
     });
     if (typeof ResizeObserver === 'function') {
-      const ro = new ResizeObserver(() => requestAnimationFrame(updateBar));
-      ro.observe(sc);
-      if (sc.parentElement) ro.observe(sc.parentElement);
+      const ro = new ResizeObserver(sched);
+      ro.observe(document.documentElement);
+      ro.observe(topbar);
     }
-    window.addEventListener('resize', () => requestAnimationFrame(updateBar));
+    window.addEventListener('resize', sched);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(sched);
     setTimeout(updateBar, 80);
+    setTimeout(updateBar, 350);
   })();
 })();
 </script>

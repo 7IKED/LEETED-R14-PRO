@@ -63,15 +63,27 @@ header .brand-sub {
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   flex: 0 1 auto; min-width: 0;
 }
-@media (max-width: 1260px) {
-  header .brand-sub { display: none; }
+header.bar-stage-1 .brand-sub,
+header.bar-stage-2 .brand-sub,
+header.bar-stage-3 .brand-sub { display: none; }
+header.bar-stage-1 #wdAmpel { max-width: 175px; }
+header.bar-stage-2 #wdAmpel,
+header.bar-stage-3 #wdAmpel {
+  padding: 0 7px !important; gap: 0 !important; flex: none;
 }
-@media (max-width: 1020px) {
-  header #wdAmpel { display: none; }
-}
+header.bar-stage-2 #wdAmpel span,
+header.bar-stage-3 #wdAmpel span { display: none; }
+header.bar-stage-2 .win-btns button,
+header.bar-stage-3 .win-btns button { width: 30px; }
+header.bar-stage-2 .ver-tag,
+header.bar-stage-3 .ver-tag { padding: 4px 5px; letter-spacing: .04em; }
+header.bar-stage-2 .lt-word,
+header.bar-stage-3 .lt-word { font-size: 14px; }
+header.bar-stage-2 .lt-emb,
+header.bar-stage-3 .lt-emb { width: 24px; height: 24px; }
 header .hdr-right {
   -webkit-app-region: no-drag; margin-left: auto;
-  display: flex; align-items: center; gap: 6px; height: 100%; flex: none;
+  display: flex; align-items: center; gap: 6px; height: 100%; flex: 1 1 auto; min-width: 0;
 }
 header .lt-seg button { padding: 4px 7px; font-size: 10px; }
 header .win-btns { display: flex; align-items: center; height: 100%; margin-left: 2px; flex: none; }
@@ -353,13 +365,13 @@ footer {
 }
 footer .lt-btn { height: 32px; padding: 0 10px; font-size: 10.5px; flex: none; }
 #hint {
-  flex: 1; min-width: 40px; font: 10px var(--font-mono); color: var(--fg-3);
+  flex: 1 1 0px; width: 0; min-width: 0; font: 10px var(--font-mono); color: var(--fg-3);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0 4px;
 }
-@media (max-width: 1120px) {
-  #hint { display: none; }
-  footer { justify-content: space-between; }
-}
+footer.bar-stage-1 #hint,
+footer.bar-stage-2 #hint,
+footer.bar-stage-3 #hint,
+#hint.is-hidden { display: none !important; }
 
 /* ---------- 6. OVERLAYS: TOASTS, VORSCHLAGSDIALOG & GUIDE-SPOTLIGHT ---------- */
 #toastHost {
@@ -401,12 +413,32 @@ header .hdr-right {
 .dkz-bar-arrow:hover { background: var(--accent); color: var(--on-accent, #fff); }
 .dkz-bar-scroller.has-overflow .dkz-bar-arrow { display: inline-flex; }
 .dkz-bar-btn-ico { display: none; width: 14px; height: 14px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: square; }
-.dkz-bar-track.is-compact-icons [data-bar-icon] {
+/* Stage 0: Volle Beschriftungen */
+/* Stage 1: Tier-2 Buttons als kompakte SVG-Icons, Tier-1 (Game Mode / Reboot / Backups / Crosshairs) bleiben voll lesbar! */
+.dkz-bar-track.is-tier2-icons [data-bar-tier="2"] {
   min-width: 30px !important; padding: 0 7px !important; justify-content: center;
+}
+.dkz-bar-track.is-tier2-icons [data-bar-tier="2"] .dkz-bar-btn-ico { display: inline-block; }
+.dkz-bar-track.is-tier2-icons [data-bar-tier="2"] .dkz-bar-lbl { display: none; }
+.dkz-bar-track.is-tier2-icons [data-bar-tier="1"] .dkz-bar-btn-ico { display: inline-block; width: 13px; height: 13px; }
+/* Stage 2: Alle Icon-Buttons kompakt nebeneinander ohne Clipping */
+.dkz-bar-track.is-compact-icons [data-bar-icon] {
+  min-width: 28px !important; padding: 0 6px !important; justify-content: center;
+}
+header .dkz-bar-track.is-compact-icons [data-bar-icon] {
+  height: 28px !important;
+}
+header .dkz-bar-track.is-compact-icons .lt-seg button {
+  padding: 4px 5px; font-size: 9.5px;
+}
+footer .dkz-bar-track.is-compact-icons [data-bar-icon] {
+  flex: 1 1 0; max-width: 56px; padding: 0 4px !important;
 }
 .dkz-bar-track.is-compact-icons [data-bar-icon] .dkz-bar-btn-ico { display: inline-block; }
 .dkz-bar-track.is-compact-icons [data-bar-icon] .dkz-bar-lbl { display: none; }
-footer .dkz-bar-track { flex: 1 1 auto; }
+footer .dkz-bar-track { flex: 1 1 auto; justify-content: space-between; }
+header .dkz-bar-track { justify-content: flex-end; }
+.dkz-bar-scroller.has-overflow .dkz-bar-track { justify-content: flex-start; }
 #dkzBarTooltip {
   position: fixed; z-index: 12000; display: none; pointer-events: none;
   max-width: 320px; padding: 8px 10px;
@@ -473,62 +505,62 @@ footer .dkz-bar-track { flex: 1 1 auto; }
     <div class="lt-emb" id="logoEmb"></div>
     <span class="lt-word">LΞΞ7<b>ΞÐ™</b></span>
   </div>
-  <span class="ver-tag">v1.33.7.009[beta] · R14-GOLD-2026-12-12</span>
-  <span class="lt-amp ok" id="wdAmpel"><i class="lt-led"></i><span data-i18n="wdActive">MOUSE 1:1 KERNEL WATCHDOG · SPI=[0,0,0]</span></span>
+  <span class="ver-tag" id="hdrVerTag" data-ver-full="v1.33.7.009[beta] · R14-GOLD-2026-12-12" data-ver-mid="v009 · R14" data-ver-short="v009">v1.33.7.009[beta] · R14-GOLD-2026-12-12</span>
+  <span class="lt-amp ok" id="wdAmpel" data-tip-title="MOUSE 1:1 KERNEL WATCHDOG" data-tip-desc="SPI=[0,0,0] Kernel-Lock überwacht die Mausbeschleunigung live."><i class="lt-led"></i><span data-i18n="wdActive">MOUSE 1:1 KERNEL WATCHDOG · SPI=[0,0,0]</span></span>
   <span class="brand-sub" data-i18n="brandSub">LΞΞ7ΞÐ™ | Eine DkZ™ Entwicklung.</span>
 
   <div class="hdr-right">
     <div class="dkz-bar-scroller" id="hdrBarScroller" data-fluid-bar="header">
       <button type="button" class="dkz-bar-arrow" data-scroll-dir="-1" aria-label="Links scrollen">‹</button>
       <div class="dkz-bar-track" id="hdrBarTrack">
-        <button class="lt-btn pri" id="btnTabletQr" data-bar-icon="1" data-tip-title="TABLET / QR &amp; LINK" data-tip-desc="Öffnet den Freigabe-Link &amp; Offline-QR-Code für Tablet/Smartphone." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="openTabletQrModal()">
+        <button class="lt-btn pri" id="btnTabletQr" data-bar-icon="1" data-bar-tier="1" data-tip-title="TABLET / QR &amp; LINK" data-tip-desc="Öffnet den Freigabe-Link &amp; Offline-QR-Code für Tablet/Smartphone." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="openTabletQrModal()">
           <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v7M14 20h4"/></svg>
-          <span class="dkz-bar-lbl">TABLET / QR &amp; LINK</span>
+          <span class="dkz-bar-lbl" data-full="TABLET / QR &amp; LINK" data-mid="QR / LINK">TABLET / QR &amp; LINK</span>
         </button>
-        <button class="lt-btn" id="btnCrosshairBoardTop" data-bar-icon="1" data-tip-title="5-SLOT START-CROSSHAIRS" data-tip-desc="Springt zum 5-Slot Crosshair-Board (Normal, ATTAX, Post-Shot, SPACE, Messer)." style="height:28px;padding:0 9px;font-size:10px;flex:none;box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent-ink)" onclick="scrollToCrosshairBoard()">
+        <button class="lt-btn" id="btnCrosshairBoardTop" data-bar-icon="1" data-bar-tier="1" data-tip-title="5-SLOT START-CROSSHAIRS" data-tip-desc="Springt zum 5-Slot Crosshair-Board (Normal, ATTAX, Post-Shot, SPACE, Messer)." style="height:28px;padding:0 9px;font-size:10px;flex:none;box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent-ink)" onclick="scrollToCrosshairBoard()">
           <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>
-          <span class="dkz-bar-lbl">◎ CROSSHAIRS</span>
+          <span class="dkz-bar-lbl" data-full="◎ CROSSHAIRS" data-mid="CROSSHAIRS">◎ CROSSHAIRS</span>
         </button>
-        <button class="lt-btn" id="btnBackupFixSuiteTop" data-bar-icon="1" data-tip-title="BACKUP &amp; FIX SUITE" data-tip-desc="Popup für [1]..[9] Backups, eigene MouseFixes &amp; eigene NetcodeFixes." style="height:28px;padding:0 9px;font-size:10px;flex:none;box-shadow:inset 0 0 0 1px var(--ok);color:var(--ok)" onclick="openBackupFixSuiteModal()">
+        <button class="lt-btn" id="btnBackupFixSuiteTop" data-bar-icon="1" data-bar-tier="1" data-tip-title="BACKUP &amp; FIX SUITE" data-tip-desc="Popup für [1]..[9] Backups, eigene MouseFixes &amp; eigene NetcodeFixes." style="height:28px;padding:0 9px;font-size:10px;flex:none;box-shadow:inset 0 0 0 1px var(--ok);color:var(--ok)" onclick="openBackupFixSuiteModal()">
           <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>
-          <span class="dkz-bar-lbl">⛨ BACKUP &amp; FIX</span>
+          <span class="dkz-bar-lbl" data-full="⛨ BACKUP &amp; FIX" data-mid="BACKUP">⛨ BACKUP &amp; FIX</span>
         </button>
-        <button class="lt-btn" id="btnLeetermWeb" data-bar-icon="1" data-tip-title="LEETERM[WEB]™* :1337" data-tip-desc="Öffnet das lokale Web-Terminal &amp; Duck-Search Portal auf Port 1337." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="window.leeted.openLeetermWeb('')">
+        <button class="lt-btn" id="btnLeetermWeb" data-bar-icon="1" data-bar-tier="2" data-tip-title="LEETERM[WEB]™* :1337" data-tip-desc="Öffnet das lokale Web-Terminal &amp; Duck-Search Portal auf Port 1337." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="window.leeted.openLeetermWeb('')">
           <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>
           <span class="dkz-bar-lbl">LEETERM[WEB]™* :1337</span>
         </button>
-        <button class="lt-btn" id="btnDiscordPip" data-bar-icon="1" data-tip-title="DISCORD PiP" data-tip-desc="Discord PiP WebApp (Always-On-Top · X minimiert nur in den Tray)." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="window.leeted.openDiscordPiP()">
+        <button class="lt-btn" id="btnDiscordPip" data-bar-icon="1" data-bar-tier="2" data-tip-title="DISCORD PiP" data-tip-desc="Discord PiP WebApp (Always-On-Top · X minimiert nur in den Tray)." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="window.leeted.openDiscordPiP()">
           <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12"/><path d="M7 20l4-3h8"/></svg>
           <span class="dkz-bar-lbl">DISCORD PiP</span>
         </button>
-        <button class="lt-btn" id="btnTs3Quick" data-bar-icon="1" data-tip-title="TS3 CLIENT" data-tip-desc="TeamSpeak 3 Client starten oder automatisch installieren." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="window.leeted.teamSpeakAction()">
+        <button class="lt-btn" id="btnTs3Quick" data-bar-icon="1" data-bar-tier="2" data-tip-title="TS3 CLIENT" data-tip-desc="TeamSpeak 3 Client starten oder automatisch installieren." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="window.leeted.teamSpeakAction()">
           <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><path d="M4 13a8 8 0 0116 0"/><rect x="3" y="13" width="4" height="6"/><rect x="17" y="13" width="4" height="6"/></svg>
           <span class="dkz-bar-lbl">TS3 CLIENT</span>
         </button>
-        <button class="lt-btn" id="btnServerPicker" data-bar-icon="1" data-tip-title="SERVER PICKER" data-tip-desc="CS2 Server Picker starten, um Matchmaking-Regionen zu steuern." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="window.leeted.openServerPicker()">
+        <button class="lt-btn" id="btnServerPicker" data-bar-icon="1" data-bar-tier="2" data-tip-title="SERVER PICKER" data-tip-desc="CS2 Server Picker starten, um Matchmaking-Regionen zu steuern." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="window.leeted.openServerPicker()">
           <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>
           <span class="dkz-bar-lbl">SERVER PICKER</span>
         </button>
-        <button class="lt-btn" id="btnSound" data-bar-icon="1" data-tip-title="M4A1-S TON" data-tip-desc="Schaltet die UI-Klick-Synthese (M4A1-S Silenced) ein oder aus." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="toggleSoundMode()">
+        <button class="lt-btn" id="btnSound" data-bar-icon="1" data-bar-tier="2" data-tip-title="M4A1-S TON" data-tip-desc="Schaltet die UI-Klick-Synthese (M4A1-S Silenced) ein oder aus." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="toggleSoundMode()">
           <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M16 9a4 4 0 010 6M19 6a8 8 0 010 12"/></svg>
           <span class="dkz-bar-lbl" id="lblSound">M4A1-S TON · AN</span>
         </button>
-        <button class="lt-btn" id="btnTour" data-bar-icon="1" data-tip-title="TOUR" data-tip-desc="Startet die geführte GuideSpotlight-Tour durch die Suite." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="startGuideTour()">
+        <button class="lt-btn" id="btnTour" data-bar-icon="1" data-bar-tier="2" data-tip-title="TOUR" data-tip-desc="Startet die geführte GuideSpotlight-Tour durch die Suite." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="startGuideTour()">
           <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 114.2 1.8L12 12.5V14M12 17h.01"/></svg>
           <span class="dkz-bar-lbl" data-i18n="btnTour">TOUR</span>
         </button>
         <div class="lt-seg" id="themeSeg" role="group" aria-label="Modus" style="flex:none">
-          <button data-th="dark" class="on" onclick="setTheme('dark')" data-i18n="thDark">Dunkel</button>
-          <button data-th="light" onclick="setTheme('light')" data-i18n="thLight">Hell</button>
-          <button data-th="matrix" onclick="setTheme('matrix')">Matrix</button>
+          <button data-th="dark" class="on" onclick="setTheme('dark')" data-i18n="thDark" data-full="Dunkel" data-short="D">Dunkel</button>
+          <button data-th="light" onclick="setTheme('light')" data-i18n="thLight" data-full="Hell" data-short="H">Hell</button>
+          <button data-th="matrix" onclick="setTheme('matrix')" data-full="Matrix" data-short="M">Matrix</button>
         </div>
         <div class="lt-seg" id="langSeg" role="group" aria-label="Sprache" style="flex:none">
           <button data-l="de" class="on" onclick="setLang('de')">DE</button>
           <button data-l="en" onclick="setLang('en')">EN</button>
         </div>
-        <button class="lt-btn" id="btnWinPin" data-bar-icon="1" data-tip-title="PIN · SAVE" data-tip-desc="Einstellungen dauerhaft über Neustarts hinweg speichern (Boot-Save)." style="height:28px;padding:0 8px;font-size:10px;flex:none;box-shadow:inset 0 0 0 1px var(--ok);color:var(--ok)" onclick="togglePinMode()">
+        <button class="lt-btn" id="btnWinPin" data-bar-icon="1" data-bar-tier="1" data-tip-title="PIN · SAVE" data-tip-desc="Einstellungen dauerhaft über Neustarts hinweg speichern (Boot-Save)." style="height:28px;padding:0 8px;font-size:10px;flex:none;box-shadow:inset 0 0 0 1px var(--ok);color:var(--ok)" onclick="togglePinMode()">
           <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><path d="M12 17v5M7 4h10l-1.5 6L18 14H6l2.5-4L7 4z"/></svg>
-          <span class="dkz-bar-lbl">PIN · SAVE</span>
+          <span class="dkz-bar-lbl" data-full="PIN · SAVE" data-mid="PIN">PIN · SAVE</span>
         </button>
       </div>
       <button type="button" class="dkz-bar-arrow" data-scroll-dir="1" aria-label="Rechts scrollen">›</button>
@@ -1018,46 +1050,46 @@ footer .dkz-bar-track { flex: 1 1 auto; }
   <div class="dkz-bar-scroller" id="footerBarScroller" data-fluid-bar="footer">
     <button type="button" class="dkz-bar-arrow" data-scroll-dir="-1" aria-label="Links scrollen">‹</button>
     <div class="dkz-bar-track" id="footerBarTrack">
-      <button class="lt-btn" id="bAnalyze" data-bar-icon="1" data-tip-title="NEU MESSEN" data-tip-desc="Analysiert alle Windows-, Maus-, Netcode- &amp; CS2-Checks live.">
+      <button class="lt-btn" id="bAnalyze" data-bar-icon="1" data-bar-tier="2" data-tip-title="NEU MESSEN" data-tip-desc="Analysiert alle Windows-, Maus-, Netcode- &amp; CS2-Checks live.">
         <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
         <span class="dkz-bar-lbl" data-i18n="analyze">Neu messen</span>
       </button>
-      <button class="lt-btn pri" id="bFix" disabled data-bar-icon="1" data-tip-title="EXPRESS FIX" data-tip-desc="Führt alle empfohlenen Standard-Optimierungen sofort aus.">
+      <button class="lt-btn pri" id="bFix" disabled data-bar-icon="1" data-bar-tier="1" data-tip-title="EXPRESS FIX" data-tip-desc="Führt alle empfohlenen Standard-Optimierungen sofort aus.">
         <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
         <span class="dkz-bar-lbl" data-i18n="fix">Express Fix</span>
       </button>
-      <button class="lt-btn" id="bCustom" disabled data-bar-icon="1" data-tip-title="BENUTZERDEFINIERT" data-tip-desc="Wendet exakt die ausgewählten Checks/Tweaks aus dem Board an.">
+      <button class="lt-btn" id="bCustom" disabled data-bar-icon="1" data-bar-tier="2" data-tip-title="BENUTZERDEFINIERT" data-tip-desc="Wendet exakt die ausgewählten Checks/Tweaks aus dem Board an.">
         <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg>
         <span class="dkz-bar-lbl" data-i18n="custom">Benutzerdefiniert</span>
       </button>
-      <button class="lt-btn" id="bPro" disabled data-bar-icon="1" data-tip-title="PRO-MODUS" data-tip-desc="Maximales Competitive-Tuning inkl. Kernel-, Mouse- &amp; Netcode-Lock.">
+      <button class="lt-btn" id="bPro" disabled data-bar-icon="1" data-bar-tier="2" data-tip-title="PRO-MODUS" data-tip-desc="Maximales Competitive-Tuning inkl. Kernel-, Mouse- &amp; Netcode-Lock.">
         <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1 3-6z"/></svg>
         <span class="dkz-bar-lbl" data-i18n="pro">Pro-Modus</span>
       </button>
       <span id="hint"></span>
-      <button class="lt-btn pri" id="bPureClean" data-bar-icon="1" data-tip-title="NUR CLEAN" data-tip-desc="RAM, Standby-List, GPU-Shader, Steam-Cache, Papierkorb &amp; TTL ohne Neustart bereinigen." style="background:var(--ok);color:#060608" onclick="startPureClean()">
+      <button class="lt-btn pri" id="bPureClean" data-bar-icon="1" data-bar-tier="1" data-tip-title="NUR CLEAN" data-tip-desc="RAM, Standby-List, GPU-Shader, Steam-Cache, Papierkorb &amp; TTL ohne Neustart bereinigen." style="background:var(--ok);color:#060608" onclick="startPureClean()">
         <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><path d="M4 20h16M7 20l2-10h6l2 10M10 10V4h4v6"/></svg>
-        <span class="dkz-bar-lbl" data-i18n="pureClean">Nur Clean (RAM / GPU / Steam / TTL)</span>
+        <span class="dkz-bar-lbl" data-i18n="pureClean" data-full="Nur Clean (RAM / GPU / Steam / TTL)" data-mid="Nur Clean">Nur Clean (RAM / GPU / Steam / TTL)</span>
       </button>
-      <button class="lt-btn" id="bCleanStart" data-bar-icon="1" data-tip-title="CLEAN &amp; CS2 START (730)" data-tip-desc="Führt Deep-Clean aus und startet CS2 (App 730) sauber." style="box-shadow:inset 0 0 0 1px var(--info);color:var(--info)" onclick="window.leeted.openDirect('clean_start_cs2')">
+      <button class="lt-btn" id="bCleanStart" data-bar-icon="1" data-bar-tier="1" data-tip-title="CLEAN &amp; CS2 START (730)" data-tip-desc="Führt Deep-Clean aus und startet CS2 (App 730) sauber." style="box-shadow:inset 0 0 0 1px var(--info);color:var(--info)" onclick="window.leeted.openDirect('clean_start_cs2')">
         <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"/></svg>
-        <span class="dkz-bar-lbl" data-i18n="cleanStart">Clean &amp; CS2 Start (730)</span>
+        <span class="dkz-bar-lbl" data-i18n="cleanStart" data-full="Clean &amp; CS2 Start (730)" data-mid="Clean + CS2">Clean &amp; CS2 Start (730)</span>
       </button>
-      <button class="lt-btn" id="bNpiOpen" data-bar-icon="1" data-tip-title="NVIDIA INSPECTOR (BIG CLAN)" data-tip-desc="Öffnet NVIDIA Profile Inspector &amp; wendet BIG Clan / 999 FPS Profil an." style="box-shadow:inset 0 0 0 1px var(--ok);color:var(--ok)" onclick="window.leeted.run('npi_open')">
+      <button class="lt-btn" id="bNpiOpen" data-bar-icon="1" data-bar-tier="2" data-tip-title="NVIDIA INSPECTOR (BIG CLAN)" data-tip-desc="Öffnet NVIDIA Profile Inspector &amp; wendet BIG Clan / 999 FPS Profil an." style="box-shadow:inset 0 0 0 1px var(--ok);color:var(--ok)" onclick="window.leeted.run('npi_open')">
         <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/><circle cx="12" cy="12" r="3"/></svg>
         <span class="dkz-bar-lbl">NVIDIA Inspector (BIG Clan)</span>
       </button>
-      <button class="lt-btn" id="bGameMode" data-bar-icon="1" data-tip-title="GAME MODE" data-tip-desc="Explorer &amp; Browser isolieren (Whitelist geschützt) + GridStack Overlay." style="box-shadow:inset 0 0 0 1px var(--warn);color:var(--warn)" onclick="window.leeted.gameMode(true, false)">
+      <button class="lt-btn" id="bGameMode" data-bar-icon="1" data-bar-tier="1" data-tip-title="GAME MODE" data-tip-desc="Explorer &amp; Browser isolieren (Whitelist geschützt) + GridStack Overlay." style="box-shadow:inset 0 0 0 1px var(--warn);color:var(--warn)" onclick="window.leeted.gameMode(true, false)">
         <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="3"/><path d="M6 12h4M8 10v4M16 11h.01M18 13h.01"/></svg>
-        <span class="dkz-bar-lbl">GAME MODE</span>
+        <span class="dkz-bar-lbl" data-full="GAME MODE" data-mid="GAME MODE">GAME MODE</span>
       </button>
-      <button class="lt-btn pri" id="bGameModeCs2" data-bar-icon="1" data-tip-title="GAME MODE + CS2 (730)" data-tip-desc="Clean-Start App 730 + Explorer/Browser Isolation." onclick="window.leeted.gameMode(true, true)">
+      <button class="lt-btn pri" id="bGameModeCs2" data-bar-icon="1" data-bar-tier="1" data-tip-title="GAME MODE + CS2 (730)" data-tip-desc="Clean-Start App 730 + Explorer/Browser Isolation." onclick="window.leeted.gameMode(true, true)">
         <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><path d="M4 12h12M12 6l6 6-6 6M20 5v14"/></svg>
-        <span class="dkz-bar-lbl">GAME MODE + CS2 (730)</span>
+        <span class="dkz-bar-lbl" data-full="GAME MODE + CS2 (730)" data-mid="GM + CS2">GAME MODE + CS2 (730)</span>
       </button>
-      <button class="lt-btn pri" id="bReboot" data-bar-icon="1" data-tip-title="PRO-REBOOT" data-tip-desc="Speichert alles und startet das System sauber im Gaming-Stand neu." onclick="window.leeted.openDirect('pro_reboot')">
+      <button class="lt-btn pri" id="bReboot" data-bar-icon="1" data-bar-tier="1" data-tip-title="PRO-REBOOT" data-tip-desc="Speichert alles und startet das System sauber im Gaming-Stand neu." onclick="window.leeted.openDirect('pro_reboot')">
         <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><path d="M12 3v8M7 5.5a8 8 0 1010 0"/></svg>
-        <span class="dkz-bar-lbl" data-i18n="proReboot">Pro-Reboot</span>
+        <span class="dkz-bar-lbl" data-i18n="proReboot" data-full="Pro-Reboot" data-mid="Reboot">Pro-Reboot</span>
       </button>
     </div>
     <button type="button" class="dkz-bar-arrow" data-scroll-dir="1" aria-label="Rechts scrollen">›</button>
@@ -1355,6 +1387,7 @@ function toggleSoundMode() {
   $('lblSound').textContent = soundEnabled
     ? (L === 'de' ? 'M4A1-S TON · AN' : 'M4A1-S SFX · ON')
     : (L === 'de' ? 'M4A1-S TON · AUS' : 'M4A1-S SFX · OFF');
+  if (window.dkzRefreshFluidBars) window.dkzRefreshFluidBars();
   if (soundEnabled) playSfx('ok');
 }
 
@@ -1905,6 +1938,7 @@ function applyLang() {
   renderDirectTiles();
   if (lastToolsList.length) renderTools(lastToolsList);
   if (lastSysInfo) renderSysTable(lastSysInfo);
+  if (window.dkzRefreshFluidBars) window.dkzRefreshFluidBars();
 }
 
 /* 4 SVG-Ringanzeigen in der linken Spalte rendern */
@@ -3451,10 +3485,15 @@ function dkzEsc(v) {
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-/* --- 1. Fluid Resolution-/DPI-unabhaengige Leisten (ResizeObserver + SVG Collapse + Scroll + Tooltip) --- */
+/* --- 1. 4-Stufen Progressive Dynamic Leisten (Resolution-/DPI-unabhaengig, 0 Oscillation) --- */
 (function initFluidBars() {
   const tip = $('dkzBarTooltip');
   const scrollers = Array.from(document.querySelectorAll('.dkz-bar-scroller'));
+  const verTag = $('hdrVerTag');
+  const wdAmpel = $('wdAmpel');
+  const hintEl = $('hint');
+  const themeBtns = Array.from(document.querySelectorAll('#themeSeg button[data-short]'));
+  let barRaf = 0;
 
   function showTipFor(el) {
     if (!tip || !el) return;
@@ -3476,23 +3515,118 @@ function dkzEsc(v) {
   }
   function hideTip() { if (tip) tip.style.display = 'none'; }
 
+  function applyStageLabels(host, stage) {
+    const isHdr = host.tagName === 'HEADER';
+    if (isHdr) {
+      if (verTag) {
+        verTag.textContent = stage === 0
+          ? (verTag.getAttribute('data-ver-full') || verTag.textContent)
+          : (stage === 1 ? (verTag.getAttribute('data-ver-mid') || 'v009 · R14') : (verTag.getAttribute('data-ver-short') || 'v009'));
+      }
+      themeBtns.forEach((b) => {
+        if (stage >= 2) b.textContent = b.getAttribute('data-short') || b.textContent;
+        else {
+          const full = (b.dataset.th === 'dark' ? (L === 'en' ? 'Dark' : 'Dunkel') : b.dataset.th === 'light' ? (L === 'en' ? 'Light' : 'Hell') : 'Matrix');
+          b.textContent = b.getAttribute('data-full') ? full : b.textContent;
+        }
+      });
+    }
+    host.querySelectorAll('.dkz-bar-lbl[data-mid]').forEach((lbl) => {
+      if (!lbl.dataset.orig) lbl.dataset.orig = lbl.textContent;
+      if (stage === 0) {
+        lbl.textContent = lbl.getAttribute('data-full') && L === 'de' ? lbl.getAttribute('data-full') : (lbl.dataset.orig || lbl.textContent);
+      } else if (stage === 1) {
+        lbl.textContent = lbl.getAttribute('data-mid') || lbl.textContent;
+      }
+    });
+  }
+
+  function measureNaturalTrackWidth(track) {
+    let total = 0;
+    let vis = 0;
+    const csTrack = getComputedStyle(track);
+    const gap = parseFloat(csTrack.columnGap || csTrack.gap) || 5;
+    const padL = parseFloat(csTrack.paddingLeft) || 0;
+    const padR = parseFloat(csTrack.paddingRight) || 0;
+    for (const ch of track.children) {
+      if (ch.id === 'hint') continue;
+      const cs = getComputedStyle(ch);
+      if (cs.display === 'none') continue;
+      total += ch.getBoundingClientRect().width;
+      vis++;
+    }
+    return Math.ceil(total + padL + padR + Math.max(0, vis - 1) * gap);
+  }
+
   function updateOneScroller(sc) {
     const track = sc.querySelector('.dkz-bar-track');
-    if (!track) return;
-    const avail = sc.clientWidth;
-    if (avail <= 0) return;
-    track.classList.remove('is-compact-icons');
+    const host = sc.closest('header, footer');
+    if (!track || !host) return;
+    const isHdr = host.tagName === 'HEADER';
+
+    // Reset to Stage 0 to measure exact natural fit
+    host.classList.remove('bar-stage-1', 'bar-stage-2', 'bar-stage-3');
+    track.classList.remove('is-tier2-icons', 'is-compact-icons');
     sc.classList.remove('has-overflow');
-    const naturalNeed = track.scrollWidth;
-    if (naturalNeed > avail - 2) {
-      track.classList.add('is-compact-icons');
+    if (hintEl && !isHdr) hintEl.classList.add('is-hidden');
+    applyStageLabels(host, 0);
+
+    // Prevent .brand-sub from starving Full HD / wide bars prematurely
+    if (isHdr && window.innerWidth < 1820) {
+      host.classList.add('bar-stage-1');
     }
-    const stillOver = track.scrollWidth > track.clientWidth + 2;
-    sc.classList.toggle('has-overflow', stillOver);
+
+    let avail = sc.clientWidth;
+    let need = measureNaturalTrackWidth(track);
+    let chosenStage = 0;
+
+    if (need <= avail - 2 && !(isHdr && window.innerWidth < 1820)) {
+      chosenStage = 0;
+      host.classList.remove('bar-stage-1');
+      if (!isHdr && hintEl) {
+        hintEl.classList.toggle('is-hidden', (avail - need) < 140);
+      }
+    } else {
+      // Stage 1: Tier-2 -> SVG icons, Tier-1 (Game Mode / Reboot / Backups / Crosshairs) -> compact readable labels
+      host.classList.add('bar-stage-1');
+      track.classList.add('is-tier2-icons');
+      applyStageLabels(host, 1);
+      avail = sc.clientWidth;
+      need = measureNaturalTrackWidth(track);
+      if (need <= avail - 2) {
+        chosenStage = 1;
+      } else {
+        // Stage 2: All [data-bar-icon] -> crisp SVG icons + ultra-compact left badges & D/H/M theme seg
+        host.classList.remove('bar-stage-1');
+        host.classList.add('bar-stage-2');
+        track.classList.remove('is-tier2-icons');
+        track.classList.add('is-compact-icons');
+        applyStageLabels(host, 2);
+        avail = sc.clientWidth;
+        need = measureNaturalTrackWidth(track);
+        if (need <= avail - 1) {
+          chosenStage = 2;
+        } else {
+          // Stage 3: Ultra-narrow -> show scroll arrows
+          chosenStage = 3;
+          host.classList.add('bar-stage-3');
+          sc.classList.add('has-overflow');
+        }
+      }
+    }
+    sc.setAttribute('data-bar-stage', String(chosenStage));
+    host.setAttribute('data-bar-stage', String(chosenStage));
   }
 
   function updateAllBars() {
     scrollers.forEach(updateOneScroller);
+  }
+  function scheduleUpdate() {
+    if (barRaf) cancelAnimationFrame(barRaf);
+    barRaf = requestAnimationFrame(() => {
+      barRaf = 0;
+      updateAllBars();
+    });
   }
 
   scrollers.forEach((sc) => {
@@ -3517,16 +3651,22 @@ function dkzEsc(v) {
       btn.addEventListener('blur', hideTip);
     });
   });
+  if (wdAmpel) {
+    wdAmpel.addEventListener('mouseenter', () => showTipFor(wdAmpel));
+    wdAmpel.addEventListener('mouseleave', hideTip);
+  }
 
   if (typeof ResizeObserver === 'function') {
-    const ro = new ResizeObserver(() => requestAnimationFrame(updateAllBars));
+    const ro = new ResizeObserver(scheduleUpdate);
+    ro.observe(document.documentElement);
     scrollers.forEach((sc) => {
-      if (sc.parentElement) ro.observe(sc.parentElement);
-      ro.observe(sc);
+      const host = sc.closest('header, footer');
+      if (host) ro.observe(host);
     });
   }
-  window.addEventListener('resize', () => requestAnimationFrame(updateAllBars));
-  if (window.visualViewport) window.visualViewport.addEventListener('resize', () => requestAnimationFrame(updateAllBars));
+  window.addEventListener('resize', scheduleUpdate);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', scheduleUpdate);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleUpdate);
   window.dkzRefreshFluidBars = updateAllBars;
   setTimeout(updateAllBars, 80);
   setTimeout(updateAllBars, 450);
