@@ -6,7 +6,7 @@
 #    werden automatisch erkannt und im UI ausgegraut (UNSUITABLE) dargestellt!
 # ============================================================
 param(
-  [ValidateSet("analyze","sysinfo","fix","pro","custom","pure_clean","mouse_watchdog","rate_live","tick_ragdoll_set","ttl_calibrate","ttl_set","threads_set","pin_set","install_tool","video_launch_set","ttl_clean_pref","gamemode_on","gamemode_off","teamspeak_action","npi_apply","npi_open","reset_defaults")][string]$Mode = "analyze",
+  [ValidateSet("analyze","sysinfo","fix","pro","custom","pure_clean","mouse_watchdog","rate_live","tick_ragdoll_set","ttl_calibrate","ttl_set","threads_set","pin_set","install_tool","video_launch_set","ttl_clean_pref","gamemode_on","gamemode_off","teamspeak_action","npi_apply","npi_open","reset_defaults","r12_tweaks")][string]$Mode = "analyze",
   [string]$Include = "",
   [ValidateSet("LOW","MID","HIGH","LAN","ULTRA","")][string]$Rate = "",
   [int]$CustomTTL = 0,
@@ -579,10 +579,10 @@ function Sync-Cs2RateAndProConvars([int]$rateVal, [string]$rateName) {
       $v = $v -replace '"setting\.videocfg_fsr_detail"\s+"[0-9\-]+"', '"setting.videocfg_fsr_detail"		"0"'
       $v = $v -replace '"setting\.mat_vsync"\s+"[0-9\-]+"', '"setting.mat_vsync"		"0"'
     } elseif ($optVidPreset -eq "LEETED") {
-      # LEETED VIDEO PROFILE (1:1 wie im Foto: CMAA2, Schatten Sehr Hoch, Alle Schatten, Modell/Textur Hoch, Trilinear, Shader Niedrig, Partikel Niedrig, AO Mittel, Parallax Aktiviert, HDR Qualität, FSR Deaktiviert)
+      # LEETED VIDEO PROFILE (v1.33.7.009: CMAA2, Schatten HOCH [2], Alle Schatten, Modell/Textur Hoch, Trilinear, Shader Niedrig, Partikel Niedrig, AO Mittel, Parallax Aktiviert, HDR Qualität, FSR Deaktiviert)
       $v = $v -replace '"setting\.msaa_samples"\s+"[0-9\-]+"', '"setting.msaa_samples"		"0"'
       $v = $v -replace '"setting\.r_csgo_cmaa_enable"\s+"[0-9\-]+"', '"setting.r_csgo_cmaa_enable"		"1"'
-      $v = $v -replace '"setting\.videocfg_shadow_quality"\s+"[0-9\-]+"', '"setting.videocfg_shadow_quality"		"3"'
+      $v = $v -replace '"setting\.videocfg_shadow_quality"\s+"[0-9\-]+"', '"setting.videocfg_shadow_quality"		"2"'
       $v = $v -replace '"setting\.videocfg_dynamic_shadows"\s+"[0-9\-]+"', '"setting.videocfg_dynamic_shadows"		"1"'
       $v = $v -replace '"setting\.videocfg_texture_detail"\s+"[0-9\-]+"', '"setting.videocfg_texture_detail"		"2"'
       $v = $v -replace '"setting\.r_texturefilteringquality"\s+"[0-9\-]+"', '"setting.r_texturefilteringquality"		"1"'
@@ -2140,3 +2140,67 @@ if ($Mode -in @("fix","pro","custom")) {
 }
 Emit @{ type="done"; mode=$Mode }
 
+# ==============================================================================
+# v1.33.7.009[beta]: REINTEGRIERTE R12 / v1.01.1_13 WINDOWS-TWEAKS
+#   - Standard AKTIV   : mmcss_sfio_gamedvr (SFIO Priority=High, AppCaptureEnabled=0, UseNexusForGameBarEnabled=0)
+#   - OPTIONAL/SITUATIV: dwm_mpo_overlay, nic_offload_lan (nur Ethernet), kernel_timer_irq8, telemetry_cortana_off
+# ==============================================================================
+function Invoke-R12Tweaks([string]$ApplyOptional = '') {
+  # 1. [AKTIV] MMCSS SFIO Priority + GameDVR/GameBar Capture OFF
+  try {
+    $mg = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games"
+    if (Test-Path $mg) { Set-ItemProperty -Path $mg -Name "SFIO Priority" -Value "High" -Force }
+    $gdvr = "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\GameDVR"
+    if (-not (Test-Path $gdvr)) { New-Item -Path $gdvr -Force | Out-Null }
+    Set-ItemProperty -Path $gdvr -Name "AppCaptureEnabled" -Value 0 -Type DWord -Force
+    $gb = "HKCU:\SOFTWARE\Microsoft\GameBar"
+    if (Test-Path $gb) { Set-ItemProperty -Path $gb -Name "UseNexusForGameBarEnabled" -Value 0 -Type DWord -Force }
+  } catch {}
+
+  $optList = @($ApplyOptional -split ',' | ForEach-Object { $_.Trim().ToLowerInvariant() } | Where-Object { $_ })
+  # 2. [OPTIONAL/SITUATIV] DWM MPO Overlay Disable (Multi-Monitor / Alt-Tab Micro-Stutter Fix)
+  if ($optList -contains 'dwm_mpo_overlay' -or $optList -contains 'all_optional') {
+    try {
+      $dwm = "HKLM:\SOFTWARE\Microsoft\Windows\Dwm"
+      if (-not (Test-Path $dwm)) { New-Item -Path $dwm -Force | Out-Null }
+      Set-ItemProperty -Path $dwm -Name "OverlayTestMode" -Value 5 -Type DWord -Force
+    } catch {}
+  }
+  # 3. [OPTIONAL/SITUATIV] Ethernet/LAN Offload Disable (RSC/LSO/EEE/FlowControl — ueberspringt WLAN/LTE)
+  if ($optList -contains 'nic_offload_lan' -or $optList -contains 'all_optional') {
+    try {
+      Get-NetAdapter -Physical | Where-Object { $_.Status -eq 'Up' -and $_.NdisPhysicalMedium -eq '802.3' } | ForEach-Object {
+        Disable-NetAdapterRsc -Name $_.Name -IPv4 -IPv6 -Confirm:$false -ErrorAction SilentlyContinue
+        Disable-NetAdapterLso -Name $_.Name -IPv4 -IPv6 -Confirm:$false -ErrorAction SilentlyContinue
+        Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword "*EEE" -RegistryValue 0 -ErrorAction SilentlyContinue
+        Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword "*FlowControl" -RegistryValue 0 -ErrorAction SilentlyContinue
+      }
+    } catch {}
+  }
+  # 4. [OPTIONAL/SITUATIV] Kernel Timer & IRQ8 Precision
+  if ($optList -contains 'kernel_timer_irq8' -or $optList -contains 'all_optional') {
+    try {
+      $sk = "HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\kernel"
+      if (Test-Path $sk) { Set-ItemProperty -Path $sk -Name "SerializeTimerExpiration" -Value 0 -Type DWord -Force }
+      $pc = "HKLM:\SYSTEM\CurrentControlSet\Control\PriorityControl"
+      if (Test-Path $pc) { Set-ItemProperty -Path $pc -Name "IRQ8Priority" -Value 1 -Type DWord -Force }
+    } catch {}
+  }
+  # 5. [OPTIONAL] Telemetry & Cortana Policies OFF
+  if ($optList -contains 'telemetry_cortana_off' -or $optList -contains 'all_optional') {
+    try {
+      $dc = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection"
+      if (-not (Test-Path $dc)) { New-Item -Path $dc -Force | Out-Null }
+      Set-ItemProperty -Path $dc -Name "AllowTelemetry" -Value 0 -Type DWord -Force
+      $ws = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search"
+      if (-not (Test-Path $ws)) { New-Item -Path $ws -Force | Out-Null }
+      Set-ItemProperty -Path $ws -Name "AllowCortana" -Value 0 -Type DWord -Force
+    } catch {}
+  }
+}
+if ($Mode -eq "r12_tweaks") {
+  Invoke-R12Tweaks -ApplyOptional $Include
+  Emit @{ type="r12_tweaks_done"; ok=$true; optional=$Include }
+} elseif ($Mode -in @("fix","pro","pure_clean")) {
+  Invoke-R12Tweaks -ApplyOptional $Include
+}

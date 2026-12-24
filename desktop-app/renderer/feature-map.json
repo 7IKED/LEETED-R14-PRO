@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.33.7.008",
+  "schemaVersion": "1.33.7.009",
   "engineBaseline": "R14-GOLD-2026-12-12",
   "maxDepth": 5,
   "configFile": "cfg/user/user_options.cfg",
@@ -8,8 +8,8 @@
     {
       "id": "v008_new",
       "alias": "opt_preset_v008_new",
-      "titleDe": "ALLE NEU (v1.33.7.008 START-STD)",
-      "titleEn": "ALL NEW (v1.33.7.008 DEFAULT)",
+      "titleDe": "ALLE NEU (v1.33.7.009 START-STD)",
+      "titleEn": "ALL NEW (v1.33.7.009 DEFAULT)",
       "options": {
         "opt_attax": 1,
         "opt_attax_chain": 1,
@@ -26,6 +26,7 @@
         "opt_e_flash_decoy": 1,
         "opt_sub_e_hold_flash": 1,
         "opt_sub_e_rel_decoy": 1,
+        "opt_sneak_space_info": 1,
         "opt_extra_tick": 1,
         "opt_ragdolls_kills": 1
       }
@@ -95,12 +96,12 @@
         },
         {
           "id": "postshot_cross",
-          "titleDe": "Post-Shot Crosshair (CSH8ze...)",
-          "titleEn": "Post-Shot Crosshair (CSH8ze...)",
+          "titleDe": "Post-Shot Crosshair (Hellneon-Gruen #b6ff00)",
+          "titleEn": "Post-Shot Crosshair (Bright Neon Green #b6ff00)",
           "optPrefix": "opt_postshot_cross",
           "values": [0, 1],
           "defaultVal": 1,
-          "descDe": "Nach MOUSE1-Release bleibt CSH8zeBWBNJswKDHBkprsDzuiYrYLqixknA83HG2tS724T aktiv bis SPACE, Q oder W gedrueckt wird; _0 stellt sofort cm_idle her."
+          "descDe": "Nach MOUSE1-Release bleibt der hellneon-gruene Kreis (182,255,0) aktiv bis SPACE, Q oder W gedrueckt wird; _0 stellt sofort cm_idle her."
         }
       ]
     },
@@ -115,12 +116,12 @@
       "subfunctions": [
         {
           "id": "space_move_cross",
-          "titleDe": "SPACE Move-Crosshair (CSOBVA...)",
-          "titleEn": "SPACE Move Crosshair (CSOBVA...)",
+          "titleDe": "SPACE Move-Crosshair (Roter Kreis 255,0,0)",
+          "titleEn": "SPACE Move Crosshair (Red Circle 255,0,0)",
           "optPrefix": "opt_sub_space_cross",
           "values": [0, 1],
           "defaultVal": 1,
-          "descDe": "1 = aktiviert CSOBVAa3zJrthBE9S3RQCeRrQ7RjoOAoD55HMs9iJUsfLW waehrend SPACE und stellt bei Release cm_idle (oder Knife ATTAX) her."
+          "descDe": "1 = aktiviert den roten Kreis (style 1, 255,0,0, gap 4) waehrend SPACE (0.405) und stellt bei Release cm_idle (oder Knife T-Balken) her."
         },
         {
           "id": "space_sens_master",
@@ -162,12 +163,12 @@
         },
         {
           "id": "knife_attax_cross",
-          "titleDe": "Messer ATTAX-Crosshair",
-          "titleEn": "Knife ATTAX Crosshair",
+          "titleDe": "Messer T-Balken Crosshair (oben abgeschnitten)",
+          "titleEn": "Knife T-Bar Crosshair (top cut off)",
           "optPrefix": "opt_sub_knife_cross",
           "values": [0, 1],
           "defaultVal": 1,
-          "descDe": "Aktiviert das aktuelle ATTAX-Crosshair im Messer-Modus (Exit stellt 0.33 + cm_idle wieder her)."
+          "descDe": "Aktiviert das riesige T-Balken-Crosshair (cl_crosshair_t 1, len 255, gap -4) im Messer-Modus (Q+E & Q+SPACE; Exit stellt 0.33 + cm_idle her)."
         }
       ]
     },
@@ -247,6 +248,15 @@
       "defaultVal": 1,
       "descDe": "Freihand-Schleichen auf Depth <= 5: aktiviert per SPACE+2xSHIFT oder ALT+SHIFT, beendet per Schuss, naechstem SPACE oder SHIFT.",
       "subfunctions": [
+        {
+          "id": "sneak_space_info",
+          "titleDe": "Schleichen + SPACE: Bomb-in-Smoke Info + Radarzoom",
+          "titleEn": "Sneak + SPACE: Bomb-in-Smoke Info + Radar Zoom",
+          "optPrefix": "opt_sneak_space_info",
+          "values": [0, 1],
+          "defaultVal": 1,
+          "descDe": "1 = beim Halten von Schleichen + SPACE werden gameinstructor_enable, cl_autohelp, +cl_show_team_equipment und +radarzoom aktiviert und beim Loslassen sauber beendet."
+        },
         {
           "id": "move_volume",
           "titleDe": "Schritt-Audio-Boost beim Ducken/Schleichen",

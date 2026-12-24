@@ -329,6 +329,63 @@ function New-MouseFixPackage([string]$RawName) {
   return $dir
 }
 
+
+function New-NetcodeFixPackage([string]$RawName) {
+  $safe = ($RawName -replace '[^A-Za-z0-9_\-]', '_')
+  if (-not $safe) { $safe = 'LEETED_Net_Custom' }
+  $fixDir = Join-Path $BaseDir ("NetcodeFix_" + $safe)
+  New-Item -ItemType Directory -Path $fixDir -Force | Out-Null
+
+  $leetedReg = Get-ItemProperty 'HKCU:\Software\LEETED\Netcode' -ErrorAction SilentlyContinue
+  $mmcss = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile' -ErrorAction SilentlyContinue
+  $afd   = Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\AFD\Parameters' -ErrorAction SilentlyContinue
+  $tcp   = Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters' -ErrorAction SilentlyContinue
+
+  $mtu   = if ($leetedReg -and $leetedReg.TargetMtu) { [int]$leetedReg.TargetMtu } else { 1420 }
+  $ttl   = if ($leetedReg -and $leetedReg.CustomTTL) { [int]$leetedReg.CustomTTL } else { 58 }
+  $rate  = if ($leetedReg -and $leetedReg.RateValue) { [int]$leetedReg.RateValue } else { 393216 }
+  $tick  = if ($leetedReg -and $null -ne $leetedReg.Cs2ExtraTick) { [int]$leetedReg.Cs2ExtraTick } else { 1 }
+  $rcv   = if ($afd -and $afd.DefaultReceiveWindow) { [int]$afd.DefaultReceiveWindow } else { 131072 }
+  $snd   = if ($afd -and $afd.DefaultSendWindow) { [int]$afd.DefaultSendWindow } else { 131072 }
+  $throt = if ($mmcss -and $null -ne $mmcss.NetworkThrottlingIndex) { [uint32]$mmcss.NetworkThrottlingIndex } else { 10 }
+  $defTtl = if ($tcp -and $tcp.DefaultTTL) { [int]$tcp.DefaultTTL } else { $ttl }
+
+  $werte = @(
+    "=== NETCODEFIX `"$safe`" ===",
+    "Erstellt: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')",
+    "TargetMtu = $mtu",
+    "DefaultTTL = $defTtl",
+    "AFD_ReceiveWindow = $rcv",
+    "AFD_SendWindow = $snd",
+    "NetworkThrottlingIndex = $throt",
+    "CS2_Rate = $rate",
+    "CS2_ExtraTick = $tick"
+  ) -join "`r`n"
+  Write-TextUtf8NoBomCrlf (Join-Path $fixDir 'Werte.txt') $werte
+
+  $bat = @(
+    "@echo off",
+    "title NetcodeFix `"$safe`" - LEETED",
+    "net session >nul 2>&1",
+    "if %errorLevel% neq 0 ( echo Bitte als Administrator ausfuehren! & pause & exit /b 1 )",
+    "echo [*] Wende NetcodeFix `"$safe`" an (MTU=$mtu TTL=$defTtl AFD=$rcv/$snd Throt=$throt Rate=$rate Tick=$tick)...",
+    "reg add `"HKLM\SYSTEM\CurrentControlSet\Services\AFD\Parameters`" /v DefaultReceiveWindow /t REG_DWORD /d $rcv /f",
+    "reg add `"HKLM\SYSTEM\CurrentControlSet\Services\AFD\Parameters`" /v DefaultSendWindow /t REG_DWORD /d $snd /f",
+    "reg add `"HKLM\SYSTEM\CurrentControlSet\Services\AFD\Parameters`" /v FastSendDatagramThreshold /t REG_DWORD /d $mtu /f",
+    "reg add `"HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters`" /v DefaultTTL /t REG_DWORD /d $defTtl /f",
+    "reg add `"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile`" /v NetworkThrottlingIndex /t REG_DWORD /d $throt /f",
+    "reg add `"HKCU\Software\LEETED\Netcode`" /v TargetMtu /t REG_DWORD /d $mtu /f",
+    "reg add `"HKCU\Software\LEETED\Netcode`" /v CustomTTL /t REG_DWORD /d $defTtl /f",
+    "reg add `"HKCU\Software\LEETED\Netcode`" /v RateValue /t REG_DWORD /d $rate /f",
+    "reg add `"HKCU\Software\LEETED\Netcode`" /v Cs2ExtraTick /t REG_DWORD /d $tick /f",
+    "ipconfig /flushdns >nul 2>&1",
+    "echo [OK] NetcodeFix `"$safe`" angewendet!",
+    "pause"
+  ) -join "`r`n"
+  Write-TextUtf8NoBomCrlf (Join-Path $fixDir ("Apply_" + $safe + ".bat")) $bat
+  return $safe
+}
+
 function Get-VaultSummary([string]$ModeUsed, [string[]]$AreasDone, [System.Collections.Generic.List[string]]$Warnings, [string]$FixCreated) {
   Ensure-VaultStructure
   $snaps = @(Get-ChildItem -Path $SnapRoot -Directory -ErrorAction SilentlyContinue | Sort-Object Name -Descending)
@@ -341,6 +398,7 @@ function Get-VaultSummary([string]$ModeUsed, [string[]]$AreasDone, [System.Colle
   } catch {}
   $sizeMb = [math]::Round($bytes / 1MB, 2)
   $fixes = @(Get-ChildItem -Path $BaseDir -Directory -Filter 'MouseFix_*' -ErrorAction SilentlyContinue | Sort-Object Name | ForEach-Object { $_.Name -replace '^MouseFix_', '' })
+  $netFixes = @(Get-ChildItem -Path $BaseDir -Directory -Filter 'NetcodeFix_*' -ErrorAction SilentlyContinue | Sort-Object Name | ForEach-Object { $_.Name -replace '^NetcodeFix_', '' })
 
   $out = [ordered]@{
     type             = 'backup_result'
@@ -351,6 +409,7 @@ function Get-VaultSummary([string]$ModeUsed, [string[]]$AreasDone, [System.Colle
     snapshotCount    = $snaps.Count
     totalSizeMb      = $sizeMb
     mouseFixes       = $fixes
+    netcodeFixes     = $netFixes
     restoreBatExists = (Test-Path $RestoreBat)
     lastBackupTime   = $lastTime
   }
@@ -407,6 +466,25 @@ switch ($modeKey) {
   'mousefix' {
     $fixCreated = New-MouseFixPackage -RawName $FixName
     Write-Output (Get-VaultSummary -ModeUsed 'mousefix' -AreasDone @() -Warnings $warnings -FixCreated $fixCreated)
+    exit 0
+  }
+  'netcodefix' {
+    $fixCreated = New-NetcodeFixPackage -RawName $FixName
+    Write-Output (Get-VaultSummary -ModeUsed 'netcodefix' -AreasDone @() -Warnings $warnings -FixCreated $fixCreated)
+    exit 0
+  }
+  'apply_mousefix' {
+    $safe = ($FixName -replace '[^A-Za-z0-9_\-]', '_')
+    $bat = Join-Path $BaseDir ("MouseFix_" + $safe + "\Apply_" + $safe + ".bat")
+    if (Test-Path $bat) { Start-Process 'cmd.exe' -ArgumentList "/c `"`"$bat`"`"" -Verb RunAs } else { $warnings.Add("MouseFix nicht gefunden: $bat") }
+    Write-Output (Get-VaultSummary -ModeUsed 'apply_mousefix' -AreasDone @() -Warnings $warnings -FixCreated $safe)
+    exit 0
+  }
+  'apply_netcodefix' {
+    $safe = ($FixName -replace '[^A-Za-z0-9_\-]', '_')
+    $bat = Join-Path $BaseDir ("NetcodeFix_" + $safe + "\Apply_" + $safe + ".bat")
+    if (Test-Path $bat) { Start-Process 'cmd.exe' -ArgumentList "/c `"`"$bat`"`"" -Verb RunAs } else { $warnings.Add("NetcodeFix nicht gefunden: $bat") }
+    Write-Output (Get-VaultSummary -ModeUsed 'apply_netcodefix' -AreasDone @() -Warnings $warnings -FixCreated $safe)
     exit 0
   }
   'gen_restore' {

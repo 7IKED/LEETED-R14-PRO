@@ -10,13 +10,17 @@ const { execFile, spawn } = require('child_process');
 const PORT = 1337;
 const HOST = '0.0.0.0';
 const BRAND_LOGO = 'LΞΞ7ΞÐ™';
-const VERSION = 'v1.33.7.008[beta]';
-const RELEASE_TARGET = 'v1.33.7.008[beta] · R14-GOLD-2026-12-12';
+const VERSION = 'v1.33.7.009[beta]';
+const RELEASE_TARGET = 'v1.33.7.009[beta] · R14-GOLD-2026-12-12';
 
 const CSGO_CFG_DIR = 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg';
 const USER_OPTIONS_CFG = path.join(CSGO_CFG_DIR, 'user', 'user_options.cfg');
 const STAGING_CFG_DIR = 'C:\\DEVKiTZ\\01_PROJECTS\\LEETED_R14_STAGING\\cfg';
 const STAGING_USER_OPTIONS_CFG = path.join(STAGING_CFG_DIR, 'user', 'user_options.cfg');
+const STAGING_START_CROSS_CFG = path.join(STAGING_CFG_DIR, 'user', 'user_start_crosshairs.cfg');
+const LIVE_START_CROSS_CFG = path.join(CSGO_CFG_DIR, 'user', 'user_start_crosshairs.cfg');
+const STAGING_DASHBOARD_LOCK_CFG = path.join(STAGING_CFG_DIR, 'leeted', 'R14_DASHBOARD_LOCK.cfg');
+const LIVE_DASHBOARD_LOCK_CFG = path.join(CSGO_CFG_DIR, 'leeted', 'R14_DASHBOARD_LOCK.cfg');
 const ENGINE_PS1 = [
   path.join(__dirname, 'LEETED_Engine.ps1'),
   'C:\\DEVKiTZ\\01_PROJECTS\\LEETED_R14_STAGING\\app\\scripts\\LEETED_Engine.ps1',
@@ -38,6 +42,9 @@ const SERVER_PICKER_EXE = 'C:\\Users\\BAZE²\\Desktop\\CS2-ProGaming-Optimizer\\
 const USER_VAULT_DIR = 'C:\\DEVKiTZ\\04_SYSTEM\\LEETED_USER_VAULTS';
 const PROFILES_JSON = path.join(USER_VAULT_DIR, 'SETUP_PROFILES.json');
 const CRASH_STATE_JSON = path.join(USER_VAULT_DIR, 'CRASH_SAFE_SESSION_STATE.json');
+const START_CROSSHAIRS_JSON = path.join(USER_VAULT_DIR, 'START_CROSSHAIRS_5SLOT.json');
+const ADAPTIVE_3X_JSON = path.join(USER_VAULT_DIR, 'ADAPTIVE_3X_STATE.json');
+const DEVKITZ_ROOT_DIR = 'C:\\DEVKiTZ';
 
 const RATE_PRESETS = {
   LOW: { val: 98304, winBuf: 65536, label: 'LOW · 98304 (64KB Anti-Bloat)' },
@@ -51,7 +58,7 @@ let sessionCwd = fs.existsSync('C:\\DEVKiTZ') ? 'C:\\DEVKiTZ' : process.cwd();
 const DUCKDB_CATALOG = [
   { id: 'CFG-00', cat: 'CFG', key: '999 Hz / fps_max 999 (143 Hz Optional)', val: '-freq 999 +fps_max 999', unit: 'Hz/FPS', tier: 'PRO', desc: '999 Hz & fps_max 999 als aktiver LΞΞ7ΞÐ™ Standard (opt_freq_mode_999); 143 Hz optional auswaehlbar (opt_freq_mode_143).' },
   { id: 'GPU-01', cat: 'GPU', key: 'NVIDIA Profile Inspector (BIG Clan / se0rFPS)', val: 'leeted-bigclan-cs2.nip', unit: 'NIP XML', tier: 'PRO', desc: 'BIG Clan Low-Latency Profil (Uncapped 999 FPS, Low Latency On, Pre-Rendered 1, Power Max Perf, Turing/RTX Auto-Tune).' },
-  { id: 'CFG-01', cat: 'CFG', key: 'sensitivity / SPACE 0.405 / Knife 0.21 (Tiefe<=5)', val: '0.33 / SPACE 0.405 / KNIFE 0.21 / FIRE 0.205', unit: 'Ratio', tier: 'R14', desc: 'v1.33.7.008 FSM (Tiefe<=5): SPACE=0.405 (+CSOBVA...), Messer=0.21 (+ATTAX), Schuss=0.205 sticky (+attack->cross0->cross1 -> Post-Shot CSH8ze... bis SPACE/Q/W), Idle/W=0.33.' },
+  { id: 'CFG-01', cat: 'CFG', key: 'sensitivity / SPACE 0.405 / Knife 0.21 (Tiefe<=5)', val: '0.33 / SPACE 0.405 / KNIFE 0.21 / FIRE 0.205', unit: 'Ratio', tier: 'R14', desc: 'v1.33.7.009 FSM (Tiefe<=5): SPACE=0.405 (roter Kreis), Messer=0.21 (T-Balken cl_crosshair_t 1), Schuss=0.205 sticky (Post-Shot Hellneon-Gruen #b6ff00 bis SPACE/Q/W), Idle/W=0.33.' },
   { id: 'CFG-02', cat: 'CFG', key: 'EINFG (INS) & F2 Notes-Mirror', val: '+r14_ins_refresh / r14_f2_cur', unit: 'Bind', tier: 'R14', desc: 'EINFG: Hold-Konsole + Refresh (<8ms); F2: 4-Ordner Notes-Mirror (ALT+F2 Reload).' },
   { id: 'CFG-03', cat: 'CFG', key: 'POS1 (HOME)', val: '+r14_pos1_faceit', unit: 'Bind', tier: 'R14', desc: '-faceit Darstellung (echte Namen, Spielerfotos, Farbenrand) + Scoreboard + callvote.' },
   { id: 'CFG-04', cat: 'CFG', key: 'Taste H / ALT+H', val: 'Viewmodel / HUD-Farbe', unit: 'Bind', tier: 'R14', desc: 'H wechselt Viewmodel (User -> Proview -> Trillview); ALT+H schaltet HUD-Farbe.' },
@@ -59,7 +66,7 @@ const DUCKDB_CATALOG = [
   { id: 'CFG-06', cat: 'CFG', key: 'Taste R / MWheelUp', val: '+r14_reload_radar / +mwup_reload', unit: 'Bind', tier: 'R14', desc: 'R halten = lautloses Reload + +radarzoom; MWheelUp = Reload mit aktueller Waffe in der Hand.' },
   { id: 'CFG-07', cat: 'CFG', key: 'CAPSLOCK + Wheel / G', val: '+dropbomb / +r14_g_menu', unit: 'Bind', tier: 'R14', desc: 'CAPS halten + Wheel wirft einzelne Granaten; CAPS+G/ALT+CAPS = Waffe droppen; G/SPACE+G = Graffiti.' },
   { id: 'CFG-08', cat: 'CFG', key: 'Taste N / ALT+B / B+SPACE', val: '+r14_n_jump_mode / Swap', unit: 'Bind', tier: 'R14', desc: 'N: Konsole-Status (ohne Jump/Duck); ALT+B: Jump-Mode; B halten+SPACE tauscht B & SPACE live.' },
-  { id: 'CFG-09', cat: 'CFG', key: 'SPACE + 2xSHIFT & ALT+SHIFT', val: 'Freihand Sneak-Toggle (Tiefe<=4)', unit: 'Bind', tier: 'R14', desc: 'Dauer-Schleichen bleibt nach Initial-SPACE-Release freihand AN; Schuss / next-SPACE / 3. SHIFT = sofort AUS (-sprint).' },
+  { id: 'CFG-09', cat: 'CFG', key: 'SPACE + 2xSHIFT, ALT+SHIFT & Schleichen+SPACE', val: 'Zero-Multi-Action Sneak + Bomb-Smoke-Info', unit: 'Bind', tier: 'R14', desc: 'Sneak+Shoot Fix (cl_allow_multi_input_binds 0 safe); Schleichen+SPACE schaltet Bomb-in-Smoke Info + +radarzoom ein und beim Loslassen aus.' },
   { id: 'CFG-10', cat: 'CFG', key: 'Q+SPACE & Taste E (Flash>Smoke / Decoy>Waffe)', val: '+qyq / +qys / +use_buy', unit: 'Bind', tier: 'R14', desc: 'Q+SPACE=Messer -> SPACE-Up=Pistole -> Q-Up=Hauptwaffe; E-Stand Hold=Flash>Smoke, Release=Decoy>Hauptwaffe>Pistole (Alt/Neu umschaltbar).' },
   { id: 'CFG-11', cat: 'CFG', key: 'ALT+V', val: 'clutch_mode_toggle', unit: 'Bind', tier: 'R14', desc: 'Nativer CS2 Voice-Clutch Fix ohne legacy -voice_key Reset.' },
   { id: 'CFG-12', cat: 'PRIVACY', key: 'cl_crosshair_friendly_warning', val: '0', unit: 'Convar', tier: 'LOCK', desc: 'Deaktiviert Fadenkreuz-Warnung auf Mitspielern/Freunden; cl_show_observer_crosshair 0.' },
@@ -259,6 +266,7 @@ function buildSettingsSnapshot(reg) {
     gameModeActive: r.GameModeActive === 1,
     npiApplied: r.NpiApplied === 1,
     npiProfile: r.NpiProfile || 'BIG_CLAN_999FPS',
+    r12OptionalTweaks: String(r.R12OptionalTweaks || '').split(',').map((s) => s.trim()).filter(Boolean),
     bootPersist: true
   };
 }
@@ -504,6 +512,19 @@ async function updateLiveSettings(payload) {
     writeCfgOptionsMap({ opt_extra_tick: tickVal, opt_ragdolls_kills: ragVal });
   }
 
+  if (p.r12OptionalTweaks !== undefined) {
+    const allowedR12 = ['dwm_mpo_overlay', 'nic_offload_lan', 'kernel_timer_irq8', 'telemetry_cortana_off'];
+    const rawList = Array.isArray(p.r12OptionalTweaks)
+      ? p.r12OptionalTweaks
+      : String(p.r12OptionalTweaks || '').split(',');
+    const cleanR12 = rawList.map((s) => String(s).trim().toLowerCase()).filter((s) => allowedR12.includes(s));
+    const joinedR12 = cleanR12.join(',');
+    regCmds.push(`Set-ItemProperty -Path "HKCU:\\Software\\LEETED\\Netcode" -Name "R12OptionalTweaks" -Value "${joinedR12}" -Force`);
+    if (p.applyR12Now !== false && fs.existsSync(ENGINE_PS1)) {
+      await runEngineFile(['-Mode', 'r12_tweaks', '-Include', joinedR12], 12000);
+    }
+  }
+
   if (regCmds.length > 1) await runPsCmd(regCmds.join('; '), 4000);
   REG_CACHE.ts = 0;
   const updated = await readRegistrySnapshot(true);
@@ -586,6 +607,7 @@ const DEFAULT_FEATURE_MAP = [
     defaultVal: 1,
     descDe: 'ALT+SHIFT & SPACE+2xSHIFT Freihand-Schleich-Toggle (Tiefe<=4) & Zusatz-Layer.',
     subfunctions: [
+      { id: 'sneak_space_info', titleDe: 'Schleichen + SPACE: Bomb-in-Smoke Info + Radarzoom', opt: 'opt_sneak_space_info', values: [0, 1], defaultVal: 1 },
       { id: 'graffiti_g', titleDe: 'G Graffiti-Menue & SPACE+G Fast-Spray', opt: 'opt_g_graffiti', values: [0, 1], defaultVal: 1 },
       { id: 'alt_qe_hand', titleDe: 'ALT+Q / ALT+E Handwechsel-Guard', opt: 'opt_alt_qe_hand', values: [0, 1], defaultVal: 1 },
       { id: 'debug_console', titleDe: 'Debug Konsolen-Logs (0=Sauber, 1=Verbose)', opt: 'opt_debug_mode', values: [0, 1], defaultVal: 0 }
@@ -681,6 +703,7 @@ function inspectBackupsVault() {
   const snapRoot = path.join(root, 'Snapshots');
   const snapshots = [];
   const mouseFixes = [];
+  const netcodeFixes = [];
   try {
     if (fs.existsSync(snapRoot)) {
       for (const ent of fs.readdirSync(snapRoot, { withFileTypes: true })) {
@@ -699,10 +722,18 @@ function inspectBackupsVault() {
     if (fs.existsSync(root)) {
       for (const ent of fs.readdirSync(root, { withFileTypes: true })) {
         if (ent.isDirectory() && ent.name.startsWith('MouseFix_')) {
+          const fn = ent.name.slice('MouseFix_'.length);
           mouseFixes.push({
-            name: ent.name.slice('MouseFix_'.length),
+            name: fn,
             dir: path.join(root, ent.name),
-            applyBat: path.join(root, ent.name, `Apply_${ent.name.slice('MouseFix_'.length)}.bat`)
+            applyBat: path.join(root, ent.name, `Apply_${fn}.bat`)
+          });
+        } else if (ent.isDirectory() && ent.name.startsWith('NetcodeFix_')) {
+          const fn = ent.name.slice('NetcodeFix_'.length);
+          netcodeFixes.push({
+            name: fn,
+            dir: path.join(root, ent.name),
+            applyBat: path.join(root, ent.name, `Apply_${fn}.bat`)
           });
         }
       }
@@ -724,6 +755,7 @@ function inspectBackupsVault() {
     totalSizeMb: Math.round((dirSizeBytes(root) / (1024 * 1024)) * 100) / 100,
     snapshots: snapshots.slice(0, 15),
     mouseFixes,
+    netcodeFixes,
     restoreBatPath: restoreBat,
     restoreBatExists: fs.existsSync(restoreBat),
     batToolPath: batTool,
@@ -756,14 +788,18 @@ function runBackupScriptAction(body) {
     reg: ['backup_area', 'Registry'],
     all: ['backup_area', 'Registry,Netcode,Mouse,GameFeeling,CS2_CFG'],
     mousefix: ['mousefix'],
+    netcodefix: ['netcodefix'],
+    apply_mousefix: ['apply_mousefix'],
+    apply_netcodefix: ['apply_netcodefix'],
     gen_restore: ['gen_restore']
   };
   const mapped = modeMap[act] || ['backup_fast'];
   const args = ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', BACKUP_PS1, '-Mode', mapped[0]];
   if (mapped[1]) args.push('-Areas', mapped[1]);
   else if (body && body.areas) args.push('-Areas', String(body.areas).replace(/[^A-Za-z0-9_,]/g, ''));
-  if (act === 'mousefix') {
-    const cleanFix = String((body && body.fixName) || 'LEETED_1to1').replace(/[^A-Za-z0-9_\-]/g, '_').slice(0, 32) || 'LEETED_1to1';
+  if (['mousefix', 'netcodefix', 'apply_mousefix', 'apply_netcodefix'].includes(act)) {
+    const defName = act.includes('netcode') ? 'LEETED_Netcode' : 'LEETED_1to1';
+    const cleanFix = String((body && body.fixName) || defName).replace(/[^A-Za-z0-9_\-]/g, '_').slice(0, 32) || defName;
     args.push('-FixName', cleanFix);
   }
   return new Promise((resolve) => {
@@ -782,6 +818,367 @@ function runBackupScriptAction(body) {
       });
     });
   });
+}
+
+// -----------------------------------------------------------------------------
+// v1.33.7.009[beta]: 5-SLOT START CROSSHAIRS, DASHBOARD-LOCK, 3x-REGEL & AUTO-GIT
+// -----------------------------------------------------------------------------
+const CROSSHAIR_SLOTS = ['normal', 'attax', 'postshot', 'space', 'knife'];
+
+function getDefaultCrosshairs5() {
+  return {
+    version: VERSION,
+    updatedAt: new Date().toISOString(),
+    slots: {
+      normal: {
+        label: 'NORMAL (Start STD)',
+        style: 1, recoil: 0, dot: 1, t: 1, gap: 4, length: 255, thickness: 1, drawoutline: 2,
+        r: 255, g: 16, b: 64, a: 96, outR: 255, outG: 255, outB: 255, outA: 128,
+        sharecode: ''
+      },
+      attax: {
+        label: 'ATTAX (Schuss)',
+        style: 1, recoil: 1, dot: 1, t: 1, gap: 18, length: 255, thickness: 1, drawoutline: 2,
+        r: 255, g: 0, b: 0, a: 64, outR: 255, outG: 255, outB: 255, outA: 128,
+        sharecode: ''
+      },
+      postshot: {
+        label: 'NACH ATTAX (Hellneon-Gruen)',
+        style: 1, recoil: 0, dot: 0, t: 0, gap: 4, length: 1, thickness: 1, drawoutline: 2,
+        r: 182, g: 255, b: 0, a: 255, outR: 0, outG: 0, outB: 0, outA: 255,
+        sharecode: 'CSH8zeBWBNJswKDHBkprsDzuiYrYLqixknA83HG2tS724T'
+      },
+      space: {
+        label: 'SPACE 0.405 (Roter Kreis)',
+        style: 1, recoil: 0, dot: 0, t: 0, gap: 4, length: 1, thickness: 1, drawoutline: 2,
+        r: 255, g: 0, b: 0, a: 255, outR: 0, outG: 0, outB: 0, outA: 255,
+        sharecode: 'CSOBVAa3zJrthBE9S3RQCeRrQ7RjoOAoD55HMs9iJUsfLW'
+      },
+      knife: {
+        label: 'MESSER 0.21 (Riesiger T-Balken)',
+        style: 4, recoil: 0, dot: 0, t: 1, gap: -4, length: 255, thickness: 1, drawoutline: 2,
+        r: 255, g: 0, b: 0, a: 200, outR: 255, outG: 255, outB: 255, outA: 180,
+        sharecode: ''
+      }
+    }
+  };
+}
+
+function clampNum(v, min, max, fallback) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.min(max, Math.round(n * 100) / 100));
+}
+
+function sanitizeSlotData(input, base) {
+  const b = base || getDefaultCrosshairs5().slots.normal;
+  const s = input && typeof input === 'object' ? input : {};
+  return {
+    label: String(s.label || b.label).replace(/[\r\n";]/g, ' ').trim().slice(0, 64),
+    style: Math.round(clampNum(s.style, 0, 7, b.style)),
+    recoil: clampNum(s.recoil, 0, 1, b.recoil) ? 1 : 0,
+    dot: clampNum(s.dot, 0, 1, b.dot) ? 1 : 0,
+    t: clampNum(s.t, 0, 1, b.t) ? 1 : 0,
+    gap: clampNum(s.gap, -100, 100, b.gap),
+    length: clampNum(s.length, 0, 255, b.length),
+    thickness: clampNum(s.thickness, 0, 10, b.thickness),
+    drawoutline: Math.round(clampNum(s.drawoutline, 0, 2, b.drawoutline)),
+    r: Math.round(clampNum(s.r, 0, 255, b.r)),
+    g: Math.round(clampNum(s.g, 0, 255, b.g)),
+    b: Math.round(clampNum(s.b, 0, 255, b.b)),
+    a: Math.round(clampNum(s.a, 0, 255, b.a)),
+    outR: Math.round(clampNum(s.outR, 0, 255, b.outR)),
+    outG: Math.round(clampNum(s.outG, 0, 255, b.outG)),
+    outB: Math.round(clampNum(s.outB, 0, 255, b.outB)),
+    outA: Math.round(clampNum(s.outA, 0, 255, b.outA)),
+    sharecode: String(s.sharecode || b.sharecode || '').replace(/[^A-Za-z0-9\-]/g, '').slice(0, 64)
+  };
+}
+
+function loadCrosshairs5() {
+  const def = getDefaultCrosshairs5();
+  try {
+    if (fs.existsSync(START_CROSSHAIRS_JSON)) {
+      const parsed = JSON.parse(fs.readFileSync(START_CROSSHAIRS_JSON, 'utf8').replace(/^\uFEFF/, ''));
+      if (parsed && parsed.slots && typeof parsed.slots === 'object') {
+        for (const k of CROSSHAIR_SLOTS) {
+          def.slots[k] = sanitizeSlotData(parsed.slots[k], def.slots[k]);
+        }
+        def.updatedAt = parsed.updatedAt || def.updatedAt;
+      }
+    }
+  } catch (_) {}
+  return def;
+}
+
+function generateStartCrosshairsCfg(data) {
+  const s = (data && data.slots) ? data.slots : getDefaultCrosshairs5().slots;
+  const n = sanitizeSlotData(s.normal, getDefaultCrosshairs5().slots.normal);
+  const ax = sanitizeSlotData(s.attax, getDefaultCrosshairs5().slots.attax);
+  const ps = sanitizeSlotData(s.postshot, getDefaultCrosshairs5().slots.postshot);
+  const sp = sanitizeSlotData(s.space, getDefaultCrosshairs5().slots.space);
+  const kn = sanitizeSlotData(s.knife, getDefaultCrosshairs5().slots.knife);
+
+  const lines = [
+    '// =============================================================================',
+    '// LΞΞ7ΞÐ™ R14 PRO v1.33.7.009[beta] — 5-SLOT START CROSSHAIRS (UI BOARD)',
+    '// Slots: NORMAL | ATTAX | NACH ATTAX (Hellneon-Gruen) | SPACE (Roter Kreis) | MESSER (T-Balken)',
+    '// =============================================================================',
+    '//#info (cfg/user/user_start_crosshairs.cfg | 5 Start-Crosshair Slots verwaltet vom LEETED UI-Crosshair-Board)',
+    '',
+    '// Slot 1: NORMAL (Start-STD)',
+    '//#info (usercross_p0 | UI-Slot NORMAL Geometrie Teil 1/3)',
+    `alias usercross_p0 "cl_crosshairstyle ${n.style};cl_crosshair_recoil ${n.recoil};cl_crosshairdot ${n.dot};cl_crosshair_t ${n.t};cl_crosshair_thickness ${n.thickness};cl_crosshair_drawoutline ${n.drawoutline};cl_crosshair_gap ${n.gap};cl_crosshair_length ${n.length}"`,
+    '//#info (usercross_p2 | UI-Slot NORMAL Farbe Teil 2/3)',
+    `alias usercross_p2 ";cl_crosshaircolor_r ${n.r};cl_crosshaircolor_g ${n.g};cl_crosshaircolor_b ${n.b};cl_crosshaircolor_a ${n.a}"`,
+    '//#info (usercross_p3 | UI-Slot NORMAL Outline Teil 3/3)',
+    `alias usercross_p3 "cl_crosshair_drawoutline ${n.drawoutline};cl_crosshairoutline_r ${n.outR};cl_crosshairoutline_g ${n.outG};cl_crosshairoutline_b ${n.outB};cl_crosshairoutline_a ${n.outA};cl_ironsight_dot_scale 1"`,
+    '//#info (rgb_user | UI-Slot NORMAL Farbwiederherstellung)',
+    `alias rgb_user "cl_crosshaircolor_r ${n.r};cl_crosshaircolor_g ${n.g};cl_crosshaircolor_b ${n.b};cl_crosshaircolor_a ${n.a};usercross_p3"`,
+    '//#info (restore_user | UI-Slot NORMAL sofort anwenden)',
+    'restore_user',
+    '',
+    '// Slot 2: ATTAX (Schuss)',
+    '//#info (attaxuser_p0 | UI-Slot ATTAX Geometrie Teil 1/3)',
+    `alias attaxuser_p0 "cl_crosshairstyle ${ax.style};cl_crosshair_recoil ${ax.recoil};cl_crosshairdot ${ax.dot};cl_crosshair_t ${ax.t};cl_crosshair_thickness ${ax.thickness};cl_crosshair_drawoutline ${ax.drawoutline};cl_crosshair_gap ${ax.gap};cl_crosshair_length ${ax.length}"`,
+    '//#info (attaxuser_p2 | UI-Slot ATTAX Farbe Teil 2/3)',
+    `alias attaxuser_p2 ";cl_crosshaircolor_r ${ax.r};cl_crosshaircolor_g ${ax.g};cl_crosshaircolor_b ${ax.b};cl_crosshaircolor_a ${ax.a}"`,
+    '//#info (attaxuser_p3 | UI-Slot ATTAX Outline Teil 3/3)',
+    `alias attaxuser_p3 "cl_crosshair_drawoutline ${ax.drawoutline};cl_crosshairoutline_r ${ax.outR};cl_crosshairoutline_g ${ax.outG};cl_crosshairoutline_b ${ax.outB};cl_crosshairoutline_a ${ax.outA};cl_ironsight_dot_scale 1"`,
+    '//#info (rgb_attax_user | UI-Slot ATTAX Farbwiederherstellung)',
+    `alias rgb_attax_user "cl_crosshaircolor_r ${ax.r};cl_crosshaircolor_g ${ax.g};cl_crosshaircolor_b ${ax.b};attaxuser_p3"`,
+    '//#info (alpha_attax_user | UI-Slot ATTAX Alpha)',
+    `alias alpha_attax_user "cl_crosshaircolor_a ${ax.a};attaxuser_p3"`,
+    '',
+    '// Slot 3: NACH ATTAX (Post-Shot)',
+    '//#info (r14_ps_ch_p1 | UI-Slot NACH ATTAX Teil 1/2)',
+    `alias r14_ps_ch_p1 "cl_crosshairstyle ${ps.style};cl_crosshair_recoil ${ps.recoil};cl_crosshairdot ${ps.dot};cl_crosshair_t ${ps.t};cl_crosshair_gap ${ps.gap};cl_crosshair_length ${ps.length};cl_crosshair_thickness ${ps.thickness};cl_crosshair_drawoutline ${ps.drawoutline}"`,
+    '//#info (r14_ps_ch_p2 | UI-Slot NACH ATTAX Farbe & Outline Teil 2/2)',
+    `alias r14_ps_ch_p2 "cl_crosshaircolor 5;cl_crosshaircolor_r ${ps.r};cl_crosshaircolor_g ${ps.g};cl_crosshaircolor_b ${ps.b};cl_crosshaircolor_a ${ps.a};cl_crosshairoutline_r ${ps.outR};cl_crosshairoutline_g ${ps.outG};cl_crosshairoutline_b ${ps.outB};cl_crosshairoutline_a ${ps.outA};crosshair 1"`,
+    '',
+    '// Slot 4: SPACE (0.405)',
+    '//#info (r14_sp_ch_p1 | UI-Slot SPACE 0.405 Teil 1/2)',
+    `alias r14_sp_ch_p1 "cl_crosshairstyle ${sp.style};cl_crosshair_recoil ${sp.recoil};cl_crosshairdot ${sp.dot};cl_crosshair_t ${sp.t};cl_crosshair_gap ${sp.gap};cl_crosshair_length ${sp.length};cl_crosshair_thickness ${sp.thickness};cl_crosshair_drawoutline ${sp.drawoutline}"`,
+    '//#info (r14_sp_ch_p2 | UI-Slot SPACE 0.405 Farbe & Outline Teil 2/2)',
+    `alias r14_sp_ch_p2 "cl_crosshaircolor 5;cl_crosshaircolor_r ${sp.r};cl_crosshaircolor_g ${sp.g};cl_crosshaircolor_b ${sp.b};cl_crosshaircolor_a ${sp.a};cl_crosshairoutline_r ${sp.outR};cl_crosshairoutline_g ${sp.outG};cl_crosshairoutline_b ${sp.outB};cl_crosshairoutline_a ${sp.outA};crosshair 1"`,
+    '',
+    '// Slot 5: MESSER (0.21)',
+    '//#info (r14_kn_ch_p1 | UI-Slot MESSER T-Balken Teil 1/2)',
+    `alias r14_kn_ch_p1 "cl_crosshairstyle ${kn.style};cl_crosshair_recoil ${kn.recoil};cl_crosshairdot ${kn.dot};cl_crosshair_t ${kn.t};cl_crosshair_gap ${kn.gap};cl_crosshair_length ${kn.length};cl_crosshair_thickness ${kn.thickness};cl_crosshair_drawoutline ${kn.drawoutline}"`,
+    '//#info (r14_kn_ch_p2 | UI-Slot MESSER T-Balken Farbe & Outline Teil 2/2)',
+    `alias r14_kn_ch_p2 "cl_crosshaircolor 5;cl_crosshaircolor_r ${kn.r};cl_crosshaircolor_g ${kn.g};cl_crosshaircolor_b ${kn.b};cl_crosshaircolor_a ${kn.a};cl_crosshairoutline_r ${kn.outR};cl_crosshairoutline_g ${kn.outG};cl_crosshairoutline_b ${kn.outB};cl_crosshairoutline_a ${kn.outA};crosshair 1"`,
+    '',
+    '//#info (Boot-Echo user_start_crosshairs.cfg)',
+    `echo >>> [USER/USER_START_CROSSHAIRS.CFG v1.33.7.009 GELADEN: 5-SLOT BOARD | POST=${ps.r},${ps.g},${ps.b} | SPACE=${sp.r},${sp.g},${sp.b} | KNIFE_T=${kn.t}] <<<`,
+    ''
+  ];
+  return lines.join('\n');
+}
+
+function ensureDashboardLockCfg() {
+  const lockText = [
+    '// =============================================================================',
+    '// LΞΞ7ΞÐ™ R14 PRO v1.33.7.009[beta] — DASHBOARD-LOCK SOLLZUSTAND',
+    '// Wird von LEETED Dashboard / 3x-Regel Auto-Promote verwaltet!',
+    '// EINFG (INS) laedt diese Datei + R14_REFRESH.cfg + host_writeconfig',
+    '// =============================================================================',
+    '//#info (cfg/leeted/R14_DASHBOARD_LOCK.cfg | EINFG stellt exakt den LEETED-Dashboard-Stand wieder her)',
+    '//#info (user/user_start_crosshairs.cfg | Start-Crosshairs aus Dashboard)',
+    'exec user/user_start_crosshairs.cfg',
+    '//#info (user/user_options.cfg | Aktive Dashboard-Optionen & Schalter)',
+    'exec user/user_options.cfg',
+    '//#info (Echo | Dashboard-Lock aktiv)',
+    'echo >>> [EINFG: LEETED DASHBOARD-LOCK WIEDERHERGESTELLT & PER host_writeconfig GESICHERT] <<<',
+    ''
+  ].join('\n');
+  const written = [];
+  for (const fp of [STAGING_DASHBOARD_LOCK_CFG, LIVE_DASHBOARD_LOCK_CFG]) {
+    try {
+      const parent = path.dirname(fp);
+      if (fs.existsSync(parent)) {
+        fs.writeFileSync(fp, Buffer.from(lockText, 'utf8'));
+        written.push(fp);
+      }
+    } catch (_) {}
+  }
+  return written;
+}
+
+function safeAutoGitCommit(commitMsg, relFiles) {
+  return new Promise((resolve) => {
+    try {
+      if (!fs.existsSync(path.join(DEVKITZ_ROOT_DIR, '.git'))) {
+        return resolve({ ok: false, skipped: true, reason: 'no .git dir' });
+      }
+      const files = Array.isArray(relFiles) ? relFiles.filter(Boolean) : [];
+      if (!files.length) return resolve({ ok: false, skipped: true, reason: 'no files' });
+      execFile('git', ['add', '--', ...files], { cwd: DEVKITZ_ROOT_DIR, timeout: 6000, windowsHide: true }, (addErr) => {
+        if (addErr) return resolve({ ok: false, skipped: true, reason: addErr.message });
+        execFile('git', ['commit', '--no-verify', '-m', String(commitMsg || 'chore(leeted): dashboard sync').slice(0, 120)], { cwd: DEVKITZ_ROOT_DIR, timeout: 8000, windowsHide: true }, (cErr, stdout, stderr) => {
+          resolve({
+            ok: !cErr,
+            stdout: String(stdout || '').trim().slice(0, 240),
+            stderr: String(stderr || '').trim().slice(0, 240)
+          });
+        });
+      });
+    } catch (e) {
+      resolve({ ok: false, skipped: true, reason: e.message });
+    }
+  });
+}
+
+function saveCrosshairs5(patchSlots, opts) {
+  const cur = loadCrosshairs5();
+  const src = (patchSlots && typeof patchSlots === 'object') ? patchSlots : {};
+  for (const k of CROSSHAIR_SLOTS) {
+    if (src[k]) cur.slots[k] = sanitizeSlotData(src[k], cur.slots[k]);
+  }
+  cur.version = VERSION;
+  cur.updatedAt = new Date().toISOString();
+  const jsonTargets = (opts && opts.skipDisk) ? [] : [START_CROSSHAIRS_JSON];
+  const cfgTargets = (opts && opts.cfgTargets) || [STAGING_START_CROSS_CFG, LIVE_START_CROSS_CFG];
+  try {
+    if (jsonTargets.length) {
+      if (!fs.existsSync(USER_VAULT_DIR)) fs.mkdirSync(USER_VAULT_DIR, { recursive: true });
+      fs.writeFileSync(START_CROSSHAIRS_JSON, Buffer.from(JSON.stringify(cur, null, 2), 'utf8'));
+    }
+  } catch (_) {}
+  const cfgText = generateStartCrosshairsCfg(cur);
+  const writtenCfg = [];
+  for (const fp of cfgTargets) {
+    try {
+      if (fs.existsSync(path.dirname(fp))) {
+        fs.writeFileSync(fp, Buffer.from(cfgText, 'utf8'));
+        writtenCfg.push(fp);
+      }
+    } catch (_) {}
+  }
+  const lockWritten = (opts && opts.skipLock) ? [] : ensureDashboardLockCfg();
+  return { ok: true, data: cur, writtenCfg, lockWritten, byteSize: Buffer.byteLength(cfgText, 'utf8') };
+}
+
+function resolveAdaptiveStateFile(bodyOrParams) {
+  const custom = bodyOrParams && bodyOrParams.stateFile ? String(bodyOrParams.stateFile) : '';
+  if (custom && path.isAbsolute(custom) && custom.toLowerCase().endsWith('.json')) {
+    return custom;
+  }
+  return ADAPTIVE_3X_JSON;
+}
+
+function loadAdaptive3x(filePath) {
+  const fp = filePath || ADAPTIVE_3X_JSON;
+  const def = {
+    version: VERSION,
+    updatedAt: new Date().toISOString(),
+    threshold: 3,
+    baseline: {
+      opt_extra_tick: 1,
+      opt_ragdolls_kills: 1,
+      opt_sneak_space_info: 1,
+      opt_kontrast_verdeckung: 1,
+      opt_nvidia_reflex: 2,
+      videoPreset: 'ULTIMATE',
+      ratePreset: 'LOW',
+      targetFreq: 999
+    },
+    streaks: {},
+    promotedHistory: []
+  };
+  try {
+    if (fs.existsSync(fp)) {
+      const parsed = JSON.parse(fs.readFileSync(fp, 'utf8').replace(/^\uFEFF/, ''));
+      if (parsed && typeof parsed === 'object') {
+        return {
+          ...def,
+          ...parsed,
+          baseline: { ...def.baseline, ...(parsed.baseline || {}) },
+          streaks: (parsed.streaks && typeof parsed.streaks === 'object') ? parsed.streaks : {},
+          promotedHistory: Array.isArray(parsed.promotedHistory) ? parsed.promotedHistory : []
+        };
+      }
+    }
+  } catch (_) {}
+  return def;
+}
+
+function saveAdaptive3x(state, filePath) {
+  const fp = filePath || ADAPTIVE_3X_JSON;
+  try {
+    const dir = path.dirname(fp);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    state.updatedAt = new Date().toISOString();
+    fs.writeFileSync(fp, Buffer.from(JSON.stringify(state, null, 2), 'utf8'));
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function applyAdaptivePromotion(key, val, stateFile) {
+  const isProdState = path.resolve(stateFile) === path.resolve(ADAPTIVE_3X_JSON);
+  if (!isProdState) return { appliedToProd: false, git: { ok: false, skipped: true, reason: 'isolated stateFile' } };
+  if (/^opt_[a-z0-9_]+$/i.test(key)) {
+    writeCfgOptionsMap({ [key]: val });
+    ensureDashboardLockCfg();
+  } else if (['videoPreset', 'ratePreset', 'targetFreq', 'playerContrast', 'reflexMode', 'cs2ExtraTick', 'cs2KillRagdolls'].includes(key)) {
+    await updateLiveSettings({ [key]: val });
+  }
+  const gitRes = await safeAutoGitCommit(`feat(adaptive-3x): auto-promote ${key}=${val} after 3x`, [
+    '01_PROJECTS/LEETED_R14_STAGING/cfg/user/user_options.cfg',
+    '01_PROJECTS/LEETED_R14_STAGING/cfg/leeted/R14_DASHBOARD_LOCK.cfg'
+  ]);
+  return { appliedToProd: true, git: gitRes };
+}
+
+async function observeAdaptive3x(body) {
+  const fp = resolveAdaptiveStateFile(body);
+  const state = loadAdaptive3x(fp);
+  const threshold = Number(state.threshold) >= 2 ? Number(state.threshold) : 3;
+  const changes = Array.isArray(body.changes)
+    ? body.changes
+    : (body.key !== undefined ? [{ key: body.key, value: body.value }] : []);
+  const promoted = [];
+
+  for (const item of changes) {
+    const key = String((item && item.key) || '').trim().replace(/[^A-Za-z0-9_.\-]/g, '');
+    if (!key) continue;
+    const val = item.value;
+    const valStr = JSON.stringify(val);
+    const hasBase = Object.prototype.hasOwnProperty.call(state.baseline, key);
+    const baseStr = hasBase ? JSON.stringify(state.baseline[key]) : null;
+
+    if (hasBase && valStr === baseStr) {
+      delete state.streaks[key];
+      continue;
+    }
+    const prev = state.streaks[key];
+    if (prev && JSON.stringify(prev.value) === valStr) {
+      prev.count = Number(prev.count || 0) + 1;
+      prev.lastSeen = new Date().toISOString();
+    } else {
+      state.streaks[key] = { value: val, count: 1, firstSeen: new Date().toISOString(), lastSeen: new Date().toISOString() };
+    }
+    if (state.streaks[key].count >= threshold) {
+      const oldBase = state.baseline[key];
+      state.baseline[key] = val;
+      const promoRes = await applyAdaptivePromotion(key, val, fp);
+      const entry = {
+        key,
+        oldValue: oldBase !== undefined ? oldBase : null,
+        newValue: val,
+        promotedAt: new Date().toISOString(),
+        appliedToProd: promoRes.appliedToProd,
+        git: promoRes.git
+      };
+      state.promotedHistory.unshift(entry);
+      state.promotedHistory = state.promotedHistory.slice(0, 30);
+      delete state.streaks[key];
+      promoted.push(entry);
+    }
+  }
+  saveAdaptive3x(state, fp);
+  return { ok: true, stateFile: fp, promoted, state };
 }
 
 let SYSINFO_CACHE = { ts: 0, data: null };
@@ -1018,20 +1415,57 @@ function startServer(opts = {}) {
           });
         }
 
+        if (act === 'rollback') {
+          const id = String(body.id || '');
+          const versionId = String(body.versionId || '');
+          const found = store.profiles.find((p) => p.id === id);
+          if (!found) {
+            return sendJson(res, 404, { ok: false, error: `Profile '${id}' not found` });
+          }
+          const hist = Array.isArray(found.history) ? found.history : [];
+          const ver = hist.find((h) => h.versionId === versionId) || hist[0];
+          if (!ver || !ver.settings) {
+            return sendJson(res, 404, { ok: false, error: 'Version snapshot not found' });
+          }
+          found.settings = { ...ver.settings, activeProfile: found.id };
+          found.updatedAt = new Date().toISOString();
+          saveSetupProfiles(store);
+          const appliedRes = await updateLiveSettings({ ...found.settings, activeProfile: found.id });
+          return sendJson(res, 200, {
+            ok: true,
+            activeProfile: found.id,
+            rolledBackTo: ver.versionId,
+            settings: appliedRes.settings,
+            profile: found,
+            profiles: store.profiles
+          });
+        }
+
         const liveNow = buildSettingsSnapshot(reg);
         const cleanName = String(body.name || 'Mein Setup Profil').trim().slice(0, 48) || 'Mein Setup Profil';
         const rawId = body.id ? String(body.id) : `USR_${cleanName.toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 24) || Date.now()}`;
         const profId = rawId.replace(/[^A-Za-z0-9_\-.]/g, '_');
         const nextSettings = { ...liveNow, ...(body.settings || {}), activeProfile: profId };
+        const existingIdx = store.profiles.findIndex((p) => p.id === profId);
+        const existing = existingIdx >= 0 ? store.profiles[existingIdx] : null;
+        const prevHist = (existing && Array.isArray(existing.history)) ? existing.history.slice(0, 14) : [];
+        const versionId = `v${prevHist.length + 1}-${Date.now().toString(36)}`;
+        const snapEntry = {
+          versionId,
+          savedAt: new Date().toISOString(),
+          note: String(body.note || (existing ? 'Update' : 'Initial')).slice(0, 64),
+          settings: nextSettings
+        };
         const entry = {
           id: profId,
           name: cleanName,
-          builtin: Boolean(store.profiles.find((p) => p.id === profId && p.builtin)),
-          updatedAt: new Date().toISOString(),
+          builtin: Boolean(existing && existing.builtin),
+          updatedAt: snapEntry.savedAt,
+          versionId,
+          history: [snapEntry, ...prevHist].slice(0, 15),
           settings: nextSettings
         };
-        const idx = store.profiles.findIndex((p) => p.id === profId);
-        if (idx >= 0) store.profiles[idx] = entry;
+        if (existingIdx >= 0) store.profiles[existingIdx] = entry;
         else store.profiles.push(entry);
         saveSetupProfiles(store);
         await updateLiveSettings({ activeProfile: profId, customChecks: nextSettings.customChecks });
@@ -1122,6 +1556,56 @@ function startServer(opts = {}) {
         return sendJson(res, r.ok ? 200 : 500, r);
       }
 
+      if (pathname === '/api/crosshairs' && req.method === 'GET') {
+        const data = loadCrosshairs5();
+        return sendJson(res, 200, { ok: true, ...data, cfgFile: STAGING_START_CROSS_CFG });
+      }
+
+      if (pathname === '/api/crosshairs' && req.method === 'POST') {
+        if (!isLoopback(req)) {
+          return sendJson(res, 403, { ok: false, error: 'Loopback only (127.0.0.1 / ::1)' });
+        }
+        const body = await parseJsonBody(req);
+        const resSave = saveCrosshairs5(body.slots || body, {
+          skipDisk: Boolean(body.dryRun),
+          skipLock: Boolean(body.dryRun)
+        });
+        let gitRes = { ok: false, skipped: true };
+        if (!body.dryRun && body.autoGit !== false) {
+          gitRes = await safeAutoGitCommit('feat(crosshairs): update 5-slot start crosshairs via UI board', [
+            '01_PROJECTS/LEETED_R14_STAGING/cfg/user/user_start_crosshairs.cfg',
+            '01_PROJECTS/LEETED_R14_STAGING/cfg/leeted/R14_DASHBOARD_LOCK.cfg'
+          ]);
+        }
+        return sendJson(res, 200, { ...resSave, git: gitRes });
+      }
+
+      if (pathname === '/api/adaptive-3x' && req.method === 'GET') {
+        const sf = resolveAdaptiveStateFile({ stateFile: reqUrl.searchParams.get('stateFile') || '' });
+        const st = loadAdaptive3x(sf);
+        return sendJson(res, 200, { ok: true, stateFile: sf, state: st });
+      }
+
+      if (pathname === '/api/adaptive-3x' && req.method === 'POST') {
+        if (!isLoopback(req)) {
+          return sendJson(res, 403, { ok: false, error: 'Loopback only (127.0.0.1 / ::1)' });
+        }
+        const body = await parseJsonBody(req);
+        const act = String(body.action || 'observe').toLowerCase();
+        const sf = resolveAdaptiveStateFile(body);
+        if (act === 'reset_ein_fg') {
+          const st = loadAdaptive3x(sf);
+          st.streaks = {};
+          st.lastEinFgReset = new Date().toISOString();
+          saveAdaptive3x(st, sf);
+          const isProd = path.resolve(sf) === path.resolve(ADAPTIVE_3X_JSON);
+          const lockWritten = isProd ? ensureDashboardLockCfg() : [];
+          return sendJson(res, 200, { ok: true, action: 'reset_ein_fg', stateFile: sf, lockWritten, state: st });
+        }
+        const obsRes = await observeAdaptive3x(body);
+        return sendJson(res, 200, obsRes);
+      }
+
       if (pathname === '/api/cfg-options' && req.method === 'GET') {
         const st = readCfgOptionsMap();
         return sendJson(res, 200, { ok: true, ...st });
@@ -1147,6 +1631,7 @@ function startServer(opts = {}) {
             opt_e_flash_decoy: 1,
             opt_sub_e_hold_flash: 1,
             opt_sub_e_rel_decoy: 1,
+            opt_sneak_space_info: 1,
             opt_extra_tick: 1,
             opt_ragdolls_kills: 1
           };

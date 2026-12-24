@@ -1,13 +1,13 @@
-# LΞΞ7ΞÐ™ R14 PRO — BINDS & KOMBOS (`v1.33.7.008[beta]`)
+# LΞΞ7ΞÐ™ R14 PRO — BINDS & KOMBOS (`v1.33.7.009[beta]`)
 
 > **EINE DEVKiTZ™ ENTWICKLUNG · ENGINE BASELINE `R14-GOLD-2026-12-12`**  
-> **Source 2 Config-Architektur (`Depth <= 5`, `core/00_kern..09b_keymap`), ATTAX-Kette, Post-Shot `CSH8`, `SPACE 0.405`, Messer `0.21`, `E` Flash/Decoy, Game-Feeling Backup-Tresor, Desktop Suite (`GridStack + daisyUI`) & `LEETERM[TUI] :1337`.**
+> **Zero-Multi-Action Sneak+Shoot Fix (`cl_allow_multi_input_binds 0`), 5-State Crosshairs (Post-Shot Hellneon-Grün `#b6ff00`, `SPACE 0.405` Roter Kreis, Messer T-Balken), `Schleichen+SPACE` Bomb-in-Smoke-Info + Radarzoom, `host_writeconfig` + `EINFG` Dashboard-Lock + `3×-Regel`, Fluid Bars, Backup/MouseFix/NetcodeFix Suite & 11 Skills (100/100 Pro-Score).**
 
-![Release](https://img.shields.io/badge/Release-v1.33.7.008%5Bbeta%5D-fa1e4e?style=flat-square)
+![Release](https://img.shields.io/badge/Release-v1.33.7.009%5Bbeta%5D-fa1e4e?style=flat-square)
 ![Engine](https://img.shields.io/badge/Engine-R14--GOLD--2026--12--12-111116?style=flat-square)
 ![Source 2 Depth](https://img.shields.io/badge/Source%202%20Depth-%E2%89%A4%205-00b86b?style=flat-square)
 ![SDL Latency](https://img.shields.io/badge/SDL%20Input-0.00ms%20Static-00b86b?style=flat-square)
-![Stress Test](https://img.shields.io/badge/Stress--Test-87%2F87%20PASS%20(0%20BOM)-00b86b?style=flat-square)
+![Stress Test](https://img.shields.io/badge/Stress--Test-89%2F89%20PASS%20(100%2F100)-00b86b?style=flat-square)
 ![Tick / Ragdolls](https://img.shields.io/badge/Tick%20%7C%20Ragdolls-1%20%7C%201%20STD-3b82f6?style=flat-square)
 
 ---
@@ -16,10 +16,10 @@
 
 | Ressource | Beschreibung | Direktlink |
 |:----------|:-------------|:-----------|
-| **GitHub Release `v1.33.7.008-beta`** | Komplettpaket-ZIP + alle Dark/Hell-PDFs & interaktive HTMLs | [Releases · `v1.33.7.008-beta`](https://github.com/7IKED/LEETED-R14-PRO/releases/tag/v1.33.7.008-beta) |
-| **Binds & Kombos Handbuch (Dunkel PDF · 9 S.)** | Druckfertige Referenz-Ausgabe im DkZ_LEETED Dark-Theme | [`LEETED_R14_PRO_BINDS_KOMBOS_HANDBUCH_v1.33.7.008.pdf`](docs/LEETED_R14_PRO_BINDS_KOMBOS_HANDBUCH_v1.33.7.008.pdf) |
-| **Binds & Kombos Handbuch (Hell PDF · 9 S.)** | Kontraststarke Hell-Ausgabe für Druck & Tablet | [`LEETED_R14_PRO_BINDS_KOMBOS_HANDBUCH_v1.33.7.008_HELL.pdf`](docs/LEETED_R14_PRO_BINDS_KOMBOS_HANDBUCH_v1.33.7.008_HELL.pdf) |
-| **Binds & Kombos Handbuch (Interaktives HTML)** | Offline-Browser-Version mit Theme-Umschalter | [`LEETED_R14_PRO_BINDS_KOMBOS_HANDBUCH_v1.33.7.008.html`](docs/LEETED_R14_PRO_BINDS_KOMBOS_HANDBUCH_v1.33.7.008.html) |
+| **GitHub Release `v1.33.7.009-beta`** | Komplettpaket inkl. Sneak+Shoot Fix, 5-Slot Crosshair Board & Fluid Bars | [Releases · `v1.33.7.009-beta`](https://github.com/7IKED/LEETED-R14-PRO/releases/tag/v1.33.7.009-beta) |
+| **Binds & Kombos Handbuch (`v009` Dunkel/Hell PDF)** | Aktuelle Tastenbelegungen, 5 Crosshairs, Sneak+Shoot Fix & Backup-Suite | [Dunkel PDF](docs/LEETED_R14_PRO_BINDS_KOMBOS_HANDBUCH_v1.33.7.009.pdf) · [Hell PDF](docs/LEETED_R14_PRO_BINDS_KOMBOS_HANDBUCH_v1.33.7.009_HELL.pdf) · [HTML](docs/LEETED_R14_PRO_BINDS_KOMBOS_HANDBUCH_v1.33.7.009.html) |
+| **Master Extended Blaupause (`v009` Dunkel/Hell PDF)** | Architektur-Präsentation inkl. `3×-Regel` & Dashboard-Lock | [Dunkel PDF](docs/LEETED_R14_MASTER_EXTENDED_BLAUPAUSE_HYPERFRAME_v1.33.7.009.pdf) · [Hell PDF](docs/LEETED_R14_MASTER_EXTENDED_BLAUPAUSE_HYPERFRAME_v1.33.7.009_HELL.pdf) · [HTML](docs/LEETED_R14_MASTER_EXTENDED_BLAUPAUSE_HYPERFRAME_v1.33.7.009.html) |
+| **Binds & Kombos Handbuch (`v008` Referenz)** | Vorherige 9-Seiten-Ausgabe (Archiv) | [`LEETED_R14_PRO_BINDS_KOMBOS_HANDBUCH_v1.33.7.008.pdf`](docs/LEETED_R14_PRO_BINDS_KOMBOS_HANDBUCH_v1.33.7.008.pdf) |
 | **Master Extended Blaupause (Dunkel / Hell PDF · 8× 16:9)** | Vollständige Architektur-Präsentation inkl. HTML | [Dunkel PDF](docs/LEETED_R14_MASTER_EXTENDED_BLAUPAUSE_HYPERFRAME_v1.33.7.008.pdf) · [Hell PDF](docs/LEETED_R14_MASTER_EXTENDED_BLAUPAUSE_HYPERFRAME_v1.33.7.008_HELL.pdf) · [HTML](docs/LEETED_R14_MASTER_EXTENDED_BLAUPAUSE_HYPERFRAME_v1.33.7.008.html) |
 | **Guide- & Tool-Integrations-Blaupause** | 5 Plugin-Slots für 3D-Map-Guides, Audio & HUD-Tools | [`PLUGIN_AND_GUIDE_INTEGRATION_BLUEPRINT.md`](docs/PLUGIN_AND_GUIDE_INTEGRATION_BLUEPRINT.md) |
 | **Engine Baseline (`R14-GOLD-2026-12-12`)** | Verifizierte 10 Engine-Garantien & Referenz-Matrix | [`ENGINE_BASELINE_2026-12-12.md`](ENGINE_BASELINE_2026-12-12.md) |

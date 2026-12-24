@@ -2,7 +2,7 @@
 <html lang="de" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<title>LEETED Setup v1.33.7.008[beta] — LEETED™ | Eine DkZ™ Entwicklung.</title>
+<title>LEETED Setup v1.33.7.009[beta] — LEETED™ | Eine DkZ™ Entwicklung.</title>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="components/bundle.css">
 <link rel="stylesheet" href="vendor/daisyui/daisyui-leeted.css">
@@ -145,6 +145,11 @@ main#suiteGrid > section.dkz-gs-item {
   main#suiteGrid > section[data-gs-id="suite-right"] {
     height: clamp(320px, calc(100vh - 340px), 620px);
   }
+}
+main#suiteGrid > section[data-gs-id="suite-backup"],
+main#suiteGrid > section[data-gs-id="suite-crosshairs"] {
+  min-height: fit-content;
+  overflow: visible;
 }
 #gaugesHost .lt-g b { font-size: 12px; }
 #gaugesHost .lt-g b.long { font-size: 9.5px; letter-spacing: 0; }
@@ -371,6 +376,92 @@ footer .lt-btn { height: 32px; padding: 0 10px; font-size: 10.5px; flex: none; }
   position: fixed; inset: 0; z-index: 85; pointer-events: auto; display: none;
 }
 #guideOverlay.open { display: block; }
+
+/* ---------- v1.33.7.009: FLUID RESOLUTION-/DPI-UNABHAENGIGE LEISTEN ---------- */
+header .hdr-right {
+  flex: 1 1 auto !important; min-width: 0; max-width: 100%; overflow: hidden;
+  justify-content: flex-end; gap: 4px;
+}
+.dkz-bar-scroller {
+  display: flex; align-items: center; gap: 4px; flex: 1 1 auto; min-width: 0; max-width: 100%;
+  height: 100%; overflow: hidden;
+}
+.dkz-bar-track {
+  display: flex; align-items: center; gap: 5px; flex: 1 1 auto; min-width: 0;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-behavior: smooth;
+  height: 100%; padding: 0 2px;
+}
+.dkz-bar-track::-webkit-scrollbar { display: none; }
+.dkz-bar-arrow {
+  display: none; flex: none; width: 22px; height: 26px; padding: 0; border: 0;
+  background: var(--surface-2); color: var(--fg-1); cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--border-2); font: 700 14px/1 var(--font-mono);
+  align-items: center; justify-content: center;
+}
+.dkz-bar-arrow:hover { background: var(--accent); color: var(--on-accent, #fff); }
+.dkz-bar-scroller.has-overflow .dkz-bar-arrow { display: inline-flex; }
+.dkz-bar-btn-ico { display: none; width: 14px; height: 14px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: square; }
+.dkz-bar-track.is-compact-icons [data-bar-icon] {
+  min-width: 30px !important; padding: 0 7px !important; justify-content: center;
+}
+.dkz-bar-track.is-compact-icons [data-bar-icon] .dkz-bar-btn-ico { display: inline-block; }
+.dkz-bar-track.is-compact-icons [data-bar-icon] .dkz-bar-lbl { display: none; }
+footer .dkz-bar-track { flex: 1 1 auto; }
+#dkzBarTooltip {
+  position: fixed; z-index: 12000; display: none; pointer-events: none;
+  max-width: 320px; padding: 8px 10px;
+  background: var(--surface-1); color: var(--fg-1);
+  box-shadow: 0 14px 32px rgba(0,0,0,.68), inset 0 0 0 1px var(--accent);
+  clip-path: var(--cut-s); font-family: var(--font-mono); font-size: 10.5px; line-height: 1.42;
+}
+#dkzBarTooltip .tt-title { font-weight: 700; color: var(--accent-ink); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
+#dkzBarTooltip .tt-desc { color: var(--fg-2); }
+#dkzBarTooltip .tt-state { color: var(--ok); margin-top: 3px; font-weight: 700; }
+
+/* ---------- v1.33.7.009: 5-SLOT START-CROSSHAIR BOARD ---------- */
+.ch5-wrap { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 10px; background: var(--surface-1); }
+.ch5-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.ch5-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 9px; }
+.ch5-card {
+  background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--border-1);
+  padding: 9px; display: flex; flex-direction: column; gap: 6px; clip-path: var(--cut-s);
+}
+.ch5-card-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.ch5-title { font: 700 10.5px/1.2 var(--font-mono); color: var(--fg-1); text-transform: uppercase; }
+.ch5-preview {
+  position: relative; width: 100%; height: 98px; background: #14191e;
+  box-shadow: inset 0 0 0 1px var(--border-2); overflow: hidden;
+}
+.ch5-preview canvas { width: 100%; height: 100%; display: block; }
+.ch5-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.ch5-row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.ch5-lbl { font: 600 9px/1 var(--font-mono); color: var(--fg-3); text-transform: uppercase; display: block; margin-bottom: 2px; }
+.ch5-inp, .ch5-sel {
+  width: 100%; height: 24px; padding: 0 5px; border: 0;
+  background: var(--surface-3); color: var(--fg-1);
+  box-shadow: inset 0 0 0 1px var(--border-1); font: 600 9.5px var(--font-mono);
+}
+.ch5-chk { display: flex; align-items: center; gap: 5px; font: 600 9.5px var(--font-mono); color: var(--fg-2); cursor: pointer; }
+
+/* ---------- v1.33.7.009: PROFILE MANAGER, 3x-REGEL & BACKUP SUITE MODAL ---------- */
+.lv-prof-box {
+  margin-top: 6px; margin-bottom: 6px; padding: 7px 8px;
+  background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--border-1);
+  display: flex; flex-direction: column; gap: 5px;
+}
+.lv-prof-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.lv-hist-box {
+  display: none; max-height: 118px; overflow-y: auto; background: var(--surface-3);
+  padding: 5px; box-shadow: inset 0 0 0 1px var(--border-1); font: 9.5px var(--font-mono);
+}
+.lv-hist-box.open { display: block; }
+.lv-hist-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 3px 0; border-bottom: 1px dashed var(--border-1); }
+.r12-opt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.bks-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
+.bks-pane { display: none; flex-direction: column; gap: 8px; }
+.bks-pane.open { display: flex; }
+.bks-list { max-height: 170px; overflow-y: auto; background: var(--surface-2); padding: 6px; box-shadow: inset 0 0 0 1px var(--border-1); display: flex; flex-direction: column; gap: 5px; }
+.bks-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 7px; background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--border-1); font: 10px var(--font-mono); }
 </style>
 </head>
 <body class="lt">
@@ -382,53 +473,66 @@ footer .lt-btn { height: 32px; padding: 0 10px; font-size: 10.5px; flex: none; }
     <div class="lt-emb" id="logoEmb"></div>
     <span class="lt-word">LΞΞ7<b>ΞÐ™</b></span>
   </div>
-  <span class="ver-tag">v1.33.7.008[beta] · R14-GOLD-2026-12-12</span>
+  <span class="ver-tag">v1.33.7.009[beta] · R14-GOLD-2026-12-12</span>
   <span class="lt-amp ok" id="wdAmpel"><i class="lt-led"></i><span data-i18n="wdActive">MOUSE 1:1 KERNEL WATCHDOG · SPI=[0,0,0]</span></span>
   <span class="brand-sub" data-i18n="brandSub">LΞΞ7ΞÐ™ | Eine DkZ™ Entwicklung.</span>
 
   <div class="hdr-right">
-    <!-- Tablet / Smartphone Terminal: Option 1 (Link teilen) & Option 2 (QR-Code Scan) -->
-    <button class="lt-btn pri" id="btnTabletQr" style="height:28px;padding:0 10px;font-size:10px" onclick="openTabletQrModal()">
-      <span>TABLET / QR &amp; LINK</span>
-    </button>
-    <button class="lt-btn" id="btnLeetermWeb" style="height:28px;padding:0 9px;font-size:10px" onclick="window.leeted.openLeetermWeb('')" title="LEETERM[WEB]™* auf Port 1337 oeffnen">
-      <span>LEETERM[WEB]™* :1337</span>
-    </button>
-    <button class="lt-btn" id="btnDiscordPip" style="height:28px;padding:0 9px;font-size:10px" onclick="window.leeted.openDiscordPiP()" title="Discord PiP WebApp (Always-On-Top · X minimiert nur)">
-      <span>DISCORD PiP</span>
-    </button>
-    <button class="lt-btn" id="btnTs3Quick" style="height:28px;padding:0 9px;font-size:10px" onclick="window.leeted.teamSpeakAction()" title="TeamSpeak 3 Client oeffnen oder installieren">
-      <span>TS3 CLIENT</span>
-    </button>
-    <button class="lt-btn" id="btnServerPicker" style="height:28px;padding:0 9px;font-size:10px" onclick="window.leeted.openServerPicker()" title="CS2 Server Picker starten">
-      <span>SERVER PICKER</span>
-    </button>
-
-    <!-- Sound Umschalter (M4A1-S Silenced Synthese) -->
-    <button class="lt-btn" id="btnSound" style="height:28px;padding:0 9px;font-size:10px" onclick="toggleSoundMode()">
-      <span id="lblSound">M4A1-S TON · AN</span>
-    </button>
-
-    <!-- Geführte Tour (GuideSpotlight) -->
-    <button class="lt-btn" id="btnTour" style="height:28px;padding:0 9px;font-size:10px" onclick="startGuideTour()">
-      <span data-i18n="btnTour">TOUR</span>
-    </button>
-
-    <!-- ThemeSwitch: Dunkel · Hell · Matrix -->
-    <div class="lt-seg" id="themeSeg" role="group" aria-label="Modus">
-      <button data-th="dark" class="on" onclick="setTheme('dark')" data-i18n="thDark">Dunkel</button>
-      <button data-th="light" onclick="setTheme('light')" data-i18n="thLight">Hell</button>
-      <button data-th="matrix" onclick="setTheme('matrix')">Matrix</button>
+    <div class="dkz-bar-scroller" id="hdrBarScroller" data-fluid-bar="header">
+      <button type="button" class="dkz-bar-arrow" data-scroll-dir="-1" aria-label="Links scrollen">‹</button>
+      <div class="dkz-bar-track" id="hdrBarTrack">
+        <button class="lt-btn pri" id="btnTabletQr" data-bar-icon="1" data-tip-title="TABLET / QR &amp; LINK" data-tip-desc="Öffnet den Freigabe-Link &amp; Offline-QR-Code für Tablet/Smartphone." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="openTabletQrModal()">
+          <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v7M14 20h4"/></svg>
+          <span class="dkz-bar-lbl">TABLET / QR &amp; LINK</span>
+        </button>
+        <button class="lt-btn" id="btnCrosshairBoardTop" data-bar-icon="1" data-tip-title="5-SLOT START-CROSSHAIRS" data-tip-desc="Springt zum 5-Slot Crosshair-Board (Normal, ATTAX, Post-Shot, SPACE, Messer)." style="height:28px;padding:0 9px;font-size:10px;flex:none;box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent-ink)" onclick="scrollToCrosshairBoard()">
+          <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>
+          <span class="dkz-bar-lbl">◎ CROSSHAIRS</span>
+        </button>
+        <button class="lt-btn" id="btnBackupFixSuiteTop" data-bar-icon="1" data-tip-title="BACKUP &amp; FIX SUITE" data-tip-desc="Popup für [1]..[9] Backups, eigene MouseFixes &amp; eigene NetcodeFixes." style="height:28px;padding:0 9px;font-size:10px;flex:none;box-shadow:inset 0 0 0 1px var(--ok);color:var(--ok)" onclick="openBackupFixSuiteModal()">
+          <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>
+          <span class="dkz-bar-lbl">⛨ BACKUP &amp; FIX</span>
+        </button>
+        <button class="lt-btn" id="btnLeetermWeb" data-bar-icon="1" data-tip-title="LEETERM[WEB]™* :1337" data-tip-desc="Öffnet das lokale Web-Terminal &amp; Duck-Search Portal auf Port 1337." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="window.leeted.openLeetermWeb('')">
+          <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>
+          <span class="dkz-bar-lbl">LEETERM[WEB]™* :1337</span>
+        </button>
+        <button class="lt-btn" id="btnDiscordPip" data-bar-icon="1" data-tip-title="DISCORD PiP" data-tip-desc="Discord PiP WebApp (Always-On-Top · X minimiert nur in den Tray)." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="window.leeted.openDiscordPiP()">
+          <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12"/><path d="M7 20l4-3h8"/></svg>
+          <span class="dkz-bar-lbl">DISCORD PiP</span>
+        </button>
+        <button class="lt-btn" id="btnTs3Quick" data-bar-icon="1" data-tip-title="TS3 CLIENT" data-tip-desc="TeamSpeak 3 Client starten oder automatisch installieren." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="window.leeted.teamSpeakAction()">
+          <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><path d="M4 13a8 8 0 0116 0"/><rect x="3" y="13" width="4" height="6"/><rect x="17" y="13" width="4" height="6"/></svg>
+          <span class="dkz-bar-lbl">TS3 CLIENT</span>
+        </button>
+        <button class="lt-btn" id="btnServerPicker" data-bar-icon="1" data-tip-title="SERVER PICKER" data-tip-desc="CS2 Server Picker starten, um Matchmaking-Regionen zu steuern." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="window.leeted.openServerPicker()">
+          <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>
+          <span class="dkz-bar-lbl">SERVER PICKER</span>
+        </button>
+        <button class="lt-btn" id="btnSound" data-bar-icon="1" data-tip-title="M4A1-S TON" data-tip-desc="Schaltet die UI-Klick-Synthese (M4A1-S Silenced) ein oder aus." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="toggleSoundMode()">
+          <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M16 9a4 4 0 010 6M19 6a8 8 0 010 12"/></svg>
+          <span class="dkz-bar-lbl" id="lblSound">M4A1-S TON · AN</span>
+        </button>
+        <button class="lt-btn" id="btnTour" data-bar-icon="1" data-tip-title="TOUR" data-tip-desc="Startet die geführte GuideSpotlight-Tour durch die Suite." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="startGuideTour()">
+          <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 114.2 1.8L12 12.5V14M12 17h.01"/></svg>
+          <span class="dkz-bar-lbl" data-i18n="btnTour">TOUR</span>
+        </button>
+        <div class="lt-seg" id="themeSeg" role="group" aria-label="Modus" style="flex:none">
+          <button data-th="dark" class="on" onclick="setTheme('dark')" data-i18n="thDark">Dunkel</button>
+          <button data-th="light" onclick="setTheme('light')" data-i18n="thLight">Hell</button>
+          <button data-th="matrix" onclick="setTheme('matrix')">Matrix</button>
+        </div>
+        <div class="lt-seg" id="langSeg" role="group" aria-label="Sprache" style="flex:none">
+          <button data-l="de" class="on" onclick="setLang('de')">DE</button>
+          <button data-l="en" onclick="setLang('en')">EN</button>
+        </div>
+        <button class="lt-btn" id="btnWinPin" data-bar-icon="1" data-tip-title="PIN · SAVE" data-tip-desc="Einstellungen dauerhaft über Neustarts hinweg speichern (Boot-Save)." style="height:28px;padding:0 8px;font-size:10px;flex:none;box-shadow:inset 0 0 0 1px var(--ok);color:var(--ok)" onclick="togglePinMode()">
+          <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><path d="M12 17v5M7 4h10l-1.5 6L18 14H6l2.5-4L7 4z"/></svg>
+          <span class="dkz-bar-lbl">PIN · SAVE</span>
+        </button>
+      </div>
+      <button type="button" class="dkz-bar-arrow" data-scroll-dir="1" aria-label="Rechts scrollen">›</button>
     </div>
-
-    <!-- LangSwitch: DE · EN -->
-    <div class="lt-seg" id="langSeg" role="group" aria-label="Sprache">
-      <button data-l="de" class="on" onclick="setLang('de')">DE</button>
-      <button data-l="en" onclick="setLang('en')">EN</button>
-    </div>
-
-    <!-- Boot-Save Pin & Fenstersteuerung (Einstellungen nach Neustart beibehalten, KEIN Always-On-Top!) -->
-    <button class="lt-btn" id="btnWinPin" style="height:28px;padding:0 8px;font-size:10px;box-shadow:inset 0 0 0 1px var(--ok);color:var(--ok)" onclick="togglePinMode()" title="Einstellungen auch nach Neustart beibehalten (Boot-Save)">PIN · SAVE</button>
     <div class="win-btns">
       <button onclick="window.leeted.win('min')" title="Minimize">─</button>
       <button onclick="window.leeted.win('max')" title="Maximize">□</button>
@@ -501,7 +605,7 @@ footer .lt-btn { height: 32px; padding: 0 10px; font-size: 10.5px; flex: none; }
   <div class="ctrl-group" style="margin-left:auto">
     <span class="ctrl-lbl">// GIT VERSION (ACC 52645):</span>
     <button class="lt-btn" style="height:28px;padding:0 8px;font-size:11px" onclick="gitStepVersion('prev')" title="Vorherige Git-Version laden (Rollback)">◄</button>
-    <span id="gitVerBadge" style="font:700 10px/28px var(--font-mono);padding:0 8px;background:var(--surface-2);color:var(--ok);box-shadow:inset 0 0 0 1px var(--border-2);cursor:pointer" onclick="openGitVaultModal()" title="Klicken für Git-History, Steam-Account-Pack &amp; Crash-Safe Journal">HEAD · v1.33.7.008[beta]*</span>
+    <span id="gitVerBadge" style="font:700 10px/28px var(--font-mono);padding:0 8px;background:var(--surface-2);color:var(--ok);box-shadow:inset 0 0 0 1px var(--border-2);cursor:pointer" onclick="openGitVaultModal()" title="Klicken für Git-History, Steam-Account-Pack &amp; Crash-Safe Journal">HEAD · v1.33.7.009[beta]*</span>
     <button class="lt-btn" style="height:28px;padding:0 8px;font-size:11px" onclick="gitStepVersion('next')" title="Nächste Git-Version laden (Forward)">►</button>
     <button class="lt-btn" id="btnSilentDebug" style="height:28px;padding:0 8px;font-size:10px;color:var(--ok)" onclick="triggerSilentGitDebug()" title="Stiller Debug-Modus: Hinterlässt Fehler- &amp; State-Infos lautlos im GitHub-Repo ohne Popup">GIT-DEBUG · AN</button>
   </div>
@@ -759,7 +863,7 @@ footer .lt-btn { height: 32px; padding: 0 10px; font-size: 10.5px; flex: none; }
         <span class="ctrl-lbl" style="display:block;margin-bottom:3px" data-i18n="lblVidPreset">VIDEO-EINSTELLUNGEN (ULTIMATE STANDARD · LΞΞ7ΞÐ™ PROFIL · STANDARD · FPS BOOST):</span>
         <select class="lv-sel" id="lvVideoPresetSelect" style="width:100%">
           <option value="ULTIMATE" selected>ULTIMATE (NVIDIA + CS2 Pro-Standard · 999 Hz · Reflex 2 Boost + 0.00ms Sleep · Schatten Sehr Hoch · CMAA2 · Anisotrop 4x · Kontrast AN)</option>
-          <option value="LEETED">LΞΞ7ΞÐ™ VIDEO PROFIL (Wie im Foto · CMAA2, Schatten Sehr Hoch, Trilinear, AO Mittel, HDR Qualität)</option>
+          <option value="LEETED">LΞΞ7ΞÐ™ VIDEO PROFIL (v1.33.7.009 · CMAA2, Schatten Hoch [2], Trilinear, AO Mittel, HDR Qualität)</option>
           <option value="STD">STANDARD (High Shadows/Textures + CMAA2)</option>
           <option value="BOOST">FPS BOOST (Low Shadows/Textures · Max FPS)</option>
         </select>
@@ -809,6 +913,32 @@ footer .lt-btn { height: 32px; padding: 0 10px; font-size: 10.5px; flex: none; }
         </div>
       </div>
 
+      <!-- STARTPARAMETER-PROFILMANAGER (ERSTELLEN, SPEICHERN, VERSIONIEREN, ROLLBACK, LOESCHEN) -->
+      <div class="lv-prof-box" id="lvProfileManagerBox">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+          <span class="ctrl-lbl">// STARTPARAMETER-PROFILE &amp; VERSIONEN:</span>
+          <span class="badge badge-outline" id="lvAdaptive3xBadge" style="font-size:8.5px" title="3x-Regel: Eine abweichende Einstellung wird nach 3 Durchläufen automatisch zum Standard">3×-REGEL: 0 OFFEN</span>
+        </div>
+        <div class="lv-prof-row">
+          <select class="lv-sel" id="lvProfileSelect" style="flex:1;min-width:130px" onchange="onLvProfileSelectChange()"></select>
+          <button type="button" class="btn btn-xs btn-primary" onclick="lvCreateNewProfile()">+ NEU</button>
+          <button type="button" class="btn btn-xs btn-success" onclick="lvSaveCurrentProfileVersion()">SPEICHERN</button>
+          <button type="button" class="btn btn-xs" id="btnLvHistoryToggle" onclick="toggleLvProfileHistory()">VERSIONEN</button>
+          <button type="button" class="btn btn-xs btn-warning" onclick="lvDeleteSelectedProfile()">LÖSCHEN</button>
+        </div>
+        <div class="lv-hist-box" id="lvProfileHistoryBox"></div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;margin-top:2px">
+          <span class="ctrl-lbl" style="font-size:8.5px">R12 OPTIONAL-TWEAKS:</span>
+          <button type="button" class="btn btn-xs btn-outline" style="font-size:8.5px;padding:1px 6px" onclick="resetAdaptiveEinFg()" title="EINFG Dashboard-Lock: setzt offene 3x-Streaks zurück">EINFG LOCK RESET</button>
+        </div>
+        <div class="r12-opt-grid" id="r12OptionalTweaksBox">
+          <label class="ch5-chk"><input type="checkbox" value="dwm_mpo_overlay" onchange="saveR12OptionalTweaks()"> DWM MPO Fix</label>
+          <label class="ch5-chk"><input type="checkbox" value="nic_offload_lan" onchange="saveR12OptionalTweaks()"> NIC Offload LAN</label>
+          <label class="ch5-chk"><input type="checkbox" value="kernel_timer_irq8" onchange="saveR12OptionalTweaks()"> IRQ8 / Timer</label>
+          <label class="ch5-chk"><input type="checkbox" value="telemetry_cortana_off" onchange="saveR12OptionalTweaks()"> Telemetry Off</label>
+        </div>
+      </div>
+
       <button class="lt-btn pri" style="width:100%;height:31px;font-size:10.5px" onclick="applyLaunchVideoLock()">
         <span data-i18n="btnLockSave">STARTPARAMETER &amp; VIDEO FIXIEREN</span>
       </button>
@@ -845,6 +975,7 @@ footer .lt-btn { height: 32px; padding: 0 10px; font-size: 10.5px; flex: none; }
         <button type="button" class="btn btn-xs btn-warning" onclick="runSuiteBackup('Registry')">[1] Voll-Registry</button>
         <button type="button" class="btn btn-xs btn-success" onclick="runSuiteBackup('gen_restore')">[7] RESTORE_ALL.bat generieren</button>
         <button type="button" class="btn btn-xs btn-outline" onclick="runSuiteBackup('open_dir')">▸ Ordner öffnen</button>
+        <button type="button" class="btn btn-xs btn-primary" onclick="openBackupFixSuiteModal()">⛨ POPUP-SUITE (MouseFix &amp; NetcodeFix)</button>
         <div class="bk-fix-group">
           <input type="text" class="input input-xs" id="bkMouseFixName" value="LEETED_Linear_Current" maxlength="36" placeholder="MouseFix Name" style="width:170px">
           <button type="button" class="btn btn-xs btn-success" onclick="runSuiteBackup('mousefix')">[6] Eigenen MouseFix erstellen</button>
@@ -853,48 +984,154 @@ footer .lt-btn { height: 32px; padding: 0 10px; font-size: 10.5px; flex: none; }
     </div>
     <div class="dkz-gs-resize" title="Spaltenbreite ziehen"></div>
   </section>
+
+  <!-- 5-SLOT START-CROSSHAIR BOARD GRIDSTACK WIDGET -->
+  <section id="crosshairBoardPanel" class="dkz-gs-item" data-gs-id="suite-crosshairs" data-gs-w="12" style="--gs-w:12">
+    <div class="dkz-gs-bar">
+      <span class="dkz-gs-drag">◆ DRAG · 5-SLOT START-CROSSHAIR BOARD</span>
+      <span class="dkz-gs-size-ctrl">
+        <button type="button" class="dkz-gs-mini" data-gs-delta="-2">-</button>
+        <span class="dkz-gs-wlbl">12/12</span>
+        <button type="button" class="dkz-gs-mini" data-gs-delta="2">+</button>
+      </span>
+    </div>
+    <div class="ch5-wrap">
+      <div class="ch5-top">
+        <div>
+          <span class="lt-eyebrow">◎ // 5-SLOT START-CROSSHAIRS (user_start_crosshairs.cfg + R14_DASHBOARD_LOCK.cfg)</span>
+          <div style="font:10px var(--font-mono);color:var(--fg-3);margin-top:2px">Live-Vorschau · Sharecode-Decoder · T-Balken (oben abgeschnitten) · EINFG stellt Dashboard-Stand wieder her</div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+          <button type="button" class="btn btn-xs btn-outline" onclick="loadCrosshairsBoard()">↻ NEU LADEN</button>
+          <button type="button" class="btn btn-xs btn-warning" onclick="resetCrosshairsToV009Defaults()">v009 STANDARD</button>
+          <button type="button" class="btn btn-xs btn-primary" onclick="saveCrosshairsBoard()">✓ ALLE 5 START-CROSSHAIRS SPEICHERN</button>
+        </div>
+      </div>
+      <div class="ch5-grid" id="ch5Grid"></div>
+    </div>
+    <div class="dkz-gs-resize" title="Spaltenbreite ziehen"></div>
+  </section>
 </main>
 
-<!-- 5. FOOTER AKTIONSLEISTE -->
+<!-- 5. FOOTER AKTIONSLEISTE (FLUID + AUTO SVG-ICONS + SCROLL-PFEILE) -->
 <footer id="tourFooter">
-  <button class="lt-btn" id="bAnalyze"><span data-i18n="analyze">Neu messen</span></button>
-  <button class="lt-btn pri" id="bFix" disabled><span data-i18n="fix">Express Fix</span></button>
-  <button class="lt-btn" id="bCustom" disabled><span data-i18n="custom">Benutzerdefiniert</span></button>
-  <button class="lt-btn" id="bPro" disabled><span data-i18n="pro">Pro-Modus</span></button>
-  <span id="hint"></span>
-  <button class="lt-btn pri" id="bPureClean" style="background:var(--ok);color:#060608" onclick="startPureClean()">
-    <span data-i18n="pureClean">Nur Clean (RAM / GPU / Steam / TTL)</span>
-  </button>
-  <button class="lt-btn" id="bCleanStart" style="box-shadow:inset 0 0 0 1px var(--info);color:var(--info)" onclick="window.leeted.openDirect('clean_start_cs2')">
-    <span data-i18n="cleanStart">Clean &amp; CS2 Start (730)</span>
-  </button>
-  <button class="lt-btn" id="bNpiOpen" style="box-shadow:inset 0 0 0 1px var(--ok);color:var(--ok)" onclick="window.leeted.run('npi_open')" title="NVIDIA Profile Inspector (BIG Clan / se0rFPS + 999 FPS)">
-    <span>NVIDIA Inspector (BIG Clan)</span>
-  </button>
-  <button class="lt-btn" id="bGameMode" style="box-shadow:inset 0 0 0 1px var(--warn);color:var(--warn)" onclick="window.leeted.gameMode(true, false)" title="Explorer &amp; Browser beenden (Whitelist geschuetzt) + Overlay">
-    <span>GAME MODE</span>
-  </button>
-  <button class="lt-btn pri" id="bGameModeCs2" onclick="window.leeted.gameMode(true, true)" title="Clean-Start App 730 + Explorer/Browser Isolation">
-    <span>GAME MODE + CS2 (730)</span>
-  </button>
-  <button class="lt-btn pri" id="bReboot" onclick="window.leeted.openDirect('pro_reboot')">
-    <span data-i18n="proReboot">Pro-Reboot</span>
-  </button>
+  <div class="dkz-bar-scroller" id="footerBarScroller" data-fluid-bar="footer">
+    <button type="button" class="dkz-bar-arrow" data-scroll-dir="-1" aria-label="Links scrollen">‹</button>
+    <div class="dkz-bar-track" id="footerBarTrack">
+      <button class="lt-btn" id="bAnalyze" data-bar-icon="1" data-tip-title="NEU MESSEN" data-tip-desc="Analysiert alle Windows-, Maus-, Netcode- &amp; CS2-Checks live.">
+        <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+        <span class="dkz-bar-lbl" data-i18n="analyze">Neu messen</span>
+      </button>
+      <button class="lt-btn pri" id="bFix" disabled data-bar-icon="1" data-tip-title="EXPRESS FIX" data-tip-desc="Führt alle empfohlenen Standard-Optimierungen sofort aus.">
+        <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+        <span class="dkz-bar-lbl" data-i18n="fix">Express Fix</span>
+      </button>
+      <button class="lt-btn" id="bCustom" disabled data-bar-icon="1" data-tip-title="BENUTZERDEFINIERT" data-tip-desc="Wendet exakt die ausgewählten Checks/Tweaks aus dem Board an.">
+        <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg>
+        <span class="dkz-bar-lbl" data-i18n="custom">Benutzerdefiniert</span>
+      </button>
+      <button class="lt-btn" id="bPro" disabled data-bar-icon="1" data-tip-title="PRO-MODUS" data-tip-desc="Maximales Competitive-Tuning inkl. Kernel-, Mouse- &amp; Netcode-Lock.">
+        <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1 3-6z"/></svg>
+        <span class="dkz-bar-lbl" data-i18n="pro">Pro-Modus</span>
+      </button>
+      <span id="hint"></span>
+      <button class="lt-btn pri" id="bPureClean" data-bar-icon="1" data-tip-title="NUR CLEAN" data-tip-desc="RAM, Standby-List, GPU-Shader, Steam-Cache, Papierkorb &amp; TTL ohne Neustart bereinigen." style="background:var(--ok);color:#060608" onclick="startPureClean()">
+        <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><path d="M4 20h16M7 20l2-10h6l2 10M10 10V4h4v6"/></svg>
+        <span class="dkz-bar-lbl" data-i18n="pureClean">Nur Clean (RAM / GPU / Steam / TTL)</span>
+      </button>
+      <button class="lt-btn" id="bCleanStart" data-bar-icon="1" data-tip-title="CLEAN &amp; CS2 START (730)" data-tip-desc="Führt Deep-Clean aus und startet CS2 (App 730) sauber." style="box-shadow:inset 0 0 0 1px var(--info);color:var(--info)" onclick="window.leeted.openDirect('clean_start_cs2')">
+        <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"/></svg>
+        <span class="dkz-bar-lbl" data-i18n="cleanStart">Clean &amp; CS2 Start (730)</span>
+      </button>
+      <button class="lt-btn" id="bNpiOpen" data-bar-icon="1" data-tip-title="NVIDIA INSPECTOR (BIG CLAN)" data-tip-desc="Öffnet NVIDIA Profile Inspector &amp; wendet BIG Clan / 999 FPS Profil an." style="box-shadow:inset 0 0 0 1px var(--ok);color:var(--ok)" onclick="window.leeted.run('npi_open')">
+        <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/><circle cx="12" cy="12" r="3"/></svg>
+        <span class="dkz-bar-lbl">NVIDIA Inspector (BIG Clan)</span>
+      </button>
+      <button class="lt-btn" id="bGameMode" data-bar-icon="1" data-tip-title="GAME MODE" data-tip-desc="Explorer &amp; Browser isolieren (Whitelist geschützt) + GridStack Overlay." style="box-shadow:inset 0 0 0 1px var(--warn);color:var(--warn)" onclick="window.leeted.gameMode(true, false)">
+        <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="3"/><path d="M6 12h4M8 10v4M16 11h.01M18 13h.01"/></svg>
+        <span class="dkz-bar-lbl">GAME MODE</span>
+      </button>
+      <button class="lt-btn pri" id="bGameModeCs2" data-bar-icon="1" data-tip-title="GAME MODE + CS2 (730)" data-tip-desc="Clean-Start App 730 + Explorer/Browser Isolation." onclick="window.leeted.gameMode(true, true)">
+        <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><path d="M4 12h12M12 6l6 6-6 6M20 5v14"/></svg>
+        <span class="dkz-bar-lbl">GAME MODE + CS2 (730)</span>
+      </button>
+      <button class="lt-btn pri" id="bReboot" data-bar-icon="1" data-tip-title="PRO-REBOOT" data-tip-desc="Speichert alles und startet das System sauber im Gaming-Stand neu." onclick="window.leeted.openDirect('pro_reboot')">
+        <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><path d="M12 3v8M7 5.5a8 8 0 1010 0"/></svg>
+        <span class="dkz-bar-lbl" data-i18n="proReboot">Pro-Reboot</span>
+      </button>
+    </div>
+    <button type="button" class="dkz-bar-arrow" data-scroll-dir="1" aria-label="Rechts scrollen">›</button>
+  </div>
 </footer>
 
 <!-- 6. LEETED LIVE TICKER (.lt-ticker) -->
 <div class="lt-ticker">
   <span class="tag">LEETED LIVE</span>
   <div class="run" id="tickerRun">
-    <span><i>◆</i> AKTUELL: v1.33.7.008[beta] · R14 PRO GRIDSTACK + DAISYUI · 44 LIVE TELEMETRIE-ZEILEN</span>
-    <span><i>◆</i> GAME-FEELING BACKUP: DOKUMENTE\LEETED_BACKUPS · 1-KLICK NETCODE / MAUS / CS2 / RESTORE_ALL.BAT</span>
-    <span><i>◆</i> DESIGN: DkZ_LEETED v4.0 (DUNKEL · HELL · MATRIX #B6FF00)</span>
-    <span><i>◆</i> RATE: LOW 98304 (64KB AFD) · EXTRA TICK 1 (NEU-STD) · KILL-RAGDOLLS 1 · STANDARD-MTU 1420</span>
-    <span><i>◆</i> SENS: FIRE 0.205 · IDLE 0.33 · SPACE 0.405 · KNIFE 0.21+ATTAX · E FLASH&gt;SMOKE / DECOY&gt;WAFFE</span>
-    <span><i>◆</i> RADAR: 1.15 / 0.42 + RADARZOOM 1.3 / 1.0</span>
-    <span><i>◆</i> VIDEO: 1280×960 4:3 STRETCHED @ 999HZ (FPS_MAX 999 · 143HZ OPT) · FULLSCREEN · ULTIMATE · BIG CLAN NPI</span>
-    <span><i>◆</i> KERNEL: MOUSE 1:1 SPI=[0,0,0] · ~0.5MS NT-TIMER · STANDBY-PURGE · ENABLEGR535=0</span>
+    <span><i>◆</i> AKTUELL: v1.33.7.009[beta] · R14 PRO GRIDSTACK + DAISYUI · 5-SLOT CROSSHAIR BOARD &amp; FLUID BARS</span>
+    <span><i>◆</i> SNEAK+SHOOT FIX (ZERO-MULTI-ACTION) · SCHLEICHEN+SPACE BOMB-IN-SMOKE INFO + RADARZOOM</span>
+    <span><i>◆</i> CROSSHAIRS: POST-SHOT HELLNEON-GRUEN #B6FF00 · SPACE 0.405 ROTER KREIS · MESSER T-BALKEN</span>
+    <span><i>◆</i> GAME-FEELING BACKUP SUITE: DOKUMENTE\LEETED_BACKUPS · [1]..[9] + MOUSEFIX + NETCODEFIX</span>
+    <span><i>◆</i> PERSISTENZ: host_writeconfig · EINFG DASHBOARD-LOCK · 3×-REGEL AUTO-DEFAULT + AUTO-GIT</span>
+    <span><i>◆</i> VIDEO: LEETED SCHATTEN HOCH [2] · 999HZ (143HZ OPT) · BIG CLAN NPI</span>
+    <span><i>◆</i> KERNEL: MOUSE 1:1 SPI=[0,0,0] · ~0.5MS NT-TIMER · R12 SFIO/GAMEDVR ACTIVE + OPTIONAL TWEAKS</span>
     <span><i>◆</i> LEETED™ | EINE DkZ™ ENTWICKLUNG.</span>
+  </div>
+</div>
+
+<!-- FLOATING HOVER/FOCUS TOOLTIP FUER FLUID LEISTEN -->
+<div id="dkzBarTooltip" role="tooltip"></div>
+
+<!-- DEDICATED BACKUP, MOUSEFIX & NETCODEFIX POPUP SUITE (v1.33.7.009) -->
+<div class="modal-scrim" id="backupFixSuiteModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="lt-dlg" style="max-width:780px;width:95%">
+    <div class="sec-hdr" style="margin:0">
+      <span class="lt-eyebrow">⛨ // GAME-FEELING BACKUP, MOUSEFIX &amp; NETCODEFIX SUITE</span>
+      <span class="lt-amp ok"><i class="lt-led"></i><span id="bksModalCount">TRESOR BEREIT</span></span>
+    </div>
+    <h3 class="lt-disp" style="margin:0;font-size:18px">DOKUMENTE\LEETED_BACKUPS · [1]..[9] + EIGENE FIXES</h3>
+    <div class="bks-tabs" role="tablist">
+      <button type="button" class="btn btn-xs btn-primary" data-bks-tab="backups" onclick="switchBksTab('backups')">[1]..[9] BACKUPS &amp; RESTORE</button>
+      <button type="button" class="btn btn-xs" data-bks-tab="mousefix" onclick="switchBksTab('mousefix')">EIGENE MOUSEFIXES</button>
+      <button type="button" class="btn btn-xs" data-bks-tab="netcodefix" onclick="switchBksTab('netcodefix')">EIGENE NETCODEFIXES</button>
+    </div>
+
+    <div class="bks-pane open" id="bksPane-backups">
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <button type="button" class="btn btn-xs btn-warning" onclick="runSuiteBackup('Registry')">[1] Voll-Registry</button>
+        <button type="button" class="btn btn-xs" onclick="runSuiteBackup('Netcode')">[2] Netcode / TCP-IP</button>
+        <button type="button" class="btn btn-xs" onclick="runSuiteBackup('Mouse')">[3] Maus</button>
+        <button type="button" class="btn btn-xs" onclick="runSuiteBackup('GameFeeling')">[4] Game-Feeling</button>
+        <button type="button" class="btn btn-xs btn-primary" onclick="runSuiteBackup('fast')">[5] Schnell-Komplett (inkl. CS2)</button>
+        <button type="button" class="btn btn-xs btn-success" onclick="runSuiteBackup('gen_restore')">[7] RESTORE_ALL.bat generieren</button>
+        <button type="button" class="btn btn-xs btn-outline" onclick="runSuiteBackup('open_dir')">[8] Ordner öffnen</button>
+        <button type="button" class="btn btn-xs btn-outline" onclick="refreshBackupSuiteModal()">[9] Aktualisieren</button>
+      </div>
+      <div style="font:10px var(--font-mono);color:var(--fg-3)">Pfad: <b>C:\Users\BAZE²\Documents\LEETED_BACKUPS</b> · Restore-BAT wird automatisch generiert (kein Blind-Reboot!).</div>
+      <div class="bks-list" id="bksSnapshotsList"></div>
+    </div>
+
+    <div class="bks-pane" id="bksPane-mousefix">
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+        <input type="text" class="lv-input" id="bksMouseFixInput" style="flex:1;min-width:180px;height:28px" value="MyMouseFix_1to1" maxlength="32" placeholder="Name für eigenen MouseFix">
+        <button type="button" class="btn btn-xs btn-success" onclick="createCustomFixFromModal('mousefix')">[6] MOUSEFIX ERSTELLEN</button>
+      </div>
+      <div style="font:10px var(--font-mono);color:var(--fg-3)">Liest aktuelle SmoothMouseX/Y Kurven, Sensitivity, Speed &amp; Thresholds aus HKCU und erstellt <code>Apply_&lt;Name&gt;.bat</code>.</div>
+      <div class="bks-list" id="bksMouseFixList"></div>
+    </div>
+
+    <div class="bks-pane" id="bksPane-netcodefix">
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+        <input type="text" class="lv-input" id="bksNetcodeFixInput" style="flex:1;min-width:180px;height:28px" value="MyNetcodeFix_R14" maxlength="32" placeholder="Name für eigenen NetcodeFix">
+        <button type="button" class="btn btn-xs btn-success" onclick="createCustomFixFromModal('netcodefix')">+ NETCODEFIX ERSTELLEN</button>
+      </div>
+      <div style="font:10px var(--font-mono);color:var(--fg-3)">Sichert aktuelle MTU, TTL, AFD-Window, Rate, Extra-Tick &amp; Throttling-Werte in <code>NetcodeFix_&lt;Name&gt;\Apply_&lt;Name&gt;.bat</code>.</div>
+      <div class="bks-list" id="bksNetcodeFixList"></div>
+    </div>
+
+    <div class="lt-row" style="justify-content:flex-end;margin-top:8px">
+      <button type="button" class="lt-btn ghost" onclick="$('backupFixSuiteModal').classList.remove('open')">Schließen ×</button>
+    </div>
   </div>
 </div>
 
@@ -3185,13 +3422,14 @@ window.addEventListener('leeted:cfg-options-updated', (ev) => {
 /* 12-Spalten GridStack Board fuer Normal Suite UI */
 if (window.DkZGridstack && $('suiteGrid')) {
   window.DkZSuiteGrid = window.DkZGridstack.mount($('suiteGrid'), {
-    storageKey: 'leeted_suite_gridstack_v008',
+    storageKey: 'leeted_suite_gridstack_v009',
     itemSelector: '.dkz-gs-item',
     defaultLayout: [
       { id: 'suite-sys', w: 3 },
       { id: 'suite-mid', w: 6 },
       { id: 'suite-right', w: 3 },
-      { id: 'suite-backup', w: 12 }
+      { id: 'suite-backup', w: 12 },
+      { id: 'suite-crosshairs', w: 12 }
     ],
     minW: 3,
     maxW: 12,
@@ -3202,6 +3440,601 @@ if (window.DkZGridstack && $('suiteGrid')) {
     onLog: (msg) => feed(msg, 'inf')
   });
 }
+
+/* ============================================================================
+ * v1.33.7.009[beta]: FLUID BARS, 5-SLOT CROSSHAIR BOARD, PROFIL-VERSIONEN,
+ * BACKUP/MOUSEFIX/NETCODEFIX POPUP SUITE & ADAPTIVE 3x-REGEL
+ * ============================================================================ */
+function dkzEsc(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+/* --- 1. Fluid Resolution-/DPI-unabhaengige Leisten (ResizeObserver + SVG Collapse + Scroll + Tooltip) --- */
+(function initFluidBars() {
+  const tip = $('dkzBarTooltip');
+  const scrollers = Array.from(document.querySelectorAll('.dkz-bar-scroller'));
+
+  function showTipFor(el) {
+    if (!tip || !el) return;
+    const title = el.getAttribute('data-tip-title') || el.getAttribute('title') || (el.textContent || '').trim();
+    const desc = el.getAttribute('data-tip-desc') || '';
+    const state = el.disabled ? 'STATUS: DEAKTIVIERT' : (el.classList.contains('on') ? 'STATUS: AKTIV' : (el.getAttribute('data-tip-state') || ''));
+    tip.innerHTML =
+      `<div class="tt-title">${dkzEsc(title)}</div>` +
+      (desc ? `<div class="tt-desc">${dkzEsc(desc)}</div>` : '') +
+      (state ? `<div class="tt-state">${dkzEsc(state)}</div>` : '');
+    tip.style.display = 'block';
+    const r = el.getBoundingClientRect();
+    const tr = tip.getBoundingClientRect();
+    let left = Math.max(8, Math.min(window.innerWidth - tr.width - 8, r.left + r.width / 2 - tr.width / 2));
+    let top = r.bottom + 8;
+    if (top + tr.height > window.innerHeight - 8) top = Math.max(8, r.top - tr.height - 8);
+    tip.style.left = `${left}px`;
+    tip.style.top = `${top}px`;
+  }
+  function hideTip() { if (tip) tip.style.display = 'none'; }
+
+  function updateOneScroller(sc) {
+    const track = sc.querySelector('.dkz-bar-track');
+    if (!track) return;
+    const avail = sc.clientWidth;
+    if (avail <= 0) return;
+    track.classList.remove('is-compact-icons');
+    sc.classList.remove('has-overflow');
+    const naturalNeed = track.scrollWidth;
+    if (naturalNeed > avail - 2) {
+      track.classList.add('is-compact-icons');
+    }
+    const stillOver = track.scrollWidth > track.clientWidth + 2;
+    sc.classList.toggle('has-overflow', stillOver);
+  }
+
+  function updateAllBars() {
+    scrollers.forEach(updateOneScroller);
+  }
+
+  scrollers.forEach((sc) => {
+    const track = sc.querySelector('.dkz-bar-track');
+    if (!track) return;
+    sc.querySelectorAll('.dkz-bar-arrow').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const dir = Number(btn.getAttribute('data-scroll-dir')) || 1;
+        track.scrollBy({ left: dir * Math.max(120, Math.round(track.clientWidth * 0.65)), behavior: 'smooth' });
+      });
+    });
+    track.addEventListener('wheel', (ev) => {
+      if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX) && track.scrollWidth > track.clientWidth + 1) {
+        track.scrollLeft += ev.deltaY;
+        ev.preventDefault();
+      }
+    }, { passive: false });
+    track.querySelectorAll('[data-tip-title]').forEach((btn) => {
+      btn.addEventListener('mouseenter', () => showTipFor(btn));
+      btn.addEventListener('focus', () => showTipFor(btn));
+      btn.addEventListener('mouseleave', hideTip);
+      btn.addEventListener('blur', hideTip);
+    });
+  });
+
+  if (typeof ResizeObserver === 'function') {
+    const ro = new ResizeObserver(() => requestAnimationFrame(updateAllBars));
+    scrollers.forEach((sc) => {
+      if (sc.parentElement) ro.observe(sc.parentElement);
+      ro.observe(sc);
+    });
+  }
+  window.addEventListener('resize', () => requestAnimationFrame(updateAllBars));
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', () => requestAnimationFrame(updateAllBars));
+  window.dkzRefreshFluidBars = updateAllBars;
+  setTimeout(updateAllBars, 80);
+  setTimeout(updateAllBars, 450);
+})();
+
+/* --- 2. 5-Slot Start-Crosshair Board (Live 2D Canvas + Sharecode Decoder + API) --- */
+const CH5_KEYS = ['normal', 'attax', 'postshot', 'space', 'knife'];
+const CH5_META = {
+  normal:   { title: '1. NORMAL (Start-STD)', badge: 'STD' },
+  attax:    { title: '2. ATTAX (Schuss)', badge: 'MOUSE1' },
+  postshot: { title: '3. NACH ATTAX', badge: 'HELLNEON #B6FF00' },
+  space:    { title: '4. SPACE (0.405)', badge: 'ROTER KREIS' },
+  knife:    { title: '5. MESSER (0.21)', badge: 'T-BALKEN' }
+};
+const CH5_PRESETS = {
+  v009_normal:   { label: 'NORMAL (Start STD)', style: 1, recoil: 0, dot: 1, t: 1, gap: 4, length: 255, thickness: 1, drawoutline: 2, r: 255, g: 16, b: 64, a: 96, outR: 255, outG: 255, outB: 255, outA: 128, sharecode: '' },
+  v009_attax:    { label: 'ATTAX (Schuss)', style: 1, recoil: 1, dot: 1, t: 1, gap: 18, length: 255, thickness: 1, drawoutline: 2, r: 255, g: 0, b: 0, a: 64, outR: 255, outG: 255, outB: 255, outA: 128, sharecode: '' },
+  v009_postshot: { label: 'NACH ATTAX (Hellneon-Gruen)', style: 1, recoil: 0, dot: 0, t: 0, gap: 4, length: 1, thickness: 1, drawoutline: 2, r: 182, g: 255, b: 0, a: 255, outR: 0, outG: 0, outB: 0, outA: 255, sharecode: 'CSH8zeBWBNJswKDHBkprsDzuiYrYLqixknA83HG2tS724T' },
+  v009_space:    { label: 'SPACE 0.405 (Roter Kreis)', style: 1, recoil: 0, dot: 0, t: 0, gap: 4, length: 1, thickness: 1, drawoutline: 2, r: 255, g: 0, b: 0, a: 255, outR: 0, outG: 0, outB: 0, outA: 255, sharecode: 'CSOBVAa3zJrthBE9S3RQCeRrQ7RjoOAoD55HMs9iJUsfLW' },
+  v009_knife:    { label: 'MESSER 0.21 (Riesiger T-Balken)', style: 4, recoil: 0, dot: 0, t: 1, gap: -4, length: 255, thickness: 1, drawoutline: 2, r: 255, g: 0, b: 0, a: 200, outR: 255, outG: 255, outB: 255, outA: 180, sharecode: '' },
+  neon_dot:      { label: 'Neon Dot Compact', style: 4, recoil: 0, dot: 1, t: 0, gap: 0, length: 0, thickness: 1.5, drawoutline: 1, r: 182, g: 255, b: 0, a: 255, outR: 0, outG: 0, outB: 0, outA: 255, sharecode: '' },
+  pro_t_green:   { label: 'Pro T-Bar Hellgruen', style: 4, recoil: 0, dot: 0, t: 1, gap: 2, length: 3, thickness: 1.5, drawoutline: 2, r: 173, g: 242, b: 76, a: 255, outR: 0, outG: 0, outB: 0, outA: 128, sharecode: '' }
+};
+const CH5_KNOWN_CODES = {
+  'CSH8zeBWBNJswKDHBkprsDzuiYrYLqixknA83HG2tS724T': CH5_PRESETS.v009_postshot,
+  'CSOBVAa3zJrthBE9S3RQCeRrQ7RjoOAoD55HMs9iJUsfLW': CH5_PRESETS.v009_space
+};
+let ch5State = {
+  normal:   { ...CH5_PRESETS.v009_normal },
+  attax:    { ...CH5_PRESETS.v009_attax },
+  postshot: { ...CH5_PRESETS.v009_postshot },
+  space:    { ...CH5_PRESETS.v009_space },
+  knife:    { ...CH5_PRESETS.v009_knife }
+};
+
+function decodeCs2Sharecode(codeRaw) {
+  const code = String(codeRaw || '').trim();
+  if (!code) return null;
+  if (CH5_KNOWN_CODES[code]) return { ...CH5_KNOWN_CODES[code], sharecode: code };
+  const dict = 'ABCDEFGHJKLMNOPQRSTUVWXYZabcdefhijkmnopqrstuvwxyz23456789';
+  const stripped = code.replace(/^CSGO-/i, '').replace(/-/g, '');
+  if (stripped.length !== 25) return null;
+  try {
+    let big = 0n;
+    for (let i = stripped.length - 1; i >= 0; i--) {
+      const idx = dict.indexOf(stripped[i]);
+      if (idx < 0) return null;
+      big = big * 57n + BigInt(idx);
+    }
+    const bytes = new Uint8Array(18);
+    for (let i = 17; i >= 0; i--) { bytes[i] = Number(big & 0xffn); big >>= 8n; }
+    const s8 = (b) => (b > 127 ? b - 256 : b);
+    return {
+      gap: Math.round((s8(bytes[2]) / 10) * 10) / 10,
+      drawoutline: (bytes[3] & 0x80) ? 1 : 0,
+      r: bytes[4], g: bytes[5], b: bytes[6], a: bytes[7],
+      style: (bytes[11] >> 1) & 0x07,
+      dot: (bytes[10] & 0x10) ? 1 : 0,
+      t: (bytes[11] & 0x10) ? 1 : 0,
+      thickness: Math.round((bytes[12] / 10) * 10) / 10,
+      length: Math.round((bytes[13] / 10) * 10) / 10,
+      sharecode: code
+    };
+  } catch (_) {
+    return null;
+  }
+}
+
+function drawCrosshairCanvas(cv, cfg) {
+  if (!cv || !cfg) return;
+  const ctx = cv.getContext('2d');
+  if (!ctx) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(160, cv.clientWidth || 210);
+  const h = Math.max(88, cv.clientHeight || 98);
+  cv.width = Math.floor(w * dpr); cv.height = Math.floor(h * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  // Dust2-Kontrast-Hintergrund + feines Raster
+  const bg = ctx.createLinearGradient(0, 0, w, h);
+  bg.addColorStop(0, '#182028'); bg.addColorStop(1, '#2a241e');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 0; x < w; x += 24) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+  for (let y = 0; y < h; y += 24) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+  ctx.stroke();
+
+  const cx = w / 2, cy = h / 2;
+  const col = `rgba(${cfg.r},${cfg.g},${cfg.b},${Math.max(0.22, (cfg.a || 255) / 255)})`;
+  const ocol = `rgba(${cfg.outR || 0},${cfg.outG || 0},${cfg.outB || 0},${cfg.drawoutline === 2 ? 0.55 : (cfg.outA || 200) / 255})`;
+  const thick = Math.max(1, Math.min(8, Number(cfg.thickness) || 1) * 1.4);
+  const gap = Math.max(-4, Math.min(26, (Number(cfg.gap) || 0) * 1.2 + 5));
+  const len = Math.min(Math.max(w, h) * 0.55, Math.max(0, Number(cfg.length) || 0) * 2.8);
+
+  const drawRect = (x, y, rw, rh) => {
+    if (cfg.drawoutline > 0) {
+      ctx.fillStyle = ocol;
+      ctx.fillRect(x - 1, y - 1, rw + 2, rh + 2);
+    }
+    ctx.fillStyle = col;
+    ctx.fillRect(x, y, rw, rh);
+  };
+
+  if (Number(cfg.style) === 1 || Number(cfg.style) === 0) {
+    const rad = Math.max(10, Math.min(34, 14 + (Number(cfg.gap) || 0) * 0.7));
+    if (cfg.drawoutline > 0) {
+      ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+      ctx.strokeStyle = ocol; ctx.lineWidth = thick + 2; ctx.stroke();
+    }
+    ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+    ctx.strokeStyle = col; ctx.lineWidth = thick; ctx.stroke();
+    // 4 feine Richtungs-Ticks (mit T-Balken oben abschneidbar)
+    if (!cfg.t) drawRect(cx - thick / 2, cy - rad - 5, thick, 4);
+    drawRect(cx - thick / 2, cy + rad + 1, thick, 4);
+    drawRect(cx - rad - 5, cy - thick / 2, 4, thick);
+    drawRect(cx + rad + 1, cy - thick / 2, 4, thick);
+  } else {
+    const useLen = Math.max(2, len);
+    if (!cfg.t) drawRect(cx - thick / 2, cy - gap - useLen, thick, useLen); // Oben (abgeschnitten bei t=1!)
+    drawRect(cx - thick / 2, cy + gap, thick, useLen); // Unten
+    drawRect(cx - gap - useLen, cy - thick / 2, useLen, thick); // Links
+    drawRect(cx + gap, cy - thick / 2, useLen, thick); // Rechts
+  }
+  if (cfg.dot) drawRect(cx - thick / 2, cy - thick / 2, thick, thick);
+
+  // Badge links oben in Vorschau
+  ctx.fillStyle = 'rgba(0,0,0,0.58)'; ctx.fillRect(5, 5, 92, 15);
+  ctx.fillStyle = '#e5e7eb'; ctx.font = 'bold 9px monospace';
+  ctx.fillText(`S${cfg.style} T:${cfg.t} G:${cfg.gap} L:${cfg.length > 50 ? 'MAX' : cfg.length}`, 9, 15);
+}
+
+function renderCrosshairsBoard() {
+  const host = $('ch5Grid');
+  if (!host) return;
+  host.innerHTML = CH5_KEYS.map((k) => {
+    const m = CH5_META[k];
+    const s = ch5State[k];
+    const hex = '#' + [s.r, s.g, s.b].map((n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')).join('');
+    return `<div class="ch5-card" data-slot="${k}">
+      <div class="ch5-card-head">
+        <span class="ch5-title">${dkzEsc(m.title)}</span>
+        <span class="badge badge-outline" style="font-size:8px;padding:1px 5px">${dkzEsc(m.badge)}</span>
+      </div>
+      <div class="ch5-preview"><canvas id="ch5Cv_${k}"></canvas></div>
+      <select class="ch5-sel" data-ch-preset="${k}" onchange="applyCh5Preset('${k}', this.value)">
+        <option value="">-- Preset wählen --</option>
+        <option value="v009_normal">v009 NORMAL (Start STD)</option>
+        <option value="v009_attax">v009 ATTAX (Schuss)</option>
+        <option value="v009_postshot">v009 NACH ATTAX (Hellneon-Grün)</option>
+        <option value="v009_space">v009 SPACE (Roter Kreis)</option>
+        <option value="v009_knife">v009 MESSER (T-Balken lang)</option>
+        <option value="neon_dot">Neon Dot Compact</option>
+        <option value="pro_t_green">Pro T-Bar Hellgrün</option>
+      </select>
+      <div style="display:flex;gap:4px">
+        <input class="ch5-inp" id="ch5Code_${k}" value="${dkzEsc(s.sharecode || '')}" placeholder="CSGO-... / CS..." style="flex:1">
+        <button type="button" class="btn btn-xs" style="padding:0 6px;font-size:8.5px" onclick="decodeCh5Slot('${k}')">DECODE</button>
+      </div>
+      <div class="ch5-row">
+        <label class="ch5-chk"><input type="checkbox" ${s.t ? 'checked' : ''} onchange="updateCh5Field('${k}','t',this.checked?1:0)"> T-Balken (oben ab)</label>
+        <label class="ch5-chk"><input type="checkbox" ${s.dot ? 'checked' : ''} onchange="updateCh5Field('${k}','dot',this.checked?1:0)"> Punkt (dot)</label>
+      </div>
+      <div class="ch5-row3">
+        <div><span class="ch5-lbl">Style</span><select class="ch5-sel" onchange="updateCh5Field('${k}','style',Number(this.value))"><option value="1" ${Number(s.style)===1?'selected':''}>1 Kreis</option><option value="4" ${Number(s.style)===4?'selected':''}>4 Stat.</option><option value="7" ${Number(s.style)===7?'selected':''}>7 Quad</option></select></div>
+        <div><span class="ch5-lbl">Gap</span><input type="number" class="ch5-inp" value="${s.gap}" step="1" onchange="updateCh5Field('${k}','gap',Number(this.value))"></div>
+        <div><span class="ch5-lbl">Len</span><input type="number" class="ch5-inp" value="${s.length}" min="0" max="255" onchange="updateCh5Field('${k}','length',Number(this.value))"></div>
+      </div>
+      <div class="ch5-row3">
+        <div><span class="ch5-lbl">Farbe</span><input type="color" class="ch5-inp" style="padding:1px" value="${hex}" oninput="updateCh5Hex('${k}',this.value)"></div>
+        <div><span class="ch5-lbl">Dicke</span><input type="number" class="ch5-inp" value="${s.thickness}" min="0" max="10" step="0.5" onchange="updateCh5Field('${k}','thickness',Number(this.value))"></div>
+        <div><span class="ch5-lbl">Alpha</span><input type="number" class="ch5-inp" value="${s.a}" min="0" max="255" onchange="updateCh5Field('${k}','a',Number(this.value))"></div>
+      </div>
+    </div>`;
+  }).join('');
+  CH5_KEYS.forEach((k) => drawCrosshairCanvas($('ch5Cv_' + k), ch5State[k]));
+}
+
+function updateCh5Field(slot, key, val) {
+  if (!ch5State[slot]) return;
+  ch5State[slot][key] = val;
+  drawCrosshairCanvas($('ch5Cv_' + slot), ch5State[slot]);
+}
+function updateCh5Hex(slot, hex) {
+  if (!ch5State[slot] || !/^#[0-9a-f]{6}$/i.test(hex)) return;
+  ch5State[slot].r = parseInt(hex.slice(1, 3), 16);
+  ch5State[slot].g = parseInt(hex.slice(3, 5), 16);
+  ch5State[slot].b = parseInt(hex.slice(5, 7), 16);
+  drawCrosshairCanvas($('ch5Cv_' + slot), ch5State[slot]);
+}
+function applyCh5Preset(slot, presetId) {
+  if (!presetId || !CH5_PRESETS[presetId]) return;
+  ch5State[slot] = { ...CH5_PRESETS[presetId] };
+  renderCrosshairsBoard();
+  playSfx('tick');
+}
+function decodeCh5Slot(slot) {
+  const raw = ($('ch5Code_' + slot) || {}).value || '';
+  const dec = decodeCs2Sharecode(raw);
+  if (!dec) {
+    showToast('SHARECODE', 'Code nicht erkannt — gültigen CSGO-Code oder bekanntes Preset verwenden.', 'warn');
+    return;
+  }
+  ch5State[slot] = Object.assign({}, ch5State[slot], dec);
+  renderCrosshairsBoard();
+  showToast('SHARECODE DECODIERT', `${CH5_META[slot].title} aktualisiert.`, 'ok');
+}
+function resetCrosshairsToV009Defaults() {
+  ch5State = {
+    normal:   { ...CH5_PRESETS.v009_normal },
+    attax:    { ...CH5_PRESETS.v009_attax },
+    postshot: { ...CH5_PRESETS.v009_postshot },
+    space:    { ...CH5_PRESETS.v009_space },
+    knife:    { ...CH5_PRESETS.v009_knife }
+  };
+  renderCrosshairsBoard();
+  playSfx('ok');
+}
+function scrollToCrosshairBoard() {
+  const el = $('crosshairBoardPanel');
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  playSfx('tick');
+}
+async function loadCrosshairsBoard() {
+  try {
+    const r = await fetch(`${LEETERM_API_BASE}/api/crosshairs`, { cache: 'no-store' });
+    if (r.ok) {
+      const j = await r.json();
+      if (j && j.slots) {
+        CH5_KEYS.forEach((k) => { if (j.slots[k]) ch5State[k] = Object.assign({}, ch5State[k], j.slots[k]); });
+      }
+    }
+  } catch (_) {}
+  renderCrosshairsBoard();
+}
+async function saveCrosshairsBoard() {
+  playSfx('round');
+  try {
+    const r = await fetch(`${LEETERM_API_BASE}/api/crosshairs`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ slots: ch5State })
+    });
+    const j = await r.json();
+    if (j && j.ok) {
+      showToast('5-SLOT CROSSHAIRS GESPEICHERT', 'user_start_crosshairs.cfg + R14_DASHBOARD_LOCK.cfg synchronisiert!', 'ok');
+      feed('✓ 5 Start-Crosshairs gespeichert & per host_writeconfig/EINFG verankert.', 'ok');
+      return;
+    }
+  } catch (_) {}
+  showToast('CROSSHAIR-BOARD', 'Lokal aktualisiert (Server offline?).', 'warn');
+}
+
+/* --- 3. Launch-Parameter Profilmanager (Erstellen, Speichern, Versionen, Rollback, Loeschen) --- */
+let lvProfilesCache = [];
+let lvActiveProfileId = 'PRO_STD';
+
+function renderLvProfilesDropdown(activeId) {
+  const sel = $('lvProfileSelect');
+  if (!sel) return;
+  if (activeId) lvActiveProfileId = activeId;
+  sel.innerHTML = lvProfilesCache.map((p) => {
+    const verLbl = p.history && p.history.length ? ` (v${p.history.length})` : '';
+    const mark = p.builtin ? '' : ' ★';
+    return `<option value="${dkzEsc(p.id)}" ${p.id === lvActiveProfileId ? 'selected' : ''}>${dkzEsc(p.name)}${mark}${verLbl}</option>`;
+  }).join('');
+  renderLvProfileHistory();
+}
+
+async function refreshLvProfiles(activeId) {
+  try {
+    const r = await fetch(`${LEETERM_API_BASE}/api/profiles`, { cache: 'no-store' });
+    if (r.ok) {
+      const j = await r.json();
+      if (j && Array.isArray(j.profiles)) {
+        lvProfilesCache = j.profiles;
+        renderLvProfilesDropdown(activeId || j.activeProfile || lvActiveProfileId);
+        return;
+      }
+    }
+  } catch (_) {}
+  try {
+    const arr = JSON.parse(localStorage.getItem(SETUP_PROFILES_LS) || '[]');
+    if (Array.isArray(arr)) { lvProfilesCache = arr; renderLvProfilesDropdown(activeId); }
+  } catch (_) {}
+}
+
+function onLvProfileSelectChange() {
+  const sel = $('lvProfileSelect');
+  if (!sel || !sel.value) return;
+  lvActiveProfileId = sel.value;
+  applyCustomProfilePreset(sel.value);
+  renderLvProfileHistory();
+}
+
+function lvCreateNewProfile() {
+  openCreateProfileModal();
+  setTimeout(refreshLvProfiles, 450);
+}
+
+async function lvSaveCurrentProfileVersion() {
+  const sel = $('lvProfileSelect');
+  const id = (sel && sel.value) || lvActiveProfileId || 'USER_SAVED';
+  const existing = lvProfilesCache.find((p) => p.id === id);
+  const name = existing ? existing.name : 'Mein Start-Profil';
+  const snap = buildCurrentFullSetupSnapshot();
+  const note = `Snapshot ${new Date().toLocaleTimeString('de-DE')}`;
+  try {
+    const r = await fetch(`${LEETERM_API_BASE}/api/profiles`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'save', id, name, note, settings: snap })
+    });
+    const j = await r.json();
+    if (j && j.ok) {
+      lvProfilesCache = j.profiles || lvProfilesCache;
+      renderLvProfilesDropdown(j.activeProfile || id);
+      showToast('PROFIL VERSIONIERT', `"${name}" gespeichert (${j.profile && j.profile.versionId || 'v+'}).`, 'ok');
+      feed(`✓ Start-Profil "${name}" versioniert (${snap.videoPreset}, ${snap.ratePreset}).`, 'ok');
+      return;
+    }
+  } catch (_) {}
+  saveCurrentAsUserProfile();
+}
+
+function toggleLvProfileHistory() {
+  const box = $('lvProfileHistoryBox');
+  if (!box) return;
+  box.classList.toggle('open');
+  renderLvProfileHistory();
+}
+
+function renderLvProfileHistory() {
+  const box = $('lvProfileHistoryBox');
+  if (!box) return;
+  const prof = lvProfilesCache.find((p) => p.id === lvActiveProfileId);
+  const hist = (prof && Array.isArray(prof.history)) ? prof.history : [];
+  if (!hist.length) {
+    box.innerHTML = `<div style="color:var(--fg-3)">Keine gespeicherten Versionen für dieses Profil. Klicke „SPEICHERN“.</div>`;
+    return;
+  }
+  box.innerHTML = hist.map((h) => `<div class="lv-hist-row">
+    <span><b>${dkzEsc(h.versionId)}</b> · ${dkzEsc(h.note || 'Update')} (${dkzEsc((h.savedAt || '').slice(11, 19))})</span>
+    <button type="button" class="btn btn-xs btn-outline" style="font-size:8.5px;padding:1px 5px" onclick="lvRollbackProfile('${dkzEsc(prof.id)}','${dkzEsc(h.versionId)}')">ROLLBACK</button>
+  </div>`).join('');
+}
+
+async function lvRollbackProfile(id, versionId) {
+  try {
+    const r = await fetch(`${LEETERM_API_BASE}/api/profiles`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'rollback', id, versionId })
+    });
+    const j = await r.json();
+    if (j && j.ok) {
+      lvProfilesCache = j.profiles || lvProfilesCache;
+      renderLvProfilesDropdown(id);
+      if (j.settings) {
+        if ($('lvLaunchInput') && j.settings.launchOptions) $('lvLaunchInput').value = j.settings.launchOptions;
+        if ($('lvVideoPresetSelect') && j.settings.videoPreset) $('lvVideoPresetSelect').value = j.settings.videoPreset;
+      }
+      showToast('ROLLBACK ERFOLGREICH', `Profil ${id} auf ${versionId} zurückgesetzt.`, 'ok');
+      feed(`✓ Profil-Rollback auf ${versionId}.`, 'ok');
+    }
+  } catch (_) {}
+}
+
+async function lvDeleteSelectedProfile() {
+  const id = ($('lvProfileSelect') && $('lvProfileSelect').value) || lvActiveProfileId;
+  const prof = lvProfilesCache.find((p) => p.id === id);
+  if (!prof || prof.builtin) {
+    showToast('SCHUTZ', 'Standard-Presets können nicht gelöscht werden.', 'warn');
+    return;
+  }
+  try {
+    const r = await fetch(`${LEETERM_API_BASE}/api/profiles`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'delete', id })
+    });
+    const j = await r.json();
+    if (j && j.ok) {
+      lvProfilesCache = j.profiles || [];
+      renderLvProfilesDropdown('PRO_STD');
+      showToast('PROFIL GELÖSCHT', `"${prof.name}" wurde entfernt.`, 'ok');
+    }
+  } catch (_) {}
+}
+
+/* --- 4. Dedicated Backup, MouseFix & NetcodeFix Popup Suite --- */
+function openBackupFixSuiteModal(tabName) {
+  playSfx('ask');
+  const m = $('backupFixSuiteModal');
+  if (m) m.classList.add('open');
+  switchBksTab(tabName || 'backups');
+  refreshBackupSuiteModal();
+}
+function switchBksTab(tabName) {
+  document.querySelectorAll('[data-bks-tab]').forEach((b) => {
+    b.classList.toggle('btn-primary', b.getAttribute('data-bks-tab') === tabName);
+  });
+  document.querySelectorAll('.bks-pane').forEach((p) => {
+    p.classList.toggle('open', p.id === 'bksPane-' + tabName);
+  });
+}
+async function refreshBackupSuiteModal() {
+  try {
+    const r = await fetch(`${LEETERM_API_BASE}/api/backups`, { cache: 'no-store' });
+    if (!r.ok) return;
+    const j = await r.json();
+    applyBackupVaultMeta(j);
+    if ($('bksModalCount')) $('bksModalCount').textContent = `${j.snapshotCount || 0} SNAPSHOTS · ${j.totalSizeMb || 0} MB`;
+    const snapsEl = $('bksSnapshotsList');
+    if (snapsEl) {
+      const snaps = Array.isArray(j.snapshots) ? j.snapshots : [];
+      snapsEl.innerHTML = snaps.length
+        ? snaps.map((s) => `<div class="bks-item"><span><b>${dkzEsc(s.id)}</b> · ${dkzEsc(s.sizeMb)} MB</span><span style="color:var(--fg-3)">${dkzEsc((s.createdAt || '').slice(0, 19).replace('T', ' '))}</span></div>`).join('')
+        : `<div class="bks-item"><span>Noch keine Snapshots — klicke [5] Schnell-Komplett.</span></div>`;
+    }
+    const mfEl = $('bksMouseFixList');
+    if (mfEl) {
+      const mfs = Array.isArray(j.mouseFixes) ? j.mouseFixes : [];
+      mfEl.innerHTML = mfs.length
+        ? mfs.map((f) => `<div class="bks-item"><span><b>MouseFix_${dkzEsc(f.name)}</b></span><button type="button" class="btn btn-xs btn-success" onclick="applyCustomFixFromModal('apply_mousefix','${dkzEsc(f.name)}')">ANWENDEN</button></div>`).join('')
+        : `<div class="bks-item"><span>Noch kein eigener MouseFix erstellt.</span></div>`;
+    }
+    const nfEl = $('bksNetcodeFixList');
+    if (nfEl) {
+      const nfs = Array.isArray(j.netcodeFixes) ? j.netcodeFixes : [];
+      nfEl.innerHTML = nfs.length
+        ? nfs.map((f) => `<div class="bks-item"><span><b>NetcodeFix_${dkzEsc(f.name)}</b></span><button type="button" class="btn btn-xs btn-success" onclick="applyCustomFixFromModal('apply_netcodefix','${dkzEsc(f.name)}')">ANWENDEN</button></div>`).join('')
+        : `<div class="bks-item"><span>Noch kein eigener NetcodeFix erstellt.</span></div>`;
+    }
+  } catch (_) {}
+}
+async function createCustomFixFromModal(kind) {
+  const inp = $(kind === 'netcodefix' ? 'bksNetcodeFixInput' : 'bksMouseFixInput');
+  const fixName = (inp && inp.value.trim()) || (kind === 'netcodefix' ? 'MyNetcodeFix_R14' : 'MyMouseFix_1to1');
+  try {
+    const r = await fetch(`${LEETERM_API_BASE}/api/backups`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: kind, fixName })
+    });
+    const j = await r.json();
+    showToast(kind === 'netcodefix' ? 'NETCODEFIX ERSTELLT' : 'MOUSEFIX ERSTELLT', `${fixName} in Dokumente\\LEETED_BACKUPS gespeichert.`, j && j.ok ? 'ok' : 'warn');
+    refreshBackupSuiteModal();
+  } catch (_) {}
+}
+async function applyCustomFixFromModal(action, fixName) {
+  try {
+    await fetch(`${LEETERM_API_BASE}/api/backups`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, fixName })
+    });
+    showToast('FIX GESTARTET', `${action}: ${fixName} (UAC-Bestätigung prüfen).`, 'ok');
+  } catch (_) {}
+}
+
+/* --- 5. Adaptive 3x-Regel & Optionale R12 Windows-Tweaks --- */
+async function refreshAdaptive3xBadge() {
+  try {
+    const r = await fetch(`${LEETERM_API_BASE}/api/adaptive-3x`, { cache: 'no-store' });
+    if (!r.ok) return;
+    const j = await r.json();
+    const st = j && j.state;
+    if (!st) return;
+    const openCnt = Object.keys(st.streaks || {}).length;
+    const promoCnt = (st.promotedHistory || []).length;
+    if ($('lvAdaptive3xBadge')) $('lvAdaptive3xBadge').textContent = `3×-REGEL: ${openCnt} OFFEN · ${promoCnt} AUTO`;
+  } catch (_) {}
+}
+async function resetAdaptiveEinFg() {
+  try {
+    const r = await fetch(`${LEETERM_API_BASE}/api/adaptive-3x`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'reset_ein_fg' })
+    });
+    if (r.ok) {
+      refreshAdaptive3xBadge();
+      showToast('EINFG DASHBOARD-LOCK', 'Offene 3×-Streaks zurückgesetzt & R14_DASHBOARD_LOCK.cfg synchronisiert.', 'ok');
+      feed('✓ EINFG Dashboard-Lock Reset durchgeführt.', 'ok');
+    }
+  } catch (_) {}
+}
+async function saveR12OptionalTweaks() {
+  const checked = Array.from(document.querySelectorAll('#r12OptionalTweaksBox input[type="checkbox"]:checked')).map((el) => el.value);
+  try {
+    const r = await fetch(`${LEETERM_API_BASE}/api/settings`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ r12OptionalTweaks: checked, applyR12Now: true })
+    });
+    if (r.ok) showToast('R12 TWEAKS', `Optional-Tweaks gespeichert (${checked.length} aktiv).`, 'ok');
+  } catch (_) {}
+}
+function applyR12OptionalCheckboxes(list) {
+  const set = new Set(Array.isArray(list) ? list : []);
+  document.querySelectorAll('#r12OptionalTweaksBox input[type="checkbox"]').forEach((el) => {
+    el.checked = set.has(el.value);
+  });
+}
+
+window.addEventListener('resize', () => {
+  CH5_KEYS.forEach((k) => drawCrosshairCanvas($('ch5Cv_' + k), ch5State[k]));
+});
+loadCrosshairsBoard();
+refreshLvProfiles();
+refreshAdaptive3xBadge();
+fetch(`${LEETERM_API_BASE}/api/status`, { cache: 'no-store' }).then(r => r.json()).then(j => {
+  if (j && j.settings && Array.isArray(j.settings.r12OptionalTweaks)) applyR12OptionalCheckboxes(j.settings.r12OptionalTweaks);
+}).catch(() => {});
 
 window.leeted.onExit(() => lock(false));
 window.DkZLeeted.bindInfo(document);

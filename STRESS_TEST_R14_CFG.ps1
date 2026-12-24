@@ -466,7 +466,7 @@ Assert-Sim "09d_Sneak_Latch_clears_on_3rd_SHIFT" ($ev9p -contains "-sprint") ($e
 # ALT+SHIFT Latch wird beendet durch Schuss (mouse1) ODER SPACE-Release
 $kaltS = Press-Key "alt"; $kshA = Press-Key "shift"; Release-Key "shift" $kshA; Release-Key "alt" $kaltS
 $sim.events.Clear(); $km1s = Press-Key "mouse1"; Release-Key "mouse1" $km1s
-Assert-Sim "09e_ALT_SHIFT_clears_on_shoot" ($sim.events -contains "-sprint") ($sim.events -join ",")
+Assert-Sim "09e_ALT_SHIFT_clears_on_shoot" (($sim.events -contains "+attack") -and ($sim.events -notcontains "-sprint") -and ($sim.aliases["r14_shoot_sneak_hook"] -eq "noop")) ($sim.events -join ",")
 
 $kaltS2 = Press-Key "alt"; $kshA2 = Press-Key "shift"; Release-Key "shift" $kshA2; Release-Key "alt" $kaltS2
 $kspS2 = Press-Key "space"; $sim.events.Clear(); Release-Key "space" $kspS2
