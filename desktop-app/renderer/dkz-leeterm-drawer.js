@@ -159,6 +159,13 @@
     .ltdev-ln-ok  { color: var(--ok, #00d084); }
     .ltdev-ln-err { color: var(--err, #ff3b5c); }
     .ltdev-ln-dim { color: var(--fg-3, #828290); }
+    .ltdev-ln-inf { color: var(--info, #4dabf7); }
+    .ltdev-ln-warn { color: var(--warn, #ffb800); }
+    .ltdev-tabs { display: flex; gap: 4px; align-items: center; }
+    .ltdev-tab.on { background: var(--accent, #fa1e4e); color: #060608; box-shadow: none; }
+    .ltdev-pane { display: none; flex: 1; min-height: 0; flex-direction: column; }
+    .ltdev-pane.on { display: flex; }
+    .ltdev-sync-box { padding: 12px 14px; overflow-y: auto; flex: 1; display: grid; gap: 8px; font-size: 11.5px; color: var(--fg-2, #c9c9d0); }
 
     .ltdev-form {
       display: flex;
@@ -194,7 +201,7 @@
   dockHint.className = 'ltdev-dock-hint';
   dockHint.id = 'ltdevDockHint';
   dockHint.title = 'Klicken oder ziehen zum Hochziehen der LΞΞ7ΞÐ™ Entwicklerkonsole ([ESC])';
-  dockHint.innerHTML = '<span>◆ LΞΞ7ΞÐ™ · [ESC] LEETERM DEV-CONSOLE (CMD.EXE) · ZIEHEN ZUM OEFFNEN</span>';
+  dockHint.innerHTML = '<span>◆ LΞΞ7ΞÐ™ · [ESC] CMD.EXE · LIVE-LOG · TABLET-SYNC · ZIEHEN ZUM OEFFNEN</span>';
 
   const drawer = document.createElement('section');
   drawer.className = 'ltdev-drawer';
@@ -207,7 +214,12 @@
     <div class="ltdev-head">
       <div class="ltdev-title">
         <span class="ltdev-dot" id="ltdevConnDot"></span>
-        <span>LΞΞ7ΞÐ™ · LEETERM[DEV-CMD]</span>
+        <span>LΞΞ7ΞÐ™ · LEETERM[ESC]</span>
+        <div class="ltdev-tabs" role="tablist">
+          <button type="button" class="ltdev-btn ltdev-tab on" data-ltdev-tab="cmd">[1] CMD.EXE</button>
+          <button type="button" class="ltdev-btn ltdev-tab" data-ltdev-tab="log">[2] LIVE-LOG</button>
+          <button type="button" class="ltdev-btn ltdev-tab" data-ltdev-tab="sync">[3] TABLET / QR</button>
+        </div>
         <span style="color:var(--fg-3,#828290);font-weight:400;" id="ltdevBridgeStat">LEETED.EXE (:1337) ↔ CMD.EXE</span>
       </div>
       <div class="ltdev-actions">
@@ -219,24 +231,90 @@
         <button type="button" class="ltdev-btn" id="ltdevBtnClose">ESC ×</button>
       </div>
     </div>
-    <div class="ltdev-log" id="ltdevLog"></div>
-    <form class="ltdev-form" id="ltdevForm">
-      <span class="ltdev-cwd" id="ltdevCwd">C:\\DEVKiTZ&gt;</span>
-      <input type="text" class="ltdev-input" id="ltdevInput" autocomplete="off" spellcheck="false"
-        placeholder="Lokaler cmd.exe Befehl (dir, cd, ipconfig, git status) oder: help | status | npi | gamemode cs2 | freq 999 | test">
-      <button type="submit" class="ltdev-btn pri">EXEC</button>
-    </form>
+    <div class="ltdev-pane on" id="ltdevPaneCmd">
+      <div class="ltdev-log" id="ltdevLog"></div>
+      <form class="ltdev-form" id="ltdevForm">
+        <span class="ltdev-cwd" id="ltdevCwd">C:\\DEVKiTZ&gt;</span>
+        <input type="text" class="ltdev-input" id="ltdevInput" autocomplete="off" spellcheck="false"
+          placeholder="Lokaler cmd.exe Befehl (dir, cd, ipconfig, git status) oder: help | status | npi | gamemode cs2 | freq 999 | test">
+        <button type="submit" class="ltdev-btn pri">EXEC</button>
+      </form>
+    </div>
+    <div class="ltdev-pane" id="ltdevPaneLog">
+      <div class="ltdev-log" id="ltdevLiveFeedLog"></div>
+    </div>
+    <div class="ltdev-pane" id="ltdevPaneSync">
+      <div class="ltdev-sync-box">
+        <div><b style="color:var(--ok,#00d084);">TABLET / SMARTPHONE COMPANION (GRIDSTACK :1337)</b></div>
+        <div id="ltdevSyncUrl">LAN-URL: wird geladen ...</div>
+        <div>Ingame Live-Sync Taste: <b style="color:var(--accent,#fa1e4e);">[F12] (links neben DRUCK)</b> oder <b style="color:var(--accent,#fa1e4e);">[ROLLEN]</b> → führt <code>exec user/user_tablet_live.cfg</code> in &lt; 1 ms aus!</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
+          <button type="button" class="ltdev-btn pri" id="ltdevOpenQrModalBtn">QR-CODE MODAL ÖFFNEN</button>
+          <button type="button" class="ltdev-btn" id="ltdevRefreshSyncBtn">STATUS PRÜFEN</button>
+        </div>
+      </div>
+    </div>
   `;
 
   document.body.appendChild(dockHint);
   document.body.appendChild(drawer);
 
   const logEl = document.getElementById('ltdevLog');
+  const liveFeedEl = document.getElementById('ltdevLiveFeedLog');
+  const syncUrlEl = document.getElementById('ltdevSyncUrl');
   const inputEl = document.getElementById('ltdevInput');
   const cwdEl = document.getElementById('ltdevCwd');
   const dotEl = document.getElementById('ltdevConnDot');
   const statEl = document.getElementById('ltdevBridgeStat');
   const gripEl = document.getElementById('ltdevGrip');
+
+  let activeTab = 'cmd';
+  function switchTab(name) {
+    activeTab = ['cmd', 'log', 'sync'].includes(name) ? name : 'cmd';
+    drawer.querySelectorAll('[data-ltdev-tab]').forEach((b) => b.classList.toggle('on', b.getAttribute('data-ltdev-tab') === activeTab));
+    document.getElementById('ltdevPaneCmd').classList.toggle('on', activeTab === 'cmd');
+    document.getElementById('ltdevPaneLog').classList.toggle('on', activeTab === 'log');
+    document.getElementById('ltdevPaneSync').classList.toggle('on', activeTab === 'sync');
+    if (activeTab === 'log') renderLiveFeedMirror();
+    if (activeTab === 'sync') probeBridge();
+    if (activeTab === 'cmd') inputEl.focus();
+  }
+  drawer.querySelectorAll('[data-ltdev-tab]').forEach((b) => {
+    b.addEventListener('click', () => switchTab(b.getAttribute('data-ltdev-tab')));
+  });
+  function appendFeedMirrorLine(entry) {
+    if (!liveFeedEl || !entry) return;
+    const div = document.createElement('div');
+    const c = String(entry.cls || '');
+    div.className = c === 'ok' ? 'ltdev-ln-ok' : (c === 'err' ? 'ltdev-ln-err' : (c === 'inf' ? 'ltdev-ln-inf' : (c === 'warn' ? 'ltdev-ln-warn' : '')));
+    div.innerHTML = esc(`${entry.ts ? '[' + entry.ts + '] ' : ''}→ ${entry.txt || ''}`);
+    liveFeedEl.appendChild(div);
+    while (liveFeedEl.childElementCount > 250) liveFeedEl.firstElementChild.remove();
+    liveFeedEl.scrollTop = liveFeedEl.scrollHeight;
+  }
+  function renderLiveFeedMirror() {
+    if (!liveFeedEl) return;
+    liveFeedEl.innerHTML = '';
+    let list = Array.isArray(window.__leetedFeedRing) ? window.__leetedFeedRing : null;
+    if (!list) {
+      try { list = JSON.parse(localStorage.getItem('leeted_feed_ring_v010') || '[]'); } catch (_) { list = []; }
+    }
+    if (!list.length) {
+      appendFeedMirrorLine({ ts: '', txt: 'Noch keine Live-Protokoll-Eintraege erfasst.', cls: 'inf' });
+      return;
+    }
+    list.forEach(appendFeedMirrorLine);
+  }
+  window.addEventListener('leeted:feed-log', (ev) => {
+    if (ev && ev.detail) appendFeedMirrorLine(ev.detail);
+  });
+  const qrBtn = document.getElementById('ltdevOpenQrModalBtn');
+  if (qrBtn) qrBtn.addEventListener('click', () => {
+    setOpen(false, false);
+    if (typeof window.openTabletQrModal === 'function') window.openTabletQrModal();
+  });
+  const rfSyncBtn = document.getElementById('ltdevRefreshSyncBtn');
+  if (rfSyncBtn) rfSyncBtn.addEventListener('click', () => probeBridge());
 
   let isOpen = false;
   let currentHeight = Number(localStorage.getItem('ltdev_height')) || PEEK_H;
@@ -272,7 +350,10 @@
       const s = st.settings || {};
       statEl.textContent = st.loopback
         ? `VERBUNDEN: LEETED.EXE (:1337) ↔ CMD.EXE · ${s.videoPreset || 'ULTIMATE'} · ${s.targetFreq || 999} Hz`
-        : `LAN READ-ONLY (:1337) · ${s.videoPreset || 'ULTIMATE'} · ${s.targetFreq || 999} Hz`;
+        : (st.lanControlAllowed ? `TABLET LAN (:1337) · ${s.videoPreset || 'ULTIMATE'} · ${s.targetFreq || 999} Hz` : `LAN READ-ONLY (:1337)`);
+      if (syncUrlEl && st.urls) {
+        syncUrlEl.textContent = `LAN-URL: ${st.urls.lan || 'http://192.168.2.69:1337'} · Version: ${st.version || ''}`;
+      }
       return st;
     } catch (_) {
       connected = false;
@@ -362,7 +443,10 @@
   });
 
   document.getElementById('ltdevBtnClose').addEventListener('click', () => setOpen(false, false));
-  document.getElementById('ltdevBtnClear').addEventListener('click', () => { logEl.innerHTML = ''; });
+  document.getElementById('ltdevBtnClear').addEventListener('click', () => {
+    if (activeTab === 'log' && liveFeedEl) liveFeedEl.innerHTML = '';
+    else logEl.innerHTML = '';
+  });
 
   document.getElementById('ltdevOpenNativeCmd').addEventListener('click', async () => {
     try {
@@ -645,6 +729,7 @@
     open: (peek = false) => setOpen(true, peek),
     close: () => setOpen(false, false),
     toggle: () => setOpen(!isOpen, !isOpen),
+    switchTab,
     setHeight: applyHeight,
     exec: runInternalOrCmd
   };

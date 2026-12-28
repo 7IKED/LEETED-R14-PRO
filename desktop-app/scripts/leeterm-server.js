@@ -10,8 +10,8 @@ const { execFile, spawn } = require('child_process');
 const PORT = 1337;
 const HOST = '0.0.0.0';
 const BRAND_LOGO = 'LΞΞ7ΞÐ™';
-const VERSION = 'v1.33.7.009[beta]';
-const RELEASE_TARGET = 'v1.33.7.009[beta] · R14-GOLD-2026-12-12';
+const VERSION = 'v1.33.7.010[beta]';
+const RELEASE_TARGET = 'v1.33.7.010[beta] · R14-GOLD-2026-12-12';
 
 const CSGO_CFG_DIR = 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg';
 const USER_OPTIONS_CFG = path.join(CSGO_CFG_DIR, 'user', 'user_options.cfg');
@@ -19,6 +19,10 @@ const STAGING_CFG_DIR = 'C:\\DEVKiTZ\\01_PROJECTS\\LEETED_R14_STAGING\\cfg';
 const STAGING_USER_OPTIONS_CFG = path.join(STAGING_CFG_DIR, 'user', 'user_options.cfg');
 const STAGING_START_CROSS_CFG = path.join(STAGING_CFG_DIR, 'user', 'user_start_crosshairs.cfg');
 const LIVE_START_CROSS_CFG = path.join(CSGO_CFG_DIR, 'user', 'user_start_crosshairs.cfg');
+const STAGING_SENS_STAGES_CFG = path.join(STAGING_CFG_DIR, 'user', 'user_sens_stages.cfg');
+const LIVE_SENS_STAGES_CFG = path.join(CSGO_CFG_DIR, 'user', 'user_sens_stages.cfg');
+const STAGING_TABLET_LIVE_CFG = path.join(STAGING_CFG_DIR, 'user', 'user_tablet_live.cfg');
+const LIVE_TABLET_LIVE_CFG = path.join(CSGO_CFG_DIR, 'user', 'user_tablet_live.cfg');
 const STAGING_DASHBOARD_LOCK_CFG = path.join(STAGING_CFG_DIR, 'leeted', 'R14_DASHBOARD_LOCK.cfg');
 const LIVE_DASHBOARD_LOCK_CFG = path.join(CSGO_CFG_DIR, 'leeted', 'R14_DASHBOARD_LOCK.cfg');
 const ENGINE_PS1 = [
@@ -43,6 +47,8 @@ const USER_VAULT_DIR = 'C:\\DEVKiTZ\\04_SYSTEM\\LEETED_USER_VAULTS';
 const PROFILES_JSON = path.join(USER_VAULT_DIR, 'SETUP_PROFILES.json');
 const CRASH_STATE_JSON = path.join(USER_VAULT_DIR, 'CRASH_SAFE_SESSION_STATE.json');
 const START_CROSSHAIRS_JSON = path.join(USER_VAULT_DIR, 'START_CROSSHAIRS_5SLOT.json');
+const START_SENS_STAGES_JSON = path.join(USER_VAULT_DIR, 'START_SENS_STAGES.json');
+const SERVER_PICKER_JSON = path.join(USER_VAULT_DIR, 'SERVER_PICKER_STATE.json');
 const ADAPTIVE_3X_JSON = path.join(USER_VAULT_DIR, 'ADAPTIVE_3X_STATE.json');
 const DEVKITZ_ROOT_DIR = 'C:\\DEVKiTZ';
 
@@ -96,18 +102,40 @@ function isLoopback(req) {
   return addr === '127.0.0.1' || addr === '::1' || addr === '::ffff:127.0.0.1';
 }
 
-function getLanIp() {
+function isTrustedLanOrLoopback(req) {
+  if (isLoopback(req)) return true;
+  let addr = String((req && req.socket && req.socket.remoteAddress) || '').trim();
+  if (addr.startsWith('::ffff:')) addr = addr.slice(7);
+  if (/^192\.168\.\d{1,3}\.\d{1,3}$/.test(addr)) return true;
+  if (/^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(addr)) return true;
+  const m172 = addr.match(/^172\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/);
+  if (m172) {
+    const o = Number(m172[1]);
+    if (o >= 16 && o <= 31) return true;
+  }
+  return false;
+}
+
+function getLanIps() {
   const ifaces = os.networkInterfaces();
-  let preferred = '';
+  const list = [];
   for (const name of Object.keys(ifaces)) {
     for (const net of ifaces[name] || []) {
       if (net.family === 'IPv4' && !net.internal) {
-        if (net.address.startsWith('192.168.')) return net.address;
-        if (!preferred) preferred = net.address;
+        list.push(net.address);
       }
     }
   }
-  return preferred || '192.168.2.69';
+  list.sort((a, b) => {
+    const aPref = a.startsWith('192.168.') ? 0 : (a.startsWith('10.') ? 1 : 2);
+    const bPref = b.startsWith('192.168.') ? 0 : (b.startsWith('10.') ? 1 : 2);
+    return aPref - bPref || a.localeCompare(b);
+  });
+  return list.length ? list : ['192.168.2.69'];
+}
+
+function getLanIp() {
+  return getLanIps()[0] || '192.168.2.69';
 }
 
 function readRegistrySnapshot(forceFresh) {
@@ -832,30 +860,35 @@ function getDefaultCrosshairs5() {
     slots: {
       normal: {
         label: 'NORMAL (Start STD)',
+        enabled: true,
         style: 1, recoil: 0, dot: 1, t: 1, gap: 4, length: 255, thickness: 1, drawoutline: 2,
         r: 255, g: 16, b: 64, a: 96, outR: 255, outG: 255, outB: 255, outA: 128,
         sharecode: ''
       },
       attax: {
         label: 'ATTAX (Schuss)',
+        enabled: true,
         style: 1, recoil: 1, dot: 1, t: 1, gap: 18, length: 255, thickness: 1, drawoutline: 2,
         r: 255, g: 0, b: 0, a: 64, outR: 255, outG: 255, outB: 255, outA: 128,
         sharecode: ''
       },
       postshot: {
         label: 'NACH ATTAX (Hellneon-Gruen)',
+        enabled: true,
         style: 1, recoil: 0, dot: 0, t: 0, gap: 4, length: 1, thickness: 1, drawoutline: 2,
         r: 182, g: 255, b: 0, a: 255, outR: 0, outG: 0, outB: 0, outA: 255,
         sharecode: 'CSH8zeBWBNJswKDHBkprsDzuiYrYLqixknA83HG2tS724T'
       },
       space: {
         label: 'SPACE 0.405 (Roter Kreis)',
+        enabled: true,
         style: 1, recoil: 0, dot: 0, t: 0, gap: 4, length: 1, thickness: 1, drawoutline: 2,
         r: 255, g: 0, b: 0, a: 255, outR: 0, outG: 0, outB: 0, outA: 255,
         sharecode: 'CSOBVAa3zJrthBE9S3RQCeRrQ7RjoOAoD55HMs9iJUsfLW'
       },
       knife: {
         label: 'MESSER 0.21 (Riesiger T-Balken)',
+        enabled: true,
         style: 4, recoil: 0, dot: 0, t: 1, gap: -4, length: 255, thickness: 1, drawoutline: 2,
         r: 255, g: 0, b: 0, a: 200, outR: 255, outG: 255, outB: 255, outA: 180,
         sharecode: ''
@@ -875,6 +908,7 @@ function sanitizeSlotData(input, base) {
   const s = input && typeof input === 'object' ? input : {};
   return {
     label: String(s.label || b.label).replace(/[\r\n";]/g, ' ').trim().slice(0, 64),
+    enabled: s.enabled === undefined ? (b.enabled !== false) : Boolean(s.enabled),
     style: Math.round(clampNum(s.style, 0, 7, b.style)),
     recoil: clampNum(s.recoil, 0, 1, b.recoil) ? 1 : 0,
     dot: clampNum(s.dot, 0, 1, b.dot) ? 1 : 0,
@@ -968,17 +1002,241 @@ function generateStartCrosshairsCfg(data) {
     '//#info (r14_kn_ch_p2 | UI-Slot MESSER T-Balken Farbe & Outline Teil 2/2)',
     `alias r14_kn_ch_p2 "cl_crosshaircolor 5;cl_crosshaircolor_r ${kn.r};cl_crosshaircolor_g ${kn.g};cl_crosshaircolor_b ${kn.b};cl_crosshaircolor_a ${kn.a};cl_crosshairoutline_r ${kn.outR};cl_crosshairoutline_g ${kn.outG};cl_crosshairoutline_b ${kn.outB};cl_crosshairoutline_a ${kn.outA};crosshair 1"`,
     '',
+    '// Per-State AN/AUS Schalter (v1.33.7.010[beta])',
+    '//#info (crosshair | Slot 1 NORMAL AN/AUS)',
+    `crosshair ${n.enabled ? 1 : 0}`,
+    `//#info (opt_attax_${ax.enabled ? 1 : 0} | Slot 2 ATTAX AN/AUS)`,
+    `opt_attax_${ax.enabled ? 1 : 0}`,
+    '//#info (r14_attax_gate_apply | Wendet ATTAX-Schalter sofort an)',
+    'r14_attax_gate_apply',
+    `//#info (opt_postshot_cross_${ps.enabled ? 1 : 0} | Slot 3 NACH ATTAX AN/AUS)`,
+    `opt_postshot_cross_${ps.enabled ? 1 : 0}`,
+    `//#info (opt_sub_space_cross_${sp.enabled ? 1 : 0} | Slot 4 SPACE AN/AUS)`,
+    `opt_sub_space_cross_${sp.enabled ? 1 : 0}`,
+    `//#info (opt_sub_knife_cross_${kn.enabled ? 1 : 0} | Slot 5 MESSER AN/AUS)`,
+    `opt_sub_knife_cross_${kn.enabled ? 1 : 0}`,
     '//#info (Boot-Echo user_start_crosshairs.cfg)',
-    `echo >>> [USER/USER_START_CROSSHAIRS.CFG v1.33.7.009 GELADEN: 5-SLOT BOARD | POST=${ps.r},${ps.g},${ps.b} | SPACE=${sp.r},${sp.g},${sp.b} | KNIFE_T=${kn.t}] <<<`,
+    `echo >>> [USER/USER_START_CROSSHAIRS.CFG v1.33.7.010 GELADEN: 5-SLOT BOARD | ON=${n.enabled?1:0},${ax.enabled?1:0},${ps.enabled?1:0},${sp.enabled?1:0},${kn.enabled?1:0} | POST=${ps.r},${ps.g},${ps.b} | SPACE=${sp.r},${sp.g},${sp.b} | KNIFE_T=${kn.t}] <<<`,
     ''
   ];
   return lines.join('\n');
 }
 
+// --- v1.33.7.010[beta]: 3-STUFEN SENSITIVITY, TABLET LIVE-SYNC & SERVER PICKER ---
+function getDefaultSensStages() {
+  return {
+    version: VERSION,
+    updatedAt: new Date().toISOString(),
+    masterEnabled: true,
+    aspect: '4:3',
+    yScale: 1.5,
+    syncKey: 'F12',
+    stages: {
+      normal: { val: 0.33, enabled: true, label: 'NORMAL (Basis)' },
+      shoot:  { val: 0.205, enabled: true, label: 'ATTAX (Schuss)' },
+      space:  { val: 0.405, enabled: true, label: 'SPACE (Move)' },
+      knife:  { val: 0.21, enabled: true, label: 'MESSER (Knife)' }
+    }
+  };
+}
+
+function clampSens(v, fallback) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(0.05, Math.min(5.0, Math.round(n * 1000) / 1000));
+}
+
+function loadSensStages() {
+  const def = getDefaultSensStages();
+  try {
+    if (fs.existsSync(START_SENS_STAGES_JSON)) {
+      const parsed = JSON.parse(fs.readFileSync(START_SENS_STAGES_JSON, 'utf8').replace(/^\uFEFF/, ''));
+      if (parsed && typeof parsed === 'object') {
+        def.masterEnabled = parsed.masterEnabled === undefined ? true : Boolean(parsed.masterEnabled);
+        def.aspect = parsed.aspect === '16:9' ? '16:9' : '4:3';
+        def.yScale = def.aspect === '16:9' ? 1.0 : 1.5;
+        def.syncKey = String(parsed.syncKey || 'F12').replace(/[^A-Z0-9_]/gi, '').slice(0, 16) || 'F12';
+        def.updatedAt = parsed.updatedAt || def.updatedAt;
+        if (parsed.stages && typeof parsed.stages === 'object') {
+          for (const k of ['normal', 'shoot', 'space', 'knife']) {
+            if (parsed.stages[k]) {
+              def.stages[k] = {
+                val: clampSens(parsed.stages[k].val, def.stages[k].val),
+                enabled: parsed.stages[k].enabled === undefined ? def.stages[k].enabled : Boolean(parsed.stages[k].enabled),
+                label: def.stages[k].label
+              };
+            }
+          }
+        }
+      }
+    }
+  } catch (_) {}
+  return def;
+}
+
+function generateSensStagesCfg(data) {
+  const d = data || getDefaultSensStages();
+  const master = d.masterEnabled !== false;
+  const yScale = d.aspect === '16:9' ? 1 : 1.5;
+  const nVal = clampSens(d.stages.normal.val, 0.33);
+  const fOn = master && d.stages.shoot.enabled !== false;
+  const fVal = fOn ? clampSens(d.stages.shoot.val, 0.205) : nVal;
+  const sOn = master && d.stages.space.enabled !== false;
+  const sVal = sOn ? clampSens(d.stages.space.val, 0.405) : nVal;
+  const kOn = master && d.stages.knife.enabled !== false;
+  const kVal = kOn ? clampSens(d.stages.knife.val, 0.21) : nVal;
+  const yaw180 = Math.round(180 / (nVal * 0.022));
+  return [
+    '// =============================================================================',
+    '// LΞΞ7ΞÐ™ R14 PRO v1.33.7.010[beta] — 3-STUFEN SENSITIVITY (UI & TABLET)',
+    `// Master: ${master ? 'AN' : 'AUS'} | Normal: ${nVal} | Schuss: ${fVal} (${fOn ? 'AN' : 'AUS'}) | SPACE: ${sVal} (${sOn ? 'AN' : 'AUS'}) | Messer: ${kVal} (${kOn ? 'AN' : 'AUS'})`,
+    '// =============================================================================',
+    '//#info (cfg/user/user_sens_stages.cfg | 3-Stufen Sensitivity Konfiguration verwaltet vom LEETED UI & Tablet)',
+    `//#info (user_sens_mid | Basis/Normal Sensitivitaet ${nVal})`,
+    `alias "user_sens_mid" "sensitivity ${nVal};sensitivity_y_scale ${yScale};user_ch_sens_mid"`,
+    `//#info (r14_s033_flat | Flacher Normal-Sens Reset ${nVal})`,
+    `alias "r14_s033_flat" "sensitivity ${nVal};sensitivity_y_scale ${yScale}"`,
+    `//#info (user_sens_low | Schuss/ATTAX Sensitivitaet ${fVal} [${fOn ? 'AN' : 'AUS'}])`,
+    `alias "user_sens_low" "sensitivity ${fVal};sensitivity_y_scale ${yScale};user_ch_sens_low"`,
+    `//#info (r14_s0405 | SPACE Move Sensitivitaet ${sVal} [${sOn ? 'AN' : 'AUS'}])`,
+    `alias "r14_s0405" "sensitivity ${sVal};sensitivity_y_scale ${yScale};user_ch_sens_high"`,
+    `//#info (r14_sp_sens_hi | Aktiver SPACE-Sens-Zielwert -> ${sVal})`,
+    'alias "r14_sp_sens_hi" "r14_s0405"',
+    `//#info (r14_s021 | Messer Sensitivitaet ${kVal} [${kOn ? 'AN' : 'AUS'}])`,
+    `alias "r14_s021" "sensitivity ${kVal};sensitivity_y_scale ${yScale}"`,
+    `//#info (opt_sub_knife_sens_${kOn ? 1 : 0} | Messer-Sens Subfunktion ${kOn ? 'AN' : 'AUS'})`,
+    `opt_sub_knife_sens_${kOn ? 1 : 0}`,
+    `//#info (r14_turn180 | Instant-180-Grad-Turn fuer Basis-Sens ${nVal})`,
+    `alias "r14_turn180" "yaw ${yaw180} 1 1"`,
+    '//#info (user_sens_mid | Wendet Basis-Sensitivitaet sofort an)',
+    'user_sens_mid',
+    '//#info (Echo | Ladebestaetigung user_sens_stages.cfg)',
+    `echo >>> [USER/USER_SENS_STAGES.CFG v1.33.7.010 GELADEN: M=${master ? 1 : 0} STD=${nVal} | FIRE=${fVal} | SPACE=${sVal} | KNIFE=${kVal}] <<<`,
+    ''
+  ].join('\n');
+}
+
+function writeTabletLiveCfg(opts) {
+  const txt = [
+    '// =============================================================================',
+    '// LΞΞ7ΞÐ™ R14 PRO v1.33.7.010[beta] — TABLET LIVE-SYNC (F12 / ROLLEN)',
+    `// Aktualisiert: ${new Date().toISOString()}`,
+    '// =============================================================================',
+    '//#info (cfg/user/user_tablet_live.cfg | Sofortiger Ingame-Abgleich per Taste F12 [links neben DRUCK] oder ROLLEN)',
+    '//#info (exec user/user_start_crosshairs.cfg | Laedt alle 5 Crosshair-Slots & AN/AUS-Schalter)',
+    'exec user/user_start_crosshairs.cfg',
+    '//#info (exec user/user_sens_stages.cfg | Laedt 3-Stufen Sensitivity & AN/AUS-Schalter)',
+    'exec user/user_sens_stages.cfg',
+    '//#info (r14_hwc | Speichert neuen Stand in CS2 config via host_writeconfig)',
+    'r14_hwc',
+    '//#info (play | Akustische Bestaetigung fuer Live-Sync)',
+    'play ui/panorama/sidemenu_click_01',
+    '//#info (echo | Konsolen-Bestaetigung Tablet Live-Sync)',
+    'echo >>> [LΞΞ7ΞÐ™ TABLET LIVE-SYNC ANGEWENDET (F12 / ROLLEN) — CROSSHAIRS & SENS AKTIV] <<<',
+    ''
+  ].join('\n');
+  const targets = (opts && opts.targets) || [STAGING_TABLET_LIVE_CFG, LIVE_TABLET_LIVE_CFG];
+  const written = [];
+  for (const fp of targets) {
+    try {
+      if (fs.existsSync(path.dirname(fp))) {
+        fs.writeFileSync(fp, Buffer.from(txt, 'utf8'));
+        written.push(fp);
+      }
+    } catch (_) {}
+  }
+  return written;
+}
+
+function saveSensStages(patch, opts) {
+  const cur = loadSensStages();
+  const p = patch && typeof patch === 'object' ? patch : {};
+  if (p.masterEnabled !== undefined) cur.masterEnabled = Boolean(p.masterEnabled);
+  if (p.aspect === '16:9' || p.aspect === '4:3') {
+    cur.aspect = p.aspect;
+    cur.yScale = p.aspect === '16:9' ? 1.0 : 1.5;
+  }
+  if (p.syncKey) cur.syncKey = String(p.syncKey).replace(/[^A-Z0-9_]/gi, '').slice(0, 16) || cur.syncKey;
+  if (p.stages && typeof p.stages === 'object') {
+    for (const k of ['normal', 'shoot', 'space', 'knife']) {
+      if (p.stages[k]) {
+        cur.stages[k] = {
+          val: clampSens(p.stages[k].val !== undefined ? p.stages[k].val : cur.stages[k].val, cur.stages[k].val),
+          enabled: p.stages[k].enabled !== undefined ? Boolean(p.stages[k].enabled) : cur.stages[k].enabled,
+          label: cur.stages[k].label
+        };
+      }
+    }
+  }
+  cur.version = VERSION;
+  cur.updatedAt = new Date().toISOString();
+  if (!(opts && opts.skipDisk)) {
+    try {
+      if (!fs.existsSync(USER_VAULT_DIR)) fs.mkdirSync(USER_VAULT_DIR, { recursive: true });
+      fs.writeFileSync(START_SENS_STAGES_JSON, Buffer.from(JSON.stringify(cur, null, 2), 'utf8'));
+    } catch (_) {}
+  }
+  const cfgText = generateSensStagesCfg(cur);
+  const writtenCfg = [];
+  for (const fp of [STAGING_SENS_STAGES_CFG, LIVE_SENS_STAGES_CFG]) {
+    try {
+      if (fs.existsSync(path.dirname(fp))) {
+        fs.writeFileSync(fp, Buffer.from(cfgText, 'utf8'));
+        writtenCfg.push(fp);
+      }
+    } catch (_) {}
+  }
+  const tabletWritten = writeTabletLiveCfg();
+  const lockWritten = ensureDashboardLockCfg();
+  return { ok: true, data: cur, writtenCfg, tabletWritten, lockWritten };
+}
+
+const CS2_SDR_REGIONS = [
+  { id: 'fra', name: 'EU West · Frankfurt', host: '155.133.226.74', code: 'DE' },
+  { id: 'sto', name: 'EU North · Stockholm', host: '155.133.252.97', code: 'SE' },
+  { id: 'vie', name: 'EU East · Wien', host: '146.66.155.1', code: 'AT' },
+  { id: 'waw', name: 'EU Central · Warschau', host: '155.133.230.34', code: 'PL' },
+  { id: 'ams', name: 'EU West · Amsterdam', host: '155.133.248.34', code: 'NL' },
+  { id: 'mad', name: 'EU South · Madrid', host: '155.133.246.34', code: 'ES' },
+  { id: 'iad', name: 'US East · Sterling', host: '162.254.192.66', code: 'US' }
+];
+
+function loadServerPickerState() {
+  const def = { selected: ['fra', 'vie', 'ams'], blocked: [], updatedAt: new Date().toISOString() };
+  try {
+    if (fs.existsSync(SERVER_PICKER_JSON)) {
+      const p = JSON.parse(fs.readFileSync(SERVER_PICKER_JSON, 'utf8').replace(/^\uFEFF/, ''));
+      if (p && Array.isArray(p.selected)) def.selected = p.selected;
+      if (p && Array.isArray(p.blocked)) def.blocked = p.blocked;
+      if (p && p.updatedAt) def.updatedAt = p.updatedAt;
+    }
+  } catch (_) {}
+  return def;
+}
+
+function saveServerPickerState(st) {
+  try {
+    if (!fs.existsSync(USER_VAULT_DIR)) fs.mkdirSync(USER_VAULT_DIR, { recursive: true });
+    st.updatedAt = new Date().toISOString();
+    fs.writeFileSync(SERVER_PICKER_JSON, Buffer.from(JSON.stringify(st, null, 2), 'utf8'));
+  } catch (_) {}
+  return st;
+}
+
+function pingHostQuick(host) {
+  return new Promise((resolve) => {
+    execFile('ping.exe', ['-n', '1', '-w', '650', host], { timeout: 1200, windowsHide: true }, (err, stdout) => {
+      const txt = String(stdout || '');
+      const m = txt.match(/(?:time|Zeit)[=<]\s*(\d+)\s*ms/i);
+      resolve(m ? Number(m[1]) : (err ? null : 1));
+    });
+  });
+}
+
 function ensureDashboardLockCfg() {
   const lockText = [
     '// =============================================================================',
-    '// LΞΞ7ΞÐ™ R14 PRO v1.33.7.009[beta] — DASHBOARD-LOCK SOLLZUSTAND',
+    '// LΞΞ7ΞÐ™ R14 PRO v1.33.7.010[beta] — DASHBOARD-LOCK SOLLZUSTAND',
     '// Wird von LEETED Dashboard / 3x-Regel Auto-Promote verwaltet!',
     '// EINFG (INS) laedt diese Datei + R14_REFRESH.cfg + host_writeconfig',
     '// =============================================================================',
@@ -987,6 +1245,8 @@ function ensureDashboardLockCfg() {
     'exec user/user_start_crosshairs.cfg',
     '//#info (user/user_options.cfg | Aktive Dashboard-Optionen & Schalter)',
     'exec user/user_options.cfg',
+    '//#info (user/user_sens_stages.cfg | 3-Stufen Sensitivity Dashboard-Stand)',
+    'exec user/user_sens_stages.cfg',
     '//#info (Echo | Dashboard-Lock aktiv)',
     'echo >>> [EINFG: LEETED DASHBOARD-LOCK WIEDERHERGESTELLT & PER host_writeconfig GESICHERT] <<<',
     ''
@@ -1055,7 +1315,8 @@ function saveCrosshairs5(patchSlots, opts) {
     } catch (_) {}
   }
   const lockWritten = (opts && opts.skipLock) ? [] : ensureDashboardLockCfg();
-  return { ok: true, data: cur, writtenCfg, lockWritten, byteSize: Buffer.byteLength(cfgText, 'utf8') };
+  const tabletWritten = (opts && opts.skipLock) ? [] : writeTabletLiveCfg();
+  return { ok: true, data: cur, writtenCfg, lockWritten, tabletWritten, byteSize: Buffer.byteLength(cfgText, 'utf8') };
 }
 
 function resolveAdaptiveStateFile(bodyOrParams) {
@@ -1343,7 +1604,8 @@ function startServer(opts = {}) {
 
       if (pathname === '/api/status' && req.method === 'GET') {
         const reg = await readRegistrySnapshot(reqUrl.searchParams.get('fresh') === '1');
-        const lanIp = getLanIp();
+        const lanIps = getLanIps();
+        const lanIp = lanIps[0] || getLanIp();
         const snap = buildSettingsSnapshot(reg);
         return sendJson(res, 200, {
           ok: true,
@@ -1353,6 +1615,9 @@ function startServer(opts = {}) {
           releaseTarget: RELEASE_TARGET,
           port,
           loopback: isLoopback(req),
+          lanControlAllowed: isTrustedLanOrLoopback(req),
+          lanIps,
+          syncKey: 'F12 (links neben DRUCK) / ROLLEN',
           cwd: sessionCwd,
           urls: {
             local: `http://127.0.0.1:${port}`,
@@ -1381,8 +1646,8 @@ function startServer(opts = {}) {
       }
 
       if (pathname === '/api/profiles' && req.method === 'POST') {
-        if (!isLoopback(req)) {
-          return sendJson(res, 403, { ok: false, error: 'Loopback only (127.0.0.1 / ::1)' });
+        if (!isTrustedLanOrLoopback(req)) {
+          return sendJson(res, 403, { ok: false, error: 'LAN / Loopback only' });
         }
         const body = await parseJsonBody(req);
         const act = String(body.action || 'save').toLowerCase();
@@ -1508,8 +1773,8 @@ function startServer(opts = {}) {
       }
 
       if (pathname === '/api/settings' && req.method === 'POST') {
-        if (!isLoopback(req)) {
-          return sendJson(res, 403, { ok: false, error: 'Loopback only (127.0.0.1 / ::1)' });
+        if (!isTrustedLanOrLoopback(req)) {
+          return sendJson(res, 403, { ok: false, error: 'LAN / Loopback only' });
         }
         const body = await parseJsonBody(req);
         const r = await updateLiveSettings(body);
@@ -1562,22 +1827,74 @@ function startServer(opts = {}) {
       }
 
       if (pathname === '/api/crosshairs' && req.method === 'POST') {
-        if (!isLoopback(req)) {
-          return sendJson(res, 403, { ok: false, error: 'Loopback only (127.0.0.1 / ::1)' });
+        if (!isTrustedLanOrLoopback(req)) {
+          return sendJson(res, 403, { ok: false, error: 'LAN / Loopback only' });
         }
         const body = await parseJsonBody(req);
-        const resSave = saveCrosshairs5(body.slots || body, {
+        let patch = body.slots || body;
+        if (body && body.quickApply && body.quickApply.preset) {
+          const targetSlot = CROSSHAIR_SLOTS.includes(body.quickApply.targetSlot) ? body.quickApply.targetSlot : 'normal';
+          patch = { [targetSlot]: body.quickApply.preset };
+        }
+        const resSave = saveCrosshairs5(patch, {
           skipDisk: Boolean(body.dryRun),
           skipLock: Boolean(body.dryRun)
         });
         let gitRes = { ok: false, skipped: true };
         if (!body.dryRun && body.autoGit !== false) {
-          gitRes = await safeAutoGitCommit('feat(crosshairs): update 5-slot start crosshairs via UI board', [
+          gitRes = await safeAutoGitCommit('feat(crosshairs): update 5-slot start crosshairs via UI/tablet', [
             '01_PROJECTS/LEETED_R14_STAGING/cfg/user/user_start_crosshairs.cfg',
+            '01_PROJECTS/LEETED_R14_STAGING/cfg/user/user_tablet_live.cfg',
             '01_PROJECTS/LEETED_R14_STAGING/cfg/leeted/R14_DASHBOARD_LOCK.cfg'
           ]);
         }
-        return sendJson(res, 200, { ...resSave, git: gitRes });
+        return sendJson(res, 200, { ...resSave, syncKey: 'F12 / ROLLEN', git: gitRes });
+      }
+
+      if (pathname === '/api/sens-profiles' && req.method === 'GET') {
+        return sendJson(res, 200, { ok: true, ...loadSensStages(), cfgFile: STAGING_SENS_STAGES_CFG });
+      }
+
+      if (pathname === '/api/sens-profiles' && req.method === 'POST') {
+        if (!isTrustedLanOrLoopback(req)) {
+          return sendJson(res, 403, { ok: false, error: 'LAN / Loopback only' });
+        }
+        const body = await parseJsonBody(req);
+        const rSens = saveSensStages(body, { skipDisk: Boolean(body.dryRun) });
+        return sendJson(res, 200, { ...rSens, syncKey: 'F12 / ROLLEN' });
+      }
+
+      if (pathname === '/api/server-picker' && req.method === 'GET') {
+        const spState = loadServerPickerState();
+        const doPing = reqUrl.searchParams.get('ping') === '1';
+        const regions = await Promise.all(CS2_SDR_REGIONS.map(async (reg) => ({
+          ...reg,
+          pingMs: doPing ? await pingHostQuick(reg.host) : null,
+          selected: spState.selected.includes(reg.id),
+          blocked: spState.blocked.includes(reg.id)
+        })));
+        return sendJson(res, 200, {
+          ok: true,
+          exeExists: fs.existsSync(SERVER_PICKER_EXE),
+          state: spState,
+          regions
+        });
+      }
+
+      if (pathname === '/api/server-picker' && req.method === 'POST') {
+        if (!isTrustedLanOrLoopback(req)) {
+          return sendJson(res, 403, { ok: false, error: 'LAN / Loopback only' });
+        }
+        const body = await parseJsonBody(req);
+        if (body.action === 'open_app') {
+          const r = runStandaloneAction('server_picker', body);
+          return sendJson(res, r.ok ? 200 : 400, r);
+        }
+        const cur = loadServerPickerState();
+        if (Array.isArray(body.selected)) cur.selected = body.selected.map(String);
+        if (Array.isArray(body.blocked)) cur.blocked = body.blocked.map(String);
+        saveServerPickerState(cur);
+        return sendJson(res, 200, { ok: true, state: cur });
       }
 
       if (pathname === '/api/adaptive-3x' && req.method === 'GET') {
@@ -1587,8 +1904,8 @@ function startServer(opts = {}) {
       }
 
       if (pathname === '/api/adaptive-3x' && req.method === 'POST') {
-        if (!isLoopback(req)) {
-          return sendJson(res, 403, { ok: false, error: 'Loopback only (127.0.0.1 / ::1)' });
+        if (!isTrustedLanOrLoopback(req)) {
+          return sendJson(res, 403, { ok: false, error: 'LAN / Loopback only' });
         }
         const body = await parseJsonBody(req);
         const act = String(body.action || 'observe').toLowerCase();
@@ -1612,8 +1929,8 @@ function startServer(opts = {}) {
       }
 
       if (pathname === '/api/cfg-options' && req.method === 'POST') {
-        if (!isLoopback(req)) {
-          return sendJson(res, 403, { ok: false, error: 'Loopback only (127.0.0.1 / ::1)' });
+        if (!isTrustedLanOrLoopback(req)) {
+          return sendJson(res, 403, { ok: false, error: 'LAN / Loopback only' });
         }
         const body = await parseJsonBody(req);
         let patch = (body && typeof body.options === 'object' && body.options) ? { ...body.options } : {};
@@ -1651,6 +1968,7 @@ function startServer(opts = {}) {
           };
         }
         const wRes = writeCfgOptionsMap(patch);
+        writeTabletLiveCfg();
         if (patch.opt_extra_tick !== undefined || patch.opt_ragdolls_kills !== undefined) {
           await updateLiveSettings({
             cs2ExtraTick: patch.opt_extra_tick,

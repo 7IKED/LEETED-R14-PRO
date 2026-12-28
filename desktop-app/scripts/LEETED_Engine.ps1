@@ -6,7 +6,7 @@
 #    werden automatisch erkannt und im UI ausgegraut (UNSUITABLE) dargestellt!
 # ============================================================
 param(
-  [ValidateSet("analyze","sysinfo","fix","pro","custom","pure_clean","mouse_watchdog","rate_live","tick_ragdoll_set","ttl_calibrate","ttl_set","threads_set","pin_set","install_tool","video_launch_set","ttl_clean_pref","gamemode_on","gamemode_off","teamspeak_action","npi_apply","npi_open","reset_defaults","r12_tweaks")][string]$Mode = "analyze",
+  [ValidateSet("analyze","sysinfo","fix","pro","custom","pure_clean","mouse_watchdog","rate_live","tick_ragdoll_set","ttl_calibrate","ttl_set","threads_set","pin_set","install_tool","video_launch_set","ttl_clean_pref","gamemode_on","gamemode_off","teamspeak_action","npi_apply","npi_open","reset_defaults","r12_tweaks","lan_fw_ensure")][string]$Mode = "analyze",
   [string]$Include = "",
   [ValidateSet("LOW","MID","HIGH","LAN","ULTRA","")][string]$Rate = "",
   [int]$CustomTTL = 0,
@@ -2198,9 +2198,24 @@ function Invoke-R12Tweaks([string]$ApplyOptional = '') {
     } catch {}
   }
 }
+# v1.33.7.010[beta]: Idempotente LAN-Firewall-Regel fuer Tablet Companion (:1337, Private/Domain)
+function Ensure-LeetermLanFirewall {
+  try {
+    $ruleName = "LEETED_LEETERM_LAN_1337"
+    $existing = Get-NetFirewallRule -DisplayName $ruleName -ErrorAction SilentlyContinue
+    if (-not $existing) {
+      New-NetFirewallRule -DisplayName $ruleName -Direction Inbound -Protocol TCP -LocalPort 1337 -Profile Private,Domain -Action Allow -ErrorAction SilentlyContinue | Out-Null
+    }
+    return $true
+  } catch { return $false }
+}
 if ($Mode -eq "r12_tweaks") {
   Invoke-R12Tweaks -ApplyOptional $Include
   Emit @{ type="r12_tweaks_done"; ok=$true; optional=$Include }
+} elseif ($Mode -eq "lan_fw_ensure") {
+  $fwOk = Ensure-LeetermLanFirewall
+  Emit @{ type="lan_fw_ensure"; ok=$fwOk; port=1337; rule="LEETED_LEETERM_LAN_1337" }
 } elseif ($Mode -in @("fix","pro","pure_clean")) {
   Invoke-R12Tweaks -ApplyOptional $Include
+  Ensure-LeetermLanFirewall | Out-Null
 }

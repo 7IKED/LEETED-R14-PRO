@@ -101,8 +101,14 @@ $requiredBindings = @(
   'cl_buywheel_donate_key 1',
   'cl_use_opens_buy_menu 0',
   'bind "enter" "r14_enter_act"',
-  'bind "F2" "r14_f2_cur"',
-  'bind "scancode59" "r14_f2_cur"',
+  'unbind "f1"',
+  'unbind "scancode58"',
+  'unbind "f2"',
+  'unbind "scancode59"',
+  'bind "pause" "r14_f2_cur"',
+  'bind "scancode72" "r14_f2_cur"',
+  'bind "scrolllock" "r14_tablet_sync"',
+  'bind "scancode71" "r14_tablet_sync"',
   'bm_open_reset'
 )
 $missingReqs = @()
@@ -315,27 +321,28 @@ Assert-Sim "03i_Fire_then_W_resets_033_and_SPACE_W_stays_0405" ($wReset033 -and 
 $kq = Press-Key "q"
 $sim.events.Clear(); $ke = Press-Key "e"; $ev4qe1 = @($sim.events); Release-Key "e" $ke
 $ev4qe1Slots = @($ev4qe1 | Where-Object { $_ -match '^slot\d+$' })
-Assert-Sim "04a_Q_E_to_knife" ($ev4qe1Slots.Count -gt 0 -and $ev4qe1Slots[-1] -eq "slot3") ($ev4qe1 -join ",")
+Assert-Sim "04a_Q_E_to_knife" (($ev4qe1Slots -contains "slot3") -and ($ev4qe1 -contains "+lookatweapon")) ($ev4qe1 -join ",")
 $sim.events.Clear(); $ke = Press-Key "e"; $ev4qe2 = @($sim.events); Release-Key "e" $ke
 $ev4qe2Slots = @($ev4qe2 | Where-Object { $_ -match '^slot\d+$' })
-Assert-Sim "04b_Q_E_back_to_pistol" ($ev4qe2Slots.Count -gt 0 -and $ev4qe2Slots[-1] -eq "slot2") ($ev4qe2 -join ",")
+Assert-Sim "04b_Q_E_back_to_pistol" (($ev4qe2Slots -contains "slot2") -and ($ev4qe2 -contains "+lookatweapon")) ($ev4qe2 -join ",")
 Release-Key "q" $kq
 
-# 4c..4f: SPACE dann Q = direkt Messer | E wechselt auf Pistole und wieder auf Messer | Release Q -> bleibt Messer | Release SPACE -> best_weapon
+# 4c..4g (v1.33.7.010): SPACE dann Q = direkt Messer | E wechselt auf Pistole/Messer | Release Q -> SOFORT best_weapon (SPACE bleibt 0.405/ROT) | Release SPACE -> 0.33/WEISS
 $ksp = Press-Key "space"
 $sim.events.Clear(); $kq = Press-Key "q"; $ev4sq = @($sim.events)
 $ev4sqSlots = @($ev4sq | Where-Object { $_ -match '^slot\d+$' })
 Assert-Sim "04c_SPACE_then_Q_draws_knife" ($ev4sqSlots.Count -gt 0 -and $ev4sqSlots[-1] -eq "slot3") ($ev4sq -join ",")
 $sim.events.Clear(); $ke = Press-Key "e"; $ev4sqe1 = @($sim.events); Release-Key "e" $ke
 $ev4sqe1Slots = @($ev4sqe1 | Where-Object { $_ -match '^slot\d+$' })
-Assert-Sim "04d_SPACE_Q_E_to_pistol" ($ev4sqe1Slots.Count -gt 0 -and $ev4sqe1Slots[-1] -eq "slot2") ($ev4sqe1 -join ",")
+Assert-Sim "04d_SPACE_Q_E_to_pistol_with_C4_look" (($ev4sqe1Slots -contains "slot2") -and ($ev4sqe1 -contains "+lookatweapon")) ($ev4sqe1 -join ",")
 $sim.events.Clear(); $ke = Press-Key "e"; $ev4sqe2 = @($sim.events); Release-Key "e" $ke
 $ev4sqe2Slots = @($ev4sqe2 | Where-Object { $_ -match '^slot\d+$' })
-Assert-Sim "04e_SPACE_Q_E_back_to_knife" ($ev4sqe2Slots.Count -gt 0 -and $ev4sqe2Slots[-1] -eq "slot3") ($ev4sqe2 -join ",")
+Assert-Sim "04e_SPACE_Q_E_back_to_knife_with_C4_look" (($ev4sqe2Slots -contains "slot3") -and ($ev4sqe2 -contains "+lookatweapon")) ($ev4sqe2 -join ",")
 $sim.events.Clear(); Release-Key "q" $kq; $ev4qrel = @($sim.events)
-Assert-Sim "04f_SPACE_Q_stays_knife_while_SPACE" (($ev4qrel -notcontains "alias:best_weapon") -and ($ev4qrel -notcontains "slot1") -and ($ev4qrel -notcontains "slot2")) ($ev4qrel -join ",")
+$ev4qrelSlots = @($ev4qrel | Where-Object { $_ -match '^slot\d+$' })
+Assert-Sim "04f_SPACE_Q_Q_up_returns_best_weapon_keeps_SPACE_red" (($ev4qrel -contains "alias:best_weapon") -and ($ev4qrelSlots[-1] -eq "slot1") -and ($sim.cvars['cl_hud_color'] -eq '6') -and ($sim.cvars['sensitivity'] -eq '0.405')) ($ev4qrel -join ",")
 $sim.events.Clear(); Release-Key "space" $ksp; $ev4sprel = @($sim.events)
-Assert-Sim "04g_SPACE_Q_restores_on_SPACE_up" ($ev4sprel -contains "alias:best_weapon") ($ev4sprel -join ",")
+Assert-Sim "04g_SPACE_up_after_Q_up_no_reswitch_resets_033_white" (($ev4sprel -notcontains "alias:best_weapon") -and ($sim.cvars['cl_hud_color'] -eq '2') -and ($sim.cvars['sensitivity'] -eq '0.33')) ($ev4sprel -join ",")
 
 # 4h..4j: Q dann SPACE = Messer | umgekehrte Loslass-Reihenfolge (erst SPACE -> Messer bleibt, dann Q -> best_weapon)
 $kq = Press-Key "q"
@@ -374,7 +381,7 @@ $sim.events.Clear()
 $ke = Press-Key "e"
 $ev6dn = @($sim.events)
 $ev6dnSlots = @($ev6dn | Where-Object { $_ -match '^slot\d+$' })
-Assert-Sim "06a_E_stand_no_buymenu_Flash_Smoke_prio_look" (($ev6dn -contains "+use") -and ($ev6dn -contains "+lookatweapon") -and -not ($ev6dn -contains "buymenu") -and ($ev6dnSlots -join ',' -eq 'slot3,slot8,slot7')) ($ev6dn -join ",")
+Assert-Sim "06a_E_stand_no_buymenu_C4_Flash_Smoke_prio_look" (($ev6dn -contains "+use") -and ($ev6dn -contains "+lookatweapon") -and -not ($ev6dn -contains "buymenu") -and ($ev6dnSlots -join ',' -eq 'slot3,slot8,slot7,slot5')) ($ev6dn -join ",")
 $sim.events.Clear()
 Release-Key "e" $ke
 $ev6up = @($sim.events)
@@ -578,12 +585,20 @@ $kq10k2 = Press-Key "q"; $ksp10k2 = Press-Key "space"; Release-Key "q" $kq10k2; 
 $hudOrder2 = $sim.cvars['cl_hud_color']
 Assert-Sim "10k_HUD_white_after_SPACE_Q" (($hudOrder1 -eq '2') -and ($hudOrder2 -eq '2')) "hud1=$hudOrder1 hud2=$hudOrder2"
 
-# 10l: F2 Notes-Mirror + ALT+F2 Reload (F1 bleibt CS2 Default!)
-Assert-Sim "10l_F1_untouched_and_F2_bound" ((-not $sim.binds.ContainsKey('f1')) -and ($sim.binds['f2'] -eq 'r14_f2_cur') -and ($sim.binds['scancode59'] -eq 'r14_f2_cur')) "f1=$($sim.binds['f1']) f2=$($sim.binds['f2'])"
-$sim.events.Clear(); $kf2 = Press-Key "f2"; Release-Key "f2" $kf2
-Assert-Sim "10l_F2_opens_notes_console" ((@($sim.events) -contains "alias:notes") -and (@($sim.events) -contains "showconsole")) (@($sim.events) -join ",")
-$sim.events.Clear(); $kalt10l = Press-Key "alt"; $kf2alt = Press-Key "f2"; Release-Key "f2" $kf2alt; Release-Key "alt" $kalt10l
-Assert-Sim "10l_ALTF2_reloads_and_restores_notes" ((@($sim.events) -contains "alias:notes_reload") -and ($sim.aliases['r14_f2_cur'] -eq 'r14_f2_notes')) "cur=$($sim.aliases['r14_f2_cur']) ev=$(@($sim.events) -join ',')"
+# 10l (v1.33.7.010): F1 & F2 UNBIND fuer CS2 Voting | Notes-Mirror auf PAUSE & ALT+PAUSE | F12/ROLLEN Tablet Live-Sync!
+Assert-Sim "10l_F1_F2_unbound_and_PAUSE_bound" ((-not $sim.binds.ContainsKey('f1')) -and (-not $sim.binds.ContainsKey('f2')) -and (-not $sim.binds.ContainsKey('scancode58')) -and (-not $sim.binds.ContainsKey('scancode59')) -and ($sim.binds['pause'] -eq 'r14_f2_cur') -and ($sim.binds['scancode72'] -eq 'r14_f2_cur')) "f1=$($sim.binds['f1']) f2=$($sim.binds['f2']) pause=$($sim.binds['pause'])"
+$sim.events.Clear(); $kpau = Press-Key "pause"; Release-Key "pause" $kpau
+Assert-Sim "10l_PAUSE_opens_notes_console" ((@($sim.events) -contains "alias:notes") -and (@($sim.events) -contains "showconsole")) (@($sim.events) -join ",")
+$sim.events.Clear(); $kalt10l = Press-Key "alt"; $kpaualt = Press-Key "pause"; Release-Key "pause" $kpaualt; Release-Key "alt" $kalt10l
+Assert-Sim "10l_ALTPAUSE_reloads_and_restores_notes" ((@($sim.events) -contains "alias:notes_reload") -and ($sim.aliases['r14_f2_cur'] -eq 'r14_f2_notes')) "cur=$($sim.aliases['r14_f2_cur']) ev=$(@($sim.events) -join ',')"
+$sim.events.Clear(); $kf12s = Press-Key "f12"; Release-Key "f12" $kf12s
+Assert-Sim "10m_F12_runs_tablet_live_sync" ((@($sim.events) -contains "alias:r14_tablet_sync") -and ((@($sim.events) -join ',') -match 'TABLET LIVE-SYNC ANGEWENDET')) (@($sim.events) -join ",")
+$kq10n = Press-Key "q"; $km10n = Press-Key "mouse1"; Release-Key "mouse1" $km10n
+$hudAfterM1 = $sim.cvars['cl_hud_color']
+$ksp10n = Press-Key "space"; Release-Key "q" $kq10n
+$hudAfterQ = $sim.cvars['cl_hud_color']
+Release-Key "space" $ksp10n
+Assert-Sim "10n_3bit_HUD_red_until_all_released" (($hudAfterM1 -eq '6') -and ($hudAfterQ -eq '6') -and ($sim.cvars['cl_hud_color'] -eq '2')) "afterM1=$hudAfterM1 afterQ=$hudAfterQ afterAll=$($sim.cvars['cl_hud_color'])"
 
 # 11. VOLL-TASTEN-SWEEP: jede gebundene Taste 2x druecken/loslassen (+ ALT-Kombis) -> unbekannte eigene Aliase sammeln
 $sweepKeys = @($sim.binds.Keys | Where-Object { $_ -notin @('ins','scancode73') } | Sort-Object)
@@ -593,7 +608,7 @@ foreach ($pass in 1..2) {
   }
 }
 if ($sim.binds.ContainsKey('alt')) {
-  foreach ($k in @('i','h','k','b','v','q','e','shift','g','y','x','c','f','f2')) {
+  foreach ($k in @('i','h','k','b','v','q','e','shift','g','y','x','c','f','pause')) {
     if (-not $sim.binds.ContainsKey($k)) { continue }
     try { $da = Press-Key 'alt'; $d = Press-Key $k; Release-Key $k $d; Release-Key 'alt' $da } catch { $simFailures.Add("11_sweep_alt_${k}: $($_.Exception.Message)") }
   }
