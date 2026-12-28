@@ -2,7 +2,7 @@
 <html lang="de" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<title>LEETED Setup v1.33.7.009[beta] — LEETED™ | Eine DkZ™ Entwicklung.</title>
+<title>LEETED Setup v1.33.7.011[beta] — LEETED™ | Eine DkZ™ Entwicklung.</title>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="components/bundle.css">
 <link rel="stylesheet" href="vendor/daisyui/daisyui-leeted.css">
@@ -132,12 +132,14 @@ header .win-btns button.close:hover { background: var(--accent); color: var(--on
 .sub-right .lt-btn { height: 26px; padding: 0 9px; font-size: 10px; }
 .sub-right .lt-seg button { padding: 4px 7px; font-size: 9.5px; }
 
-/* ---------- 4. HAUPTBEREICH (12-SPALTEN GRIDSTACK BOARD · DEFAULT 3+6+3 + BACKUP 12) ---------- */
+/* ---------- 4. HAUPTBEREICH (12-SPALTEN MODUL-BOARD · DEFAULT 3+6+3 + BACKUP 12 + CROSSHAIRS 12) ---------- */
 main#suiteGrid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 6px;
-  padding: 6px;
+  grid-auto-rows: max-content;
+  gap: 8px;
+  padding: 6px 8px 36px;
+  scroll-padding-bottom: 36px;
   background: var(--bg);
   overflow-y: auto;
   overflow-x: hidden;
@@ -155,13 +157,38 @@ main#suiteGrid > section.dkz-gs-item {
   main#suiteGrid > section[data-gs-id="suite-sys"],
   main#suiteGrid > section[data-gs-id="suite-mid"],
   main#suiteGrid > section[data-gs-id="suite-right"] {
-    height: clamp(320px, calc(100vh - 340px), 620px);
+    height: clamp(340px, calc(100vh - 330px), 580px);
+    min-height: 340px;
+  }
+}
+@media (max-width: 1020px) {
+  main#suiteGrid > section[data-gs-id="suite-sys"],
+  main#suiteGrid > section[data-gs-id="suite-mid"],
+  main#suiteGrid > section[data-gs-id="suite-right"] {
+    height: auto;
+    min-height: 250px;
+    max-height: 430px;
   }
 }
 main#suiteGrid > section[data-gs-id="suite-backup"],
 main#suiteGrid > section[data-gs-id="suite-crosshairs"] {
-  min-height: fit-content;
-  overflow: visible;
+  height: auto !important;
+  min-height: max-content !important;
+  overflow: visible !important;
+  clip-path: none !important;
+}
+body.lt #ltdevDockHint {
+  bottom: 78px;
+  left: auto;
+  right: 10px;
+  transform: none;
+  width: auto;
+  height: 18px;
+  line-height: 18px;
+  padding: 0 9px;
+  font-size: 8.5px;
+  border-radius: 3px;
+  opacity: 0.78;
 }
 #gaugesHost .lt-g b { font-size: 12px; }
 #gaugesHost .lt-g b.long { font-size: 9.5px; letter-spacing: 0; }
@@ -466,7 +493,8 @@ header .dkz-bar-track { justify-content: flex-end; }
 }
 .ch5-preview canvas { width: 100%; height: 100%; display: block; }
 .ch5-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
-.ch5-row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.ch5-row3 { display: grid; grid-template-columns: 1.45fr 0.8fr 0.8fr; gap: 4px; }
+.ch5-row3 .v11-cyc-btn { min-width: 15px; padding: 0 2px; }
 .ch5-lbl { font: 600 9px/1 var(--font-mono); color: var(--fg-3); text-transform: uppercase; display: block; margin-bottom: 2px; }
 .ch5-inp, .ch5-sel {
   width: 100%; height: 24px; padding: 0 5px; border: 0;
@@ -541,12 +569,45 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
   margin: 5px 0 6px; padding: 6px 7px; background: var(--surface-2);
   box-shadow: inset 0 0 0 1px var(--border-1); display: flex; flex-direction: column; gap: 5px;
 }
-.lv-mask-flags { display: flex; flex-wrap: wrap; gap: 5px; }
+.lv-mask-group { margin-top: 5px; }
+.lv-mask-glbl { display: block; font: 700 8px/1 var(--font-mono); letter-spacing: .07em; color: var(--fg-3); text-transform: uppercase; margin-bottom: 3px; }
+.lv-mask-flags { display: flex; flex-wrap: wrap; gap: 4px; }
 .lv-mask-chk {
   display: inline-flex; align-items: center; gap: 3px; font: 600 9px var(--font-mono);
   color: var(--fg-2); padding: 2px 5px; background: var(--surface-3);
   box-shadow: inset 0 0 0 1px var(--border-1); cursor: pointer;
 }
+/* ---------- v1.33.7.011: AUTODIDAKT QUICK-GUIDE, BIDIREKTIONALE WAELHER & EMPFEHLUNGS-BADGES ---------- */
+.v11-guide-strip {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin-bottom: 2px;
+}
+@media (max-width: 1120px) { .v11-guide-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .v11-guide-strip { grid-template-columns: 1fr; } }
+.v11-guide-tile {
+  background: var(--surface-2); padding: 7px 8px;
+  box-shadow: inset 0 0 0 1px var(--border-1); clip-path: var(--cut-s);
+  display: flex; flex-direction: column; gap: 4px; font: 10px/1.35 var(--font-mono);
+}
+.v11-guide-tile .g-top { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+.v11-guide-tile .g-ttl { font-weight: 800; font-size: 9.5px; color: var(--accent-ink); letter-spacing: .04em; }
+.v11-guide-tile .g-sub { font-size: 9px; color: var(--fg-2); }
+.v11-cyc-row { display: flex; align-items: center; gap: 3px; }
+.v11-cyc-btn {
+  border: 0; background: var(--surface-3); color: var(--fg-1);
+  box-shadow: inset 0 0 0 1px var(--border-2); cursor: pointer;
+  font: 800 10px/1 var(--font-mono); height: 24px; min-width: 24px; padding: 0 5px;
+  clip-path: var(--cut-s); flex: none;
+}
+.v11-cyc-btn:hover { background: var(--accent); color: var(--on-accent, #060608); }
+.v11-src-badge {
+  font: 800 8px/1 var(--font-mono); padding: 2px 5px; letter-spacing: .04em;
+  box-shadow: inset 0 0 0 1px var(--border-1); white-space: nowrap;
+}
+.v11-src-badge.rec { color: var(--ok); background: var(--ok-soft); box-shadow: inset 0 0 0 1px var(--ok); }
+.v11-src-badge.usr { color: var(--warn); background: var(--warn-soft); box-shadow: inset 0 0 0 1px var(--warn); }
+.v11-hint { font: 9px/1.28 var(--font-mono); color: var(--fg-3); }
+.v11-sens-meta { display: flex; align-items: center; justify-content: space-between; gap: 4px; font: 9px var(--font-mono); color: var(--fg-3); }
+.v11-sens-yaw { color: var(--info); font-weight: 700; }
 </style>
 </head>
 <body class="lt">
@@ -558,7 +619,7 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
     <div class="lt-emb" id="logoEmb"></div>
     <span class="lt-word">LΞΞ7<b>ΞÐ™</b></span>
   </div>
-  <span class="ver-tag" id="hdrVerTag" data-ver-full="v1.33.7.010[beta] · R14-GOLD-2026-12-12" data-ver-mid="v010 · R14" data-ver-short="v010">v1.33.7.010[beta] · R14-GOLD-2026-12-12</span>
+  <span class="ver-tag" id="hdrVerTag" data-ver-full="v1.33.7.011[beta] · R14-GOLD-2026-12-12" data-ver-mid="v011 · R14" data-ver-short="v011">v1.33.7.011[beta] · R14-GOLD-2026-12-12</span>
   <span class="lt-amp ok" id="wdAmpel" data-tip-title="MOUSE 1:1 KERNEL WATCHDOG" data-tip-desc="SPI=[0,0,0] Kernel-Lock überwacht die Mausbeschleunigung live."><i class="lt-led"></i><span data-i18n="wdActive">MOUSE 1:1 KERNEL WATCHDOG · SPI=[0,0,0]</span></span>
   <span class="brand-sub" data-i18n="brandSub">LΞΞ7ΞÐ™ | Eine DkZ™ Entwicklung.</span>
 
@@ -696,7 +757,7 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
   </div>
 </div>
 
-<!-- 3. SUB-NAVIGATION (4 TABS + KACHELGRÖSSE AUTO·S·M·L + DISPLAY SWITCH + CS2 FUNKTIONEN + GRIDSTACK) -->
+<!-- 3. SUB-NAVIGATION (4 TABS + KACHELGRÖSSE AUTO·S·M·L + DISPLAY SWITCH + CS2 FUNKTIONEN + MODUL-LAYOUT) -->
 <div class="subbar">
   <div class="navtabs" id="tourTabs">
     <button class="navtab on" id="tabChecks" onclick="switchTab('checks')" data-i18n="tabChecks">// CHECKS &amp; TWEAKS (28)</button>
@@ -707,8 +768,8 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
 
   <div class="sub-right" style="flex-wrap:wrap">
     <button class="lt-btn pri" id="btnOpenCsFeatures" onclick="window.DkZFeatureToggles && window.DkZFeatureToggles.open()" title="CS2 Funktionen &amp; Subfunktionen (ALT / NEU) live umschalten">⚙ CS2 FUNKTIONEN (ALT/NEU)</button>
-    <button class="lt-btn" id="btnSuiteGridEdit" title="12-Spalten GridStack Layout entsperren (Drag &amp; Resize)">GRID EDIT</button>
-    <button class="lt-btn" id="btnSuiteGridReset" title="GridStack Layout auf Standard (3 + 6 + 3 + Backup) zuruecksetzen">GRID RESET</button>
+    <button class="lt-btn" id="btnSuiteGridEdit" title="12-Spalten Modul-Layout entsperren (Drag &amp; Resize)">LAYOUT EDIT</button>
+    <button class="lt-btn" id="btnSuiteGridReset" title="Modul-Layout auf Standard (3 + 6 + 3 + Backup) zuruecksetzen">LAYOUT RESET</button>
     <span class="ctrl-lbl" data-i18n="lblTiles">// KACHELN:</span>
     <div class="lt-seg" id="tileSizeSeg">
       <button data-sz="auto" class="on" onclick="setTileSize('auto')">AUTO</button>
@@ -727,7 +788,7 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
   </div>
 </div>
 
-<!-- 4. HAUPTBEREICH (12-SPALTEN GRIDSTACK) -->
+<!-- 4. HAUPTBEREICH (12-SPALTEN MODUL-BOARD) -->
 <button type="button" class="side-rail-btn left" id="leftCollapsedRail" onclick="toggleSideColumn('left', false)" title="Linke System-Spalte wieder ausklappen">▶ SYSTEM &amp; ZUSTAND</button>
 <button type="button" class="side-rail-btn right" id="rightCollapsedRail" onclick="toggleSideColumn('right', false)" title="Rechte Log- &amp; Startoptionen-Spalte wieder ausklappen">◀ LOG &amp; STARTOPTIONEN</button>
 <main id="suiteGrid" class="dkz-gs-grid">
@@ -913,31 +974,62 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
       <input type="text" class="lv-input" id="lvLaunchInput" value="-high -threads 12 -novid -freq 999 +fps_max 999 +exec valve.rc" oninput="syncHubLaunchMaskFromInput()" />
 
       <div class="lv-mask-box" id="lvMaskBox">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
           <span class="ctrl-lbl" style="margin:0">STARTOPTIONEN-BAUKASTEN (2-WEGE-SYNC)</span>
-          <select class="lv-sel" id="lvThreadsSelect" style="width:auto;padding:2px 6px;font-size:9.5px" onchange="assembleHubLaunchFromMask()">
-            <option value="4">-threads 4</option><option value="6">-threads 6</option><option value="8">-threads 8</option>
-            <option value="12" selected>-threads 12</option><option value="16">-threads 16</option><option value="24">-threads 24</option>
-          </select>
+          <div style="display:flex;align-items:center;gap:5px">
+            <button type="button" class="lt-btn" id="btnMouseFixPack" style="padding:2px 6px;font-size:8.5px" onclick="toggleMouseFixPack()" title="Schaltet alle 3 MausFix-Flags (-noforcemaccel -noforcemparms -noforcemspd) + RawInput (+m_rawinput 1) zusammen AN/AUS">🖱 3× MOUSEFIX + RAW</button>
+            <select class="lv-sel" id="lvThreadsSelect" style="width:auto;padding:2px 6px;font-size:9.5px" onchange="assembleHubLaunchFromMask()">
+              <option value="4">-threads 4</option><option value="6">-threads 6</option><option value="8">-threads 8</option>
+              <option value="12" selected>-threads 12</option><option value="16">-threads 16</option><option value="24">-threads 24</option>
+            </select>
+          </div>
         </div>
-        <div class="lv-mask-flags">
-          <label class="lv-mask-chk"><input type="checkbox" data-hflag="-high" checked onchange="assembleHubLaunchFromMask()"> -high</label>
-          <label class="lv-mask-chk"><input type="checkbox" data-hflag="-novid" checked onchange="assembleHubLaunchFromMask()"> -novid</label>
-          <label class="lv-mask-chk"><input type="checkbox" data-hflag="-noreflex" onchange="assembleHubLaunchFromMask()"> -noreflex</label>
-          <label class="lv-mask-chk"><input type="checkbox" data-hflag="-vulkan" onchange="assembleHubLaunchFromMask()"> -vulkan</label>
-          <label class="lv-mask-chk"><input type="checkbox" data-hflag="-nojoy" onchange="assembleHubLaunchFromMask()"> -nojoy</label>
-          <label class="lv-mask-chk"><input type="checkbox" data-hflag="-allow_third_party_software" onchange="assembleHubLaunchFromMask()"> -allow_3rd</label>
+        <div class="lv-mask-group">
+          <span class="lv-mask-glbl">MausFix (Beschleunigung AUS) &amp; Raw-Input/Output</span>
+          <div class="lv-mask-flags">
+            <label class="lv-mask-chk" title="Windows-Mausbeschleunigung ignorieren / Accel AUS"><input type="checkbox" data-hflag="-noforcemaccel" onchange="assembleHubLaunchFromMask()"> -noforcemaccel</label>
+            <label class="lv-mask-chk" title="Windows-Maustasten- &amp; Threshold-Parameter ignorieren"><input type="checkbox" data-hflag="-noforcemparms" onchange="assembleHubLaunchFromMask()"> -noforcemparms</label>
+            <label class="lv-mask-chk" title="Windows-Mausgeschwindigkeit ignorieren / 1:1 Sensor-Speed"><input type="checkbox" data-hflag="-noforcemspd" onchange="assembleHubLaunchFromMask()"> -noforcemspd</label>
+            <label class="lv-mask-chk" title="Raw Input/Output 1:1 direkter USB-HID Maus-Abgriff"><input type="checkbox" data-hflag="+m_rawinput 1" onchange="assembleHubLaunchFromMask()"> +m_rawinput 1</label>
+            <label class="lv-mask-chk" title="Joystick/Controller-Polling komplett deaktivieren"><input type="checkbox" data-hflag="-nojoy" onchange="assembleHubLaunchFromMask()"> -nojoy</label>
+          </div>
+        </div>
+        <div class="lv-mask-group">
+          <span class="lv-mask-glbl">Performance, Engine &amp; Latenz</span>
+          <div class="lv-mask-flags">
+            <label class="lv-mask-chk" title="CPU-Prozesspriorität Hoch ★"><input type="checkbox" data-hflag="-high" checked onchange="assembleHubLaunchFromMask()"> -high</label>
+            <label class="lv-mask-chk" title="Intro-Video Skip + Panorama Bypass ★"><input type="checkbox" data-hflag="-novid" checked onchange="assembleHubLaunchFromMask()"> -novid</label>
+            <label class="lv-mask-chk" title="NVIDIA Reflex Engine-Level AUS für max. konstante FPS im CPU-Limit"><input type="checkbox" data-hflag="-noreflex" onchange="assembleHubLaunchFromMask()"> -noreflex</label>
+            <label class="lv-mask-chk" title="Entwicklerkonsole beim Spielstart aktivieren"><input type="checkbox" data-hflag="-console" onchange="assembleHubLaunchFromMask()"> -console</label>
+            <label class="lv-mask-chk" title="Weiche Partikel / Smoke-Blending reduzieren"><input type="checkbox" data-hflag="-softparticlesdefaultoff" onchange="assembleHubLaunchFromMask()"> -softparticlesdefaultoff</label>
+            <label class="lv-mask-chk" title="Hardware Vertex-Shader Konstanten auf 256 limitieren"><input type="checkbox" data-hflag="-limitvsconst" onchange="assembleHubLaunchFromMask()"> -limitvsconst</label>
+            <label class="lv-mask-chk" title="Map- &amp; Modell-Assets beim Laden vorab cachen"><input type="checkbox" data-hflag="+cl_forcepreload 1" onchange="assembleHubLaunchFromMask()"> +cl_forcepreload 1</label>
+            <label class="lv-mask-chk" title="Sub-Tick Frame-Pacing Sleep Sync"><input type="checkbox" data-hflag="+engine_low_latency_sleep_after_client_tick 1" onchange="assembleHubLaunchFromMask()"> +low_latency_sleep 1</label>
+          </div>
+        </div>
+        <div class="lv-mask-group">
+          <span class="lv-mask-glbl">Render-API, Fenster, Audio &amp; Streaming</span>
+          <div class="lv-mask-flags">
+            <label class="lv-mask-chk" title="Exklusives Vollbild erzwingen"><input type="checkbox" data-hflag="-fullscreen" onchange="assembleHubLaunchFromMask()"> -fullscreen</label>
+            <label class="lv-mask-chk" title="Randloser Fenstermodus"><input type="checkbox" data-hflag="-noborder" onchange="assembleHubLaunchFromMask()"> -noborder</label>
+            <label class="lv-mask-chk" title="Schneller Alt-Tab / DirectX Device-Reset Optimierung"><input type="checkbox" data-hflag="-d3d9ex" onchange="assembleHubLaunchFromMask()"> -d3d9ex</label>
+            <label class="lv-mask-chk" title="Vulkan Render-API statt DirectX 11"><input type="checkbox" data-hflag="-vulkan" onchange="assembleHubLaunchFromMask()"> -vulkan</label>
+            <label class="lv-mask-chk" title="SourceTV / HLTV Client-Subsystem deaktivieren"><input type="checkbox" data-hflag="-nohltv" onchange="assembleHubLaunchFromMask()"> -nohltv</label>
+            <label class="lv-mask-chk" title="Direkter Windows WASAPI Low-Latency Audio-Output"><input type="checkbox" data-hflag="-sdlaudiodriver wasapi" onchange="assembleHubLaunchFromMask()"> -sdlaudiodriver wasapi</label>
+            <label class="lv-mask-chk" title="OBS Game-Capture / RTSS / Overlays erlauben"><input type="checkbox" data-hflag="-allow_third_party_software" onchange="assembleHubLaunchFromMask()"> -allow_3rd</label>
+          </div>
         </div>
       </div>
 
       <div class="lv-chips">
-        <span class="lv-chip on" id="flagFreq" onclick="toggleLaunchFlag('-freq 999')">-freq 999</span>
-        <span class="lv-chip on" id="flagNovid" onclick="toggleLaunchFlag('-novid')">-novid (Intro Skip)</span>
-        <span class="lv-chip locked">✓ RawInput 1:1</span>
-        <span class="lv-chip locked" data-i18n="chipBoost">✓ Boost AUS</span>
-        <span class="lv-chip locked" data-i18n="chipReflex">✓ Reflex AUS</span>
+        <span class="lv-chip on" id="flagFreq" onclick="toggleLaunchFlag('-freq 999')" title="Monitor-Frequenz -freq 999 an-/ausschalten">-freq 999</span>
+        <span class="lv-chip on" id="flagNovid" onclick="toggleLaunchFlag('-novid')" title="Panorama Intro-Skip (-novid) an-/ausschalten">-novid (Intro Skip)</span>
+        <span class="lv-chip" id="chipMouseFix3" style="cursor:pointer" onclick="toggleMouseFixPack()" title="3× MausFix (-noforcemaccel -noforcemparms -noforcemspd) + RawInput (+m_rawinput 1) umschalten">🖱 3× MouseFix (-noforcem*)</span>
+        <span class="lv-chip" id="chipRawInput" style="cursor:pointer" onclick="toggleLaunchFlag('+m_rawinput 1')" title="Raw Input/Output 1:1 (+m_rawinput 1) in den Startoptionen an-/ausschalten">RawInput 1:1 (+m_rawinput 1)</span>
+        <span class="lv-chip" id="chipReflex" style="cursor:pointer" onclick="cycleReflexChip()" title="NVIDIA Reflex zyklisch umschalten: 0=AUS (-noreflex) · 1=EIN · 2=BOOST">Reflex EIN</span>
         <span class="lv-chip" id="chipContrast" style="cursor:pointer" onclick="togglePlayerContrastChip()" title="Optional: Spielerkontrast verstärken (r_player_visibility_mode 0 / 1) umschalten">Spielerkontrast AUS</span>
-        <span class="lv-chip locked">✓ EnableGR535=0</span>
+        <span class="lv-chip locked" title="Windows Kernel MouseFix [0,0,0] + lineare 1:1 SmoothMouseX/YCurve aktiv">✓ Kernel MouseFix [0,0,0]</span>
+        <span class="lv-chip locked" title="NVIDIA GR535-Legacy-Sharpening deaktiviert (EnableGR535=0)">✓ EnableGR535=0</span>
       </div>
 
       <div class="lv-grid" style="margin-bottom:6px">
@@ -1069,7 +1161,7 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
     <div class="dkz-gs-resize" title="Spaltenbreite ziehen"></div>
   </section>
 
-  <!-- GAME-FEELING BACKUP & RESTORE GRIDSTACK WIDGET (DOKUMENTE\LEETED_BACKUPS) -->
+  <!-- GAME-FEELING BACKUP & RESTORE MODUL-WIDGET (DOKUMENTE\LEETED_BACKUPS) -->
   <section id="backupPanel" class="dkz-gs-item" data-gs-id="suite-backup" data-gs-w="12" style="--gs-w:12">
     <div class="dkz-gs-bar">
       <span class="dkz-gs-drag">◆ DRAG · GAME-FEELING BACKUP &amp; RESTORE</span>
@@ -1107,7 +1199,7 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
     <div class="dkz-gs-resize" title="Spaltenbreite ziehen"></div>
   </section>
 
-  <!-- 5-SLOT START-CROSSHAIR BOARD GRIDSTACK WIDGET -->
+  <!-- 5-SLOT START-CROSSHAIR BOARD MODUL-WIDGET -->
   <section id="crosshairBoardPanel" class="dkz-gs-item" data-gs-id="suite-crosshairs" data-gs-w="12" style="--gs-w:12">
     <div class="dkz-gs-bar">
       <span class="dkz-gs-drag">◆ DRAG · 5-SLOT START-CROSSHAIR BOARD</span>
@@ -1120,13 +1212,52 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
     <div class="ch5-wrap">
       <div class="ch5-top">
         <div>
-          <span class="lt-eyebrow">◎ // 5-SLOT START-CROSSHAIRS (user_start_crosshairs.cfg + R14_DASHBOARD_LOCK.cfg)</span>
-          <div style="font:10px var(--font-mono);color:var(--fg-3);margin-top:2px">Live-Vorschau · Sharecode-Decoder · T-Balken (oben abgeschnitten) · EINFG stellt Dashboard-Stand wieder her</div>
+          <span class="lt-eyebrow">◎ // 5-SLOT START-CROSSHAIRS &amp; 3-STUFEN SENS (v1.33.7.011[beta] · user_start_crosshairs.cfg + user_sens_stages.cfg)</span>
+          <div style="font:10px var(--font-mono);color:var(--fg-3);margin-top:2px">◀ / ▶ in beide Richtungen frei wählbar · ★ PRO-STD vs. ✎ EIGENE Werte sofort übernommen · Klicke [i] für Erklär-Popup · [EINFG] = Dashboard-Reset</div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-          <button type="button" class="btn btn-xs btn-outline" onclick="loadCrosshairsBoard()">↻ NEU LADEN</button>
-          <button type="button" class="btn btn-xs btn-warning" onclick="resetCrosshairsToV009Defaults()">v009 STANDARD</button>
+          <button type="button" class="btn btn-xs btn-outline" onclick="loadCrosshairsBoard();loadSens3Bar()">↻ NEU LADEN</button>
+          <button type="button" class="btn btn-xs btn-warning" onclick="resetCrosshairsToV009Defaults()">★ PRO-STANDARD</button>
           <button type="button" class="btn btn-xs btn-primary" onclick="saveCrosshairsBoard()">✓ ALLE 5 START-CROSSHAIRS SPEICHERN</button>
+        </div>
+      </div>
+      <div class="v11-guide-strip" id="v11QuickGuideStrip">
+        <div class="v11-guide-tile">
+          <div class="g-top">
+            <span class="g-ttl">① WAFFEN LOOK+ SCHUTZ</span>
+            <span class="lt-info"><button class="lt-i" data-info-key="look_guard_v011">i</button></span>
+          </div>
+          <div class="g-sub"><b style="color:var(--ok)">AN:</b> Granaten (3/4/5..0) · C4 · Messer</div>
+          <div class="g-sub"><b style="color:var(--err)">AUS:</b> Gewehr (1) · Pistole (2 / Q+E) ✓</div>
+        </div>
+        <div class="v11-guide-tile">
+          <div class="g-top">
+            <span class="g-ttl">② MOUSE4 · 180° HOLD</span>
+            <span class="lt-info"><button class="lt-i" data-info-key="mouse4_180_v011">i</button></span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:5px">
+            <label class="ch5-on-pill on" id="m4HoldLbl" title="AN = Drücken +180° / Loslassen -180° zurück · AUS = nur +180° Tap">
+              <input type="checkbox" id="m4HoldChk" checked onchange="toggleMouse4HoldMode(this.checked)"> <span id="m4HoldTxt">HOLD ZURÜCK ★</span>
+            </label>
+            <span class="v11-sens-yaw" id="m4LiveYawBadge">±24793.39</span>
+          </div>
+          <div class="v11-hint">Exakt auf aktive Sens berechnet (auch bei Wechsel).</div>
+        </div>
+        <div class="v11-guide-tile">
+          <div class="g-top">
+            <span class="g-ttl">③ CROSSHAIR ◀ / ▶</span>
+            <span class="lt-info"><button class="lt-i" data-info-key="ch5_slot_normal">i</button></span>
+          </div>
+          <div class="g-sub">Ingame: <b>ALT+Pfeile</b> (vor) · <b>cm_edit_rev</b> (zurück)</div>
+          <div class="v11-hint">Unten je Slot mit <b>◀ / ▶</b>, Sharecode oder freien Werten.</div>
+        </div>
+        <div class="v11-guide-tile">
+          <div class="g-top">
+            <span class="g-ttl">④ SENS ◀ / ▶ &amp; EIGENE</span>
+            <span class="lt-info"><button class="lt-i" data-info-key="sens3_stages_v011">i</button></span>
+          </div>
+          <div class="g-sub">Ingame: <b>J+Hoch/Runter</b> · <b>ALT+N</b> (vor/zurück)</div>
+          <div class="v11-hint">Sync per Tablet: <b>[F12]</b> (links neben DRUCK) / <b>[ROLLEN]</b>.</div>
         </div>
       </div>
       <div class="ch5-grid" id="ch5Grid"></div>
@@ -1134,10 +1265,11 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
             <span class="lt-eyebrow" style="margin:0">// 3-STUFEN SENSITIVITY + MESSER (user_sens_stages.cfg)</span>
+            <span class="lt-info"><button class="lt-i" data-info-key="sens3_stages_v011">i</button></span>
             <label class="ch5-on-pill on" id="sens3MasterLbl"><input type="checkbox" id="sens3MasterChk" checked onchange="onSens3MasterToggle(this.checked)"> MASTER AN/AUS</label>
-            <span class="badge badge-outline" style="font-size:9px">TABLET SYNC: [F12] (links neben DRUCK) / [ROLLEN]</span>
+            <span class="badge badge-outline" style="font-size:9px">TABLET SYNC: [F12] / [ROLLEN]</span>
           </div>
-          <button type="button" class="btn btn-xs btn-primary" onclick="saveSens3Bar()">✓ SENS &amp; TABLET-SYNC SPEICHERN</button>
+          <button type="button" class="btn btn-xs btn-primary" onclick="saveSens3Bar()">✓ SENS &amp; MOUSE4 180° SPEICHERN</button>
         </div>
         <div class="sens3-grid" id="sens3Grid"></div>
       </div>
@@ -1180,7 +1312,7 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
         <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/><circle cx="12" cy="12" r="3"/></svg>
         <span class="dkz-bar-lbl">NVIDIA Inspector (BIG Clan)</span>
       </button>
-      <button class="lt-btn" id="bGameMode" data-bar-icon="1" data-bar-tier="1" data-tip-title="GAME MODE" data-tip-desc="Explorer &amp; Browser isolieren (Whitelist geschützt) + GridStack Overlay." style="box-shadow:inset 0 0 0 1px var(--warn);color:var(--warn)" onclick="window.leeted.gameMode(true, false)">
+      <button class="lt-btn" id="bGameMode" data-bar-icon="1" data-bar-tier="1" data-tip-title="GAME MODE" data-tip-desc="Explorer &amp; Browser isolieren (Whitelist geschützt) + Pro-Gaming Overlay." style="box-shadow:inset 0 0 0 1px var(--warn);color:var(--warn)" onclick="window.leeted.gameMode(true, false)">
         <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="3"/><path d="M6 12h4M8 10v4M16 11h.01M18 13h.01"/></svg>
         <span class="dkz-bar-lbl" data-full="GAME MODE" data-mid="GAME MODE">GAME MODE</span>
       </button>
@@ -1201,7 +1333,7 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
 <div class="lt-ticker">
   <span class="tag">LEETED LIVE</span>
   <div class="run" id="tickerRun">
-    <span><i>◆</i> AKTUELL: v1.33.7.010[beta] · R14 PRO TABLET QR/GRIDSTACK LIVE-SYNC · 3-BIT HUD-FSM · F1/F2 FREE</span>
+    <span><i>◆</i> AKTUELL: v1.33.7.011[beta] · LOOK+ NUR GRANATEN/C4/MESSER · MOUSE4 180° HOLD · CROSSHAIR/SENS ◀/▶ · SCROLL-FIX</span>
     <span><i>◆</i> SNEAK+SHOOT FIX (ZERO-MULTI-ACTION) · SCHLEICHEN+SPACE BOMB-IN-SMOKE INFO + RADARZOOM</span>
     <span><i>◆</i> CROSSHAIRS: POST-SHOT HELLNEON-GRUEN #B6FF00 · SPACE 0.405 ROTER KREIS · MESSER T-BALKEN</span>
     <span><i>◆</i> GAME-FEELING BACKUP SUITE: DOKUMENTE\LEETED_BACKUPS · [1]..[9] + MOUSEFIX + NETCODEFIX</span>
@@ -1277,7 +1409,7 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
 <div class="modal-scrim" id="tabletQrModal" onclick="if(event.target===this)this.classList.remove('open')">
   <div class="lt-dlg" style="max-width:760px;width:94%">
     <div class="sec-hdr" style="margin:0">
-      <span class="lt-eyebrow">// TABLET &amp; SMARTPHONE COMPANION (GRIDSTACK :1337) · LIVE INGAME SYNC</span>
+      <span class="lt-eyebrow">// TABLET &amp; SMARTPHONE COMPANION (LIVE LAN :1337) · LIVE INGAME SYNC</span>
       <span class="lt-amp ok"><i class="lt-led"></i><span>LIVE LAN &amp; CLOUD</span></span>
     </div>
     <h3 class="lt-disp" style="margin:0;font-size:19px">LIVE CROSSHAIRS · SENS · TAKTIK · SERVER PICKER AM TABLET</h3>
@@ -1306,7 +1438,7 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
       <div style="display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--surface-2);padding:12px;box-shadow:inset 0 0 0 1px var(--border-2);text-align:center">
         <div class="lt-eyebrow" style="color:var(--accent)">// DYNAMISCHER OFFLINE-QR-CODE</div>
         <div id="tabletQrSvgHost" style="background:#fff;padding:8px;border-radius:6px;width:168px;height:168px;display:grid;place-items:center"></div>
-        <div id="tabletQrCaption" style="font-size:10.5px;color:var(--fg-2)">Mit Tablet/Handy im selben WLAN scannen → öffnet sofort das GridStack Companion Hub!</div>
+        <div id="tabletQrCaption" style="font-size:10.5px;color:var(--fg-2)">Mit Tablet/Handy im selben WLAN scannen → öffnet sofort das Live Companion Hub!</div>
       </div>
     </div>
     <div class="lt-row" style="justify-content:flex-end;margin-top:6px">
@@ -1713,8 +1845,8 @@ const INFO_DOCS = {
     en: { title: 'Automatic Tile Sizing (AUTO · S · M · L)', badge: 'RESPONSIVE', text: 'AUTO adapts tile density in Programs & Tools and Direct Links automatically to your window width. Manual override: S (150px), M (200px), L (280px).', ref: 'Manual · Chapter 02 UI/UX' }
   },
   launch_box: {
-    de: { title: 'Startoptionen & Video-Lock', badge: '1280×960 FULL', text: 'Schreibt Startoptionen (-high -threads 12 +exec valve.rc) in localconfig.vdf und fixiert 1280×960 Fullscreen, Reflex AUS (0) sowie Spielerkontrast AUS (0).', ref: 'Handbuch · Kapitel 06 Video-Lock' },
-    en: { title: 'Launch Options & Video Lock', badge: '1280×960 FULL', text: 'Writes launch options (-high -threads 12 +exec valve.rc) to localconfig.vdf and locks 1280×960 Fullscreen, Reflex OFF (0) and Player Contrast OFF (0).', ref: 'Manual · Chapter 06 Video Lock' }
+    de: { title: 'Startoptionen, 3× MouseFix & Video-Lock', badge: '2-WEGE BAUKASTEN', text: 'Alle Flags synchronisieren 2-seitig zwischen Checkboxen, Schnell-Chips und Textzeile (+exec bleibt immer am Ende). Der 3× MouseFix-Schalter setzt -noforcemaccel (Windows-Beschleunigung AUS), -noforcemparms (Thresholds AUS), -noforcemspd (Speed-Skalierung AUS) plus +m_rawinput 1 (direkter USB-HID 1:1 Raw Input/Output). Weitere Flags: -console, -softparticlesdefaultoff, -limitvsconst, +cl_forcepreload 1, +engine_low_latency_sleep_after_client_tick 1, -fullscreen/-noborder/-d3d9ex/-vulkan/-nohltv/-sdlaudiodriver wasapi/-allow_third_party_software.', ref: 'localconfig.vdf · cs2_video.txt · LEETED_Engine.ps1' },
+    en: { title: 'Launch Options, 3× MouseFix & Video Lock', badge: '2-WAY BUILDER', text: 'Every flag stays 2-way synced between checkboxes, quick chips, and the raw string (+exec stays last). The 3× MouseFix toggle applies -noforcemaccel (accel OFF), -noforcemparms (thresholds OFF), -noforcemspd (speed scaling OFF) plus +m_rawinput 1 (direct 1:1 USB-HID raw input/output). Extra flags include -console, -softparticlesdefaultoff, -limitvsconst, +cl_forcepreload 1, +engine_low_latency_sleep_after_client_tick 1, -fullscreen/-noborder/-d3d9ex/-vulkan/-nohltv/-sdlaudiodriver wasapi/-allow_third_party_software.', ref: 'localconfig.vdf · cs2_video.txt · LEETED_Engine.ps1' }
   },
   mtu_ttl: {
     de: { title: 'Standard-MTU 1420 & Server-TTL', badge: 'NETCODE', text: 'Erzwingt MTU 1420 Bytes auf Ethernet & VPN gegen Paket-Fragmentierung, wendet das TCP-Optimizer-Profil an und kalibriert den DefaultTTL zu Valve EU/Frankfurt.', ref: 'Handbuch · Kapitel 05 Routing' },
@@ -1835,6 +1967,38 @@ const INFO_DOCS = {
   playerContrast: {
     de: { title: 'Spielerkontrast (r_player_visibility_mode) — Wann AN / Wann AUS', badge: 'SICHTBARKEIT GUIDE', text: '0 = AUS (Pro/LAN-Standard): Klarere Spieler-Umrisse ohne Halo-Rand auf lange Distanzen (Mid/Long-Angles) und 1-2% stabilere FPS. 1 = EIN: Verstaerkt Spielermodell-Kontrast ueber Umgebungsnebel hinweg — optimal auf dunklen Maps/Ecken wie Inferno B, Ancient Donut/Cave oder Overpass Connector.', ref: 'cs2_machine_convars.vcfg (r_player_visibility_mode)' },
     en: { title: 'Boost Player Contrast (r_player_visibility_mode) — When ON / OFF', badge: 'VISIBILITY GUIDE', text: '0 = OFF (Pro/LAN Standard): Cleaner character edges without distant halo shimmer on long sightlines plus slightly higher FPS. 1 = ON: Enhances model separation against dark backgrounds on maps like Inferno Banana, Ancient Cave, or Overpass.', ref: 'cs2_machine_convars.vcfg (r_player_visibility_mode)' }
+  },
+  look_guard_v011: {
+    de: { title: 'LOOK+ Schutzfilter (+lookatweapon)', badge: 'v011 SCHUTZ', text: 'ERLAUBT: Granaten (Tasten 3/4/5..0, Z/X/C/F), C4-Bombe (slot5) und Messer (slot3). STRIKT VERBOTEN: Gewehr (slot1) und Pistole (slot2 / Q+E). Alle Waffenwechsel zu 1/2/best_weapon fuehren sofort -lookatweapon;look0 aus; fehlende Granaten fallen sicher auf Messer (slot3) zurueck.', ref: '03_weap_qe.cfg · 04_nade_34.cfg · R14_SENS_RULES.cfg' },
+    en: { title: 'LOOK+ Guard Filter (+lookatweapon)', badge: 'v011 GUARD', text: 'ALLOWED: Grenades (keys 3/4/5..0, Z/X/C/F), C4 bomb (slot5) and knife (slot3). STRICTLY BLOCKED: Rifle (slot1) and pistol (slot2 / Q+E). Empty grenade slots safely fall back to knife (slot3).', ref: '03_weap_qe.cfg · 04_nade_34.cfg · R14_SENS_RULES.cfg' }
+  },
+  mouse4_180_v011: {
+    de: { title: 'MOUSE4 · 180°-Hold & Exakte Rueckdrehung', badge: 'MOUSE4 180°', text: 'Druecken von MOUSE4 dreht exakt +180° (Formel: yaw = 180 / (sens * 0.022)). Beim Loslassen dreht CS2 exakt -180° zurueck — selbst wenn du waehrenddessen SPACE oder Schiessen haeltst (Start-Stufe wird gespeichert!). Im Schalter oben waehlbar: HOLD ZURUECK (Empfohlen ★) vs. NUR +180° TAP.', ref: '00_kern.cfg · user_sens_stages.cfg · opt_mouse4_180_hold_1/_0' },
+    en: { title: 'MOUSE4 · 180° Hold & Exact Return', badge: 'MOUSE4 180°', text: 'Holding MOUSE4 turns exactly +180° (yaw = 180 / (sens * 0.022)). Releasing turns back exactly -180° using the latched starting stage. Toggle HOLD RETURN (Recommended ★) vs. +180° TAP only.', ref: '00_kern.cfg · user_sens_stages.cfg · opt_mouse4_180_hold_1/_0' }
+  },
+  ch5_slot_normal: {
+    de: { title: 'Slot 1 · NORMAL (Start-STD)', badge: '★ PRO-STD', text: 'Dein Haupt-Fadenkreuz im Normalzustand (Gehen, Zielen, Rundenstart). Nutze ◀ / ▶ zum Vor-/Zurueckblaettern durch alle Presets, den Style-Umschalter (1/4/7), Sharecode-Import oder freie Zahlenwerte. ★ PRO-STD = Empfehlung, ✎ EIGENE = deine Anpassung.', ref: 'user_start_crosshairs.cfg · CROSS_MENU.cfg' },
+    en: { title: 'Slot 1 · NORMAL (Default)', badge: '★ PRO-STD', text: 'Primary crosshair while walking and aiming. Use ◀ / ▶ to cycle presets both ways, decode CS2 sharecodes, or enter custom values.', ref: 'user_start_crosshairs.cfg · CROSS_MENU.cfg' }
+  },
+  ch5_slot_attax: {
+    de: { title: 'Slot 2 · ATTAX (Schuss)', badge: 'MOUSE1', text: 'Aktiv solange MOUSE1 gedrueckt ist (Follow-Recoil moeglich). Kann oben mit AN/AUS deaktiviert werden — dann bleibt dein NORMAL-Crosshair beim Schiessen unveraendert. Frei waehlbar mit ◀ / ▶.', ref: 'user_start_crosshairs.cfg · opt_attax_chain_1' },
+    en: { title: 'Slot 2 · ATTAX (Fire)', badge: 'MOUSE1', text: 'Active while holding MOUSE1. Turn OFF to keep your NORMAL crosshair during spray. Cycle presets freely with ◀ / ▶.', ref: 'user_start_crosshairs.cfg · opt_attax_chain_1' }
+  },
+  ch5_slot_postshot: {
+    de: { title: 'Slot 3 · NACH ATTAX (Post-Shot)', badge: '#B6FF00', text: 'Erscheint direkt nach MOUSE1-Release (Empfehlung ★: Hellneon-Gruener Kreis #B6FF00) als optisches Feedback bis du SPACE, Q oder W drueckst. Frei anpassbar mit ◀ / ▶ oder eigenen Werten.', ref: 'user_start_crosshairs.cfg · opt_postshot_cross_1' },
+    en: { title: 'Slot 3 · POST-SHOT', badge: '#B6FF00', text: 'Shown after releasing MOUSE1 (Recommended ★: Neon Green circle #B6FF00) until SPACE, Q or W is pressed.', ref: 'user_start_crosshairs.cfg · opt_postshot_cross_1' }
+  },
+  ch5_slot_space: {
+    de: { title: 'Slot 4 · SPACE (Move 0.405)', badge: 'ROTER KREIS', text: 'Aktiv waehrend du SPACE haeltst (Empfehlung ★: Roter Kreis). Signalisiert dir sofort die schnellere Bewegungs-Sensitivity. Schaltet beim Loslassen sauber zurueck.', ref: 'user_start_crosshairs.cfg · opt_sub_space_cross_1' },
+    en: { title: 'Slot 4 · SPACE (Move 0.405)', badge: 'RED CIRCLE', text: 'Active while holding SPACE (Recommended ★: Red circle) indicating higher movement sensitivity.', ref: 'user_start_crosshairs.cfg · opt_sub_space_cross_1' }
+  },
+  ch5_slot_knife: {
+    de: { title: 'Slot 5 · MESSER (0.21)', badge: 'T-BALKEN', text: 'Aktiv beim Messerziehen (Q+SPACE oder Q+E). Empfehlung ★: Langer roter T-Balken (oben abgeschnitten, len 255) fuer maximale Uebersicht & schnelle Orientierung.', ref: 'user_start_crosshairs.cfg · opt_sub_knife_cross_1' },
+    en: { title: 'Slot 5 · KNIFE (0.21)', badge: 'T-BAR', text: 'Active when drawing knife (Q+SPACE or Q+E). Recommended ★: Long red T-bar (top cut off, len 255).', ref: 'user_start_crosshairs.cfg · opt_sub_knife_cross_1' }
+  },
+  sens3_stages_v011: {
+    de: { title: '3-Stufen Sensitivity + Messer (◀ / ▶ & Frei)', badge: 'SENS & YAW', text: 'Jede Stufe hat: AN/AUS-Schalter, bidirektionale ◀ / ▶ Preset-Wahl, Dropdown mit ★ PRO-EMPFEHLUNG, − / + Fein-Stepper (±0.005) und freies Zahlenfeld (0.05..5.00). Beim Speichern wird MOUSE4 ±180° automatisch exakt neu berechnet! Live-Sync ingame: [F12] oder [ROLLEN].', ref: 'user_sens_stages.cfg · /api/sens-profiles' },
+    en: { title: '3-Stage Sensitivity + Knife (◀ / ▶ & Custom)', badge: 'SENS & YAW', text: 'Every stage supports ON/OFF, bidirectional ◀ / ▶ preset cycling, preset dropdown with ★ recommended marker, ±0.005 steppers and free numeric input (0.05..5.00). Saving updates MOUSE4 ±180° yaw automatically.', ref: 'user_sens_stages.cfg · /api/sens-profiles' }
   }
 };
 
@@ -2625,12 +2789,44 @@ function onReflexDropdownChange() {
   pushVideoLaunchUpdate('NVIDIA Reflex Dropdown: ' + currentReflexMode);
 }
 
+const MOUSEFIX3_FLAGS = ['-noforcemaccel', '-noforcemparms', '-noforcemspd', '+m_rawinput 1'];
+function escapeRxFlag(fl) {
+  return String(fl).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+}
+function hasLaunchFlag(str, fl) {
+  return new RegExp(`(?:^|\\s)${escapeRxFlag(fl)}(?=\\s|$)`, 'i').test(String(str || ''));
+}
+function stripLaunchFlag(str, fl) {
+  return String(str || '').replace(new RegExp(`(?:^|\\s)${escapeRxFlag(fl)}(?=\\s|$)`, 'gi'), ' ').replace(/\s+/g, ' ').trim();
+}
+function keepExecLast(str) {
+  let s = String(str || '').replace(/\s+/g, ' ').trim();
+  const mExec = s.match(/(?:^|\s)(\+exec\s+[^\s]+)/i);
+  if (mExec) {
+    s = s.replace(/(?:^|\s)\+exec\s+[^\s]+/gi, ' ').replace(/\s+/g, ' ').trim();
+    s = (s ? s + ' ' : '') + mExec[1].trim();
+  }
+  return s;
+}
 function syncLaunchFlagPills() {
   const v = $('lvLaunchInput').value;
   const mFreq = v.match(/-freq\s+(\d+)/i);
-  $('flagFreq').classList.toggle('on', Boolean(mFreq));
-  $('flagFreq').textContent = mFreq ? ('-freq ' + mFreq[1]) : '-freq 999';
-  $('flagNovid').classList.toggle('on', /-novid\b/i.test(v));
+  if ($('flagFreq')) {
+    $('flagFreq').classList.toggle('on', Boolean(mFreq));
+    $('flagFreq').textContent = mFreq ? ('-freq ' + mFreq[1]) : '-freq 999';
+  }
+  if ($('flagNovid')) $('flagNovid').classList.toggle('on', /-novid\b/i.test(v));
+  const mfAll = ['-noforcemaccel', '-noforcemparms', '-noforcemspd'].every(f => hasLaunchFlag(v, f));
+  const rawOn = hasLaunchFlag(v, '+m_rawinput 1');
+  if ($('chipMouseFix3')) $('chipMouseFix3').classList.toggle('on', mfAll);
+  if ($('btnMouseFixPack')) $('btnMouseFixPack').classList.toggle('ok', mfAll && rawOn);
+  if ($('chipRawInput')) $('chipRawInput').classList.toggle('on', rawOn);
+  if ($('chipReflex')) {
+    const rm = Number(currentReflexMode);
+    const lbl = rm === 0 ? 'Reflex AUS (-noreflex)' : (rm === 2 ? 'Reflex BOOST (2)' : 'Reflex EIN (1)');
+    $('chipReflex').textContent = lbl;
+    $('chipReflex').classList.toggle('on', rm !== 0);
+  }
 
   const execSel = $('lvExecSelect');
   if (execSel) {
@@ -2645,6 +2841,26 @@ function syncLaunchFlagPills() {
     const key = fq + '_' + fp;
     if ([...fpsSel.options].some(o => o.value === key)) fpsSel.value = key;
   }
+}
+function toggleMouseFixPack() {
+  const inp = $('lvLaunchInput');
+  if (!inp) return;
+  let v = inp.value.trim();
+  const allOn = MOUSEFIX3_FLAGS.every(f => hasLaunchFlag(v, f));
+  for (const f of MOUSEFIX3_FLAGS) v = stripLaunchFlag(v, f);
+  if (!allOn) {
+    v = [...MOUSEFIX3_FLAGS, v].filter(Boolean).join(' ');
+  }
+  inp.value = keepExecLast(v);
+  syncHubLaunchMaskFromInput();
+  playSfx('tick');
+}
+function cycleReflexChip() {
+  const next = currentReflexMode === 0 ? 1 : (currentReflexMode === 1 ? 2 : 0);
+  currentReflexMode = next;
+  syncReflexDropdownUI();
+  syncHubLaunchMaskFromInput();
+  pushVideoLaunchUpdate('NVIDIA Reflex Chip: ' + currentReflexMode);
 }
 
 function onLaunchPresetDropdownChange() {
@@ -2668,19 +2884,16 @@ function onLaunchPresetDropdownChange() {
 
 function toggleLaunchFlag(flag) {
   let v = $('lvLaunchInput').value.trim();
-  const baseFlag = flag.split(' ')[0];
-  const rx = new RegExp('(?:^|\\s)' + baseFlag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:\\s+\\d+)?(?=\\s|$)', 'gi');
-  if (rx.test(v)) v = v.replace(rx, '').replace(/\s+/g, ' ').trim();
-  else {
-    // Vor +exec einfügen, damit +exec sauber am Ende steht
-    if (/\+exec\s+/i.test(v)) {
-      v = v.replace(/(\+exec\s+)/i, flag + ' $1').replace(/\s+/g, ' ').trim();
-    } else {
-      v = (v + ' ' + flag).replace(/\s+/g, ' ').trim();
-    }
+  if (hasLaunchFlag(v, flag)) {
+    v = stripLaunchFlag(v, flag);
+  } else {
+    const baseFlag = flag.split(' ')[0];
+    const rxBase = new RegExp('(?:^|\\s)' + baseFlag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:\\s+[^\\s+-]+)?(?=\\s|$)', 'gi');
+    v = v.replace(rxBase, ' ').replace(/\s+/g, ' ').trim();
+    v = (v + ' ' + flag).trim();
   }
-  $('lvLaunchInput').value = v;
-  syncLaunchFlagPills();
+  $('lvLaunchInput').value = keepExecLast(v);
+  syncHubLaunchMaskFromInput();
   playSfx('tick');
 }
 function setDisplayModeUI(mode) {
@@ -2690,8 +2903,8 @@ function setDisplayModeUI(mode) {
   v = v.replace(/(?:^|\s)-(?:fullscreen|windowed|noborder|sw)(?=\s|$)/gi, '').replace(/\s+/g, ' ').trim();
   if (mode === 'FULLWIN') v = (v + ' -windowed -noborder').trim();
   else if (mode === 'WIN') v = (v + ' -windowed').trim();
-  $('lvLaunchInput').value = v;
-  syncLaunchFlagPills();
+  $('lvLaunchInput').value = keepExecLast(v);
+  syncHubLaunchMaskFromInput();
   playSfx('tick');
 }
 function applyLaunchVideoLock() {
@@ -3573,7 +3786,7 @@ window.addEventListener('leeted:cfg-options-updated', (ev) => {
   if (ev && ev.detail && ev.detail.message) feed(ev.detail.message, 'ok');
 });
 
-/* 12-Spalten GridStack Board fuer Normal Suite UI */
+/* 12-Spalten Modul-Board fuer Normal Suite UI */
 if (window.DkZGridstack && $('suiteGrid')) {
   window.DkZSuiteGrid = window.DkZGridstack.mount($('suiteGrid'), {
     storageKey: 'leeted_suite_gridstack_v009',
@@ -3795,11 +4008,11 @@ function dkzEsc(v) {
 /* --- 2. 5-Slot Start-Crosshair Board (Live 2D Canvas + Sharecode Decoder + API) --- */
 const CH5_KEYS = ['normal', 'attax', 'postshot', 'space', 'knife'];
 const CH5_META = {
-  normal:   { title: '1. NORMAL (Start-STD)', badge: 'STD' },
-  attax:    { title: '2. ATTAX (Schuss)', badge: 'MOUSE1' },
-  postshot: { title: '3. NACH ATTAX', badge: 'HELLNEON #B6FF00' },
-  space:    { title: '4. SPACE (0.405)', badge: 'ROTER KREIS' },
-  knife:    { title: '5. MESSER (0.21)', badge: 'T-BALKEN' }
+  normal:   { title: '1. NORMAL (Start-STD)', badge: 'STD', hint: 'Gehen & Zielen · Standard', infoKey: 'ch5_slot_normal', defPreset: 'v009_normal' },
+  attax:    { title: '2. ATTAX (Schuss)', badge: 'MOUSE1', hint: 'Solange MOUSE1 gehalten', infoKey: 'ch5_slot_attax', defPreset: 'v009_attax' },
+  postshot: { title: '3. NACH ATTAX', badge: 'HELLNEON #B6FF00', hint: 'Nach Schuss bis SPACE/Q/W', infoKey: 'ch5_slot_postshot', defPreset: 'v009_postshot' },
+  space:    { title: '4. SPACE (0.405)', badge: 'ROTER KREIS', hint: 'Solange SPACE gehalten', infoKey: 'ch5_slot_space', defPreset: 'v009_space' },
+  knife:    { title: '5. MESSER (0.21)', badge: 'T-BALKEN', hint: 'Bei Q+SPACE / Q+E Messer', infoKey: 'ch5_slot_knife', defPreset: 'v009_knife' }
 };
 const CH5_PRESETS = {
   v009_normal:   { label: 'NORMAL (Start STD)', style: 1, recoil: 0, dot: 1, t: 1, gap: 4, length: 255, thickness: 1, drawoutline: 2, r: 255, g: 16, b: 64, a: 96, outR: 255, outG: 255, outB: 255, outA: 128, sharecode: '' },
@@ -3920,6 +4133,50 @@ function drawCrosshairCanvas(cv, cfg) {
   ctx.fillText(`S${cfg.style} T:${cfg.t} G:${cfg.gap} L:${cfg.length > 50 ? 'MAX' : cfg.length}`, 9, 15);
 }
 
+const CH5_PRESET_KEYS = Object.keys(CH5_PRESETS);
+function getCh5MatchedPresetKey(slot) {
+  const s = ch5State[slot];
+  if (!s) return '';
+  for (const pk of CH5_PRESET_KEYS) {
+    const p = CH5_PRESETS[pk];
+    if (Number(s.style) === Number(p.style) && Number(s.dot) === Number(p.dot) && Number(s.t) === Number(p.t) &&
+        Number(s.gap) === Number(p.gap) && Number(s.length) === Number(p.length) &&
+        Number(s.thickness) === Number(p.thickness) && Number(s.r) === Number(p.r) &&
+        Number(s.g) === Number(p.g) && Number(s.b) === Number(p.b) && Number(s.a) === Number(p.a)) {
+      return pk;
+    }
+  }
+  return '';
+}
+function isCh5Recommended(slot) {
+  return getCh5MatchedPresetKey(slot) === (CH5_META[slot] && CH5_META[slot].defPreset);
+}
+function cycleCh5Preset(slot, dir) {
+  const curKey = getCh5MatchedPresetKey(slot);
+  let idx = CH5_PRESET_KEYS.indexOf(curKey);
+  if (idx < 0) idx = CH5_PRESET_KEYS.indexOf(CH5_META[slot].defPreset);
+  if (idx < 0) idx = 0;
+  const nextIdx = (idx + dir + CH5_PRESET_KEYS.length) % CH5_PRESET_KEYS.length;
+  applyCh5Preset(slot, CH5_PRESET_KEYS[nextIdx]);
+}
+function cycleCh5Style(slot, dir) {
+  if (!ch5State[slot]) return;
+  const styles = [1, 4, 7];
+  let idx = styles.indexOf(Number(ch5State[slot].style));
+  if (idx < 0) idx = 0;
+  ch5State[slot].style = styles[(idx + dir + styles.length) % styles.length];
+  renderCrosshairsBoard();
+  playSfx('tick');
+}
+function resetCh5SlotToDefault(slot) {
+  const dk = CH5_META[slot] && CH5_META[slot].defPreset;
+  if (dk && CH5_PRESETS[dk]) {
+    ch5State[slot] = { ...CH5_PRESETS[dk], enabled: ch5State[slot].enabled !== false };
+    renderCrosshairsBoard();
+    playSfx('ok');
+  }
+}
+
 function renderCrosshairsBoard() {
   const host = $('ch5Grid');
   if (!host) return;
@@ -3928,27 +4185,38 @@ function renderCrosshairsBoard() {
     const s = ch5State[k];
     const hex = '#' + [s.r, s.g, s.b].map((n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')).join('');
     const isOn = s.enabled !== false;
+    const matchedPk = getCh5MatchedPresetKey(k);
+    const isRec = matchedPk === m.defPreset;
+    const presetOpts = CH5_PRESET_KEYS.map((pk) => {
+      const star = pk === m.defPreset ? '★ ' : '';
+      return `<option value="${pk}" ${matchedPk === pk ? 'selected' : ''}>${star}${dkzEsc(CH5_PRESETS[pk].label)}</option>`;
+    }).join('');
     return `<div class="ch5-card ${isOn ? '' : 'off'}" data-slot="${k}">
       <div class="ch5-card-head">
         <span class="ch5-title">${dkzEsc(m.title)}</span>
         <div style="display:flex;align-items:center;gap:4px">
+          <span class="lt-info"><button class="lt-i" data-info-key="${dkzEsc(m.infoKey)}">i</button></span>
           <label class="ch5-on-pill ${isOn ? 'on' : ''}" title="Zustand AN/AUS (aus = bleibt auf Normal-Crosshair)">
             <input type="checkbox" ${isOn ? 'checked' : ''} onchange="updateCh5Enabled('${k}',this.checked)"> ${isOn ? 'AN' : 'AUS'}
           </label>
-          <span class="badge badge-outline" style="font-size:8px;padding:1px 5px">${dkzEsc(m.badge)}</span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:4px">
+        <span class="v11-hint">${dkzEsc(m.hint)}</span>
+        <div style="display:flex;align-items:center;gap:3px">
+          <span class="v11-src-badge ${isRec ? 'rec' : 'usr'}" id="ch5Src_${k}">${isRec ? '★ PRO-STD' : '✎ EIGENE'}</span>
+          ${isRec ? '' : `<button type="button" class="v11-cyc-btn" style="height:18px;min-width:20px;font-size:8.5px;padding:0 3px" title="Auf ★ PRO-STD zurücksetzen" onclick="resetCh5SlotToDefault('${k}')">↺★</button>`}
         </div>
       </div>
       <div class="ch5-preview"><canvas id="ch5Cv_${k}"></canvas></div>
-      <select class="ch5-sel" data-ch-preset="${k}" onchange="applyCh5Preset('${k}', this.value)">
-        <option value="">-- Preset wählen --</option>
-        <option value="v009_normal">v009 NORMAL (Start STD)</option>
-        <option value="v009_attax">v009 ATTAX (Schuss)</option>
-        <option value="v009_postshot">v009 NACH ATTAX (Hellneon-Grün)</option>
-        <option value="v009_space">v009 SPACE (Roter Kreis)</option>
-        <option value="v009_knife">v009 MESSER (T-Balken lang)</option>
-        <option value="neon_dot">Neon Dot Compact</option>
-        <option value="pro_t_green">Pro T-Bar Hellgrün</option>
-      </select>
+      <div class="v11-cyc-row">
+        <button type="button" class="v11-cyc-btn" title="Vorheriges Preset (zurück)" onclick="cycleCh5Preset('${k}', -1)">◀</button>
+        <select class="ch5-sel" style="flex:1" data-ch-preset="${k}" onchange="applyCh5Preset('${k}', this.value)">
+          <option value="" ${matchedPk ? '' : 'selected'}>✎ Eigene Anpassung</option>
+          ${presetOpts}
+        </select>
+        <button type="button" class="v11-cyc-btn" title="Nächstes Preset (vorwärts)" onclick="cycleCh5Preset('${k}', 1)">▶</button>
+      </div>
       <div style="display:flex;gap:4px">
         <input class="ch5-inp" id="ch5Code_${k}" value="${dkzEsc(s.sharecode || '')}" placeholder="CSGO-... / CS..." style="flex:1">
         <button type="button" class="btn btn-xs" style="padding:0 6px;font-size:8.5px" onclick="decodeCh5Slot('${k}')">DECODE</button>
@@ -3958,7 +4226,14 @@ function renderCrosshairsBoard() {
         <label class="ch5-chk"><input type="checkbox" ${s.dot ? 'checked' : ''} onchange="updateCh5Field('${k}','dot',this.checked?1:0)"> Punkt (dot)</label>
       </div>
       <div class="ch5-row3">
-        <div><span class="ch5-lbl">Style</span><select class="ch5-sel" onchange="updateCh5Field('${k}','style',Number(this.value))"><option value="1" ${Number(s.style)===1?'selected':''}>1 Kreis</option><option value="4" ${Number(s.style)===4?'selected':''}>4 Stat.</option><option value="7" ${Number(s.style)===7?'selected':''}>7 Quad</option></select></div>
+        <div>
+          <span class="ch5-lbl">Style ◀/▶</span>
+          <div class="v11-cyc-row">
+            <button type="button" class="v11-cyc-btn" style="min-width:18px;padding:0 2px" onclick="cycleCh5Style('${k}',-1)">◀</button>
+            <select class="ch5-sel" style="flex:1;padding:0 2px" onchange="updateCh5Field('${k}','style',Number(this.value))"><option value="1" ${Number(s.style)===1?'selected':''}>1</option><option value="4" ${Number(s.style)===4?'selected':''}>4</option><option value="7" ${Number(s.style)===7?'selected':''}>7</option></select>
+            <button type="button" class="v11-cyc-btn" style="min-width:18px;padding:0 2px" onclick="cycleCh5Style('${k}',1)">▶</button>
+          </div>
+        </div>
         <div><span class="ch5-lbl">Gap</span><input type="number" class="ch5-inp" value="${s.gap}" step="1" onchange="updateCh5Field('${k}','gap',Number(this.value))"></div>
         <div><span class="ch5-lbl">Len</span><input type="number" class="ch5-inp" value="${s.length}" min="0" max="255" onchange="updateCh5Field('${k}','length',Number(this.value))"></div>
       </div>
@@ -3970,6 +4245,8 @@ function renderCrosshairsBoard() {
     </div>`;
   }).join('');
   CH5_KEYS.forEach((k) => drawCrosshairCanvas($('ch5Cv_' + k), ch5State[k]));
+  syncAllInfoButtons();
+  if (window.DkZLeeted && window.DkZLeeted.bindInfo) window.DkZLeeted.bindInfo(host);
 }
 
 function updateCh5Enabled(slot, isOn) {
@@ -3981,7 +4258,8 @@ function updateCh5Enabled(slot, isOn) {
 function updateCh5Field(slot, key, val) {
   if (!ch5State[slot]) return;
   ch5State[slot][key] = val;
-  drawCrosshairCanvas($('ch5Cv_' + slot), ch5State[slot]);
+  ch5State[slot].sharecode = '';
+  renderCrosshairsBoard();
 }
 function updateCh5Hex(slot, hex) {
   if (!ch5State[slot] || !/^#[0-9a-f]{6}$/i.test(hex)) return;
@@ -3989,6 +4267,12 @@ function updateCh5Hex(slot, hex) {
   ch5State[slot].g = parseInt(hex.slice(3, 5), 16);
   ch5State[slot].b = parseInt(hex.slice(5, 7), 16);
   drawCrosshairCanvas($('ch5Cv_' + slot), ch5State[slot]);
+  const bdg = $('ch5Src_' + slot);
+  if (bdg) {
+    const rec = isCh5Recommended(slot);
+    bdg.className = 'v11-src-badge ' + (rec ? 'rec' : 'usr');
+    bdg.textContent = rec ? '★ PRO-STD' : '✎ EIGENE';
+  }
 }
 function applyCh5Preset(slot, presetId) {
   if (!presetId || !CH5_PRESETS[presetId]) return;
@@ -4020,7 +4304,7 @@ function resetCrosshairsToV009Defaults() {
 }
 function scrollToCrosshairBoard() {
   const el = $('crosshairBoardPanel');
-  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   playSfx('tick');
 }
 async function loadCrosshairsBoard() {
@@ -4463,7 +4747,7 @@ function syncHubLaunchMaskFromInput() {
   const v = inp.value || '';
   document.querySelectorAll('#lvMaskBox input[data-hflag]').forEach((chk) => {
     const fl = chk.getAttribute('data-hflag');
-    chk.checked = new RegExp(`(?:^|\\s)${fl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=\\s|$)`, 'i').test(v);
+    chk.checked = hasLaunchFlag(v, fl);
   });
   const mT = v.match(/-threads\s+(\d+)/i);
   if (mT && $('lvThreadsSelect') && Array.from($('lvThreadsSelect').options).some(o => o.value === mT[1])) {
@@ -4476,25 +4760,30 @@ function assembleHubLaunchFromMask() {
   if (!inp) return;
   let v = inp.value.trim();
   const thr = ($('lvThreadsSelect') && $('lvThreadsSelect').value) || '12';
-  v = v.replace(/(?:^|\s)-threads\s+\d+(?=\s|$)/gi, '').replace(/\s+/g, ' ').trim();
+  v = v.replace(/(?:^|\s)-threads\s+\d+(?=\s|$)/gi, ' ').replace(/\s+/g, ' ').trim();
   document.querySelectorAll('#lvMaskBox input[data-hflag]').forEach((chk) => {
-    const fl = chk.getAttribute('data-hflag');
-    const rx = new RegExp(`(?:^|\\s)${fl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=\\s|$)`, 'gi');
-    v = v.replace(rx, '').replace(/\s+/g, ' ').trim();
+    v = stripLaunchFlag(v, chk.getAttribute('data-hflag'));
   });
   const flagsOn = [];
   document.querySelectorAll('#lvMaskBox input[data-hflag]:checked').forEach((chk) => flagsOn.push(chk.getAttribute('data-hflag')));
   if (flagsOn.includes('-high')) { flagsOn.splice(flagsOn.indexOf('-high'), 1); flagsOn.unshift('-high'); }
-  const tail = v.replace(/(?:^|\s)-threads\s+\d+(?=\s|$)/gi, '').trim();
-  const assembled = [...flagsOn, `-threads ${thr}`, tail].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
-  inp.value = assembled;
+  const tail = v.replace(/(?:^|\s)-threads\s+\d+(?=\s|$)/gi, ' ').replace(/\s+/g, ' ').trim();
+  inp.value = keepExecLast([...flagsOn, `-threads ${thr}`, tail].filter(Boolean).join(' '));
   if (typeof syncLaunchFlagPills === 'function') syncLaunchFlagPills();
   playSfx('tick');
 }
 
-/* --- 3-Stufen Sensitivity Bar im Crosshair-Board --- */
+/* --- 3-Stufen Sensitivity Bar + MOUSE4 180° Hold + Bidirektionale ◀/▶ Auswahl --- */
+const SENS3_PRESETS = [0.18, 0.205, 0.21, 0.25, 0.30, 0.33, 0.36, 0.405, 0.41, 0.45, 0.50, 0.66, 0.75, 1.00];
+const SENS3_META = {
+  normal: { rec: 0.33, hint: 'Basis-Sens · Standard & Reset' },
+  shoot:  { rec: 0.205, hint: 'ATTAX Schuss-Sens (MOUSE1)' },
+  space:  { rec: 0.405, hint: 'Bewegungs-Sens bei SPACE-Hold' },
+  knife:  { rec: 0.21, hint: 'Messer-Sens bei Q+SPACE / Q+E' }
+};
 let sens3State = {
   masterEnabled: true,
+  mouse4HoldBack: true,
   aspect: '4:3',
   stages: {
     normal: { val: 0.33, enabled: true, label: '1. NORMAL (Basis)' },
@@ -4503,24 +4792,102 @@ let sens3State = {
     knife: { val: 0.21, enabled: true, label: '4. MESSER (Knife)' }
   }
 };
+function calcYaw180(sens) {
+  return (180 / (Math.max(0.05, Number(sens) || 0.33) * 0.022)).toFixed(2);
+}
+function toggleMouse4HoldMode(on) {
+  sens3State.mouse4HoldBack = Boolean(on);
+  renderSens3Bar();
+  playSfx('tick');
+}
+function cycleSens3Preset(k, dir) {
+  const st = sens3State.stages[k];
+  if (!st) return;
+  const cur = Number(st.val);
+  let idx = SENS3_PRESETS.findIndex((p) => Math.abs(p - cur) < 0.0005);
+  if (idx < 0) {
+    idx = SENS3_PRESETS.findIndex((p) => p > cur);
+    if (idx < 0) idx = SENS3_PRESETS.length - 1;
+    else if (dir < 0) idx = Math.max(0, idx - 1);
+    else idx = (idx - 1 + SENS3_PRESETS.length) % SENS3_PRESETS.length;
+  }
+  st.val = SENS3_PRESETS[(idx + dir + SENS3_PRESETS.length) % SENS3_PRESETS.length];
+  renderSens3Bar();
+  playSfx('tick');
+}
+function onSens3PresetPick(k, raw) {
+  if (!raw || !sens3State.stages[k]) return;
+  const v = Number(raw);
+  if (!Number.isFinite(v)) return;
+  sens3State.stages[k].val = Math.max(0.05, Math.min(5, Math.round(v * 1000) / 1000));
+  renderSens3Bar();
+  playSfx('tick');
+}
+function stepSens3Val(k, delta) {
+  const st = sens3State.stages[k];
+  if (!st) return;
+  st.val = Math.max(0.05, Math.min(5, Math.round((Number(st.val) + delta) * 1000) / 1000));
+  renderSens3Bar();
+  playSfx('tick');
+}
 function renderSens3Bar() {
   const host = $('sens3Grid');
   if (!host) return;
   if ($('sens3MasterChk')) $('sens3MasterChk').checked = sens3State.masterEnabled !== false;
   if ($('sens3MasterLbl')) $('sens3MasterLbl').classList.toggle('on', sens3State.masterEnabled !== false);
+  const m4On = sens3State.mouse4HoldBack !== false;
+  if ($('m4HoldChk')) $('m4HoldChk').checked = m4On;
+  if ($('m4HoldLbl')) $('m4HoldLbl').classList.toggle('on', m4On);
+  if ($('m4HoldTxt')) $('m4HoldTxt').textContent = m4On ? 'HOLD ZURÜCK ★' : 'NUR +180° TAP';
+  if ($('m4LiveYawBadge')) $('m4LiveYawBadge').textContent = `±${calcYaw180(sens3State.stages.normal.val)}`;
+
   host.innerHTML = ['normal', 'shoot', 'space', 'knife'].map((k) => {
     const st = sens3State.stages[k];
+    const meta = SENS3_META[k];
+    const curVal = Number(st.val);
+    const isRec = Math.abs(curVal - meta.rec) < 0.0005;
+    const isPreset = SENS3_PRESETS.some((p) => Math.abs(p - curVal) < 0.0005);
     const active = sens3State.masterEnabled !== false && st.enabled !== false;
-    return `<div class="sens3-cell ${active ? '' : 'off'}">
+    const presetOpts = SENS3_PRESETS.map((p) => {
+      const sel = Math.abs(p - curVal) < 0.0005 ? 'selected' : '';
+      const mark = Math.abs(p - meta.rec) < 0.0005 ? ' ★' : '';
+      return `<option value="${p}" ${sel}>${p}${mark}</option>`;
+    }).join('');
+    return `<div class="sens3-cell ${active ? '' : 'off'}" data-s3="${k}">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
         <b style="font-size:9.5px">${dkzEsc(st.label)}</b>
-        <label class="ch5-on-pill ${st.enabled !== false ? 'on' : ''}">
-          <input type="checkbox" ${st.enabled !== false ? 'checked' : ''} ${k === 'normal' ? 'disabled' : ''} onchange="sens3State.stages['${k}'].enabled=this.checked;renderSens3Bar()"> ${st.enabled !== false ? 'AN' : 'AUS'}
-        </label>
+        <div style="display:flex;align-items:center;gap:3px">
+          <span class="lt-info"><button class="lt-i" data-info-key="sens3_stages_v011">i</button></span>
+          <label class="ch5-on-pill ${st.enabled !== false ? 'on' : ''}">
+            <input type="checkbox" ${st.enabled !== false ? 'checked' : ''} ${k === 'normal' ? 'disabled' : ''} onchange="sens3State.stages['${k}'].enabled=this.checked;renderSens3Bar()"> ${st.enabled !== false ? 'AN' : 'AUS'}
+          </label>
+        </div>
       </div>
-      <input type="number" class="ch5-inp" step="0.005" min="0.05" max="5" value="${st.val}" onchange="sens3State.stages['${k}'].val=Number(this.value)||${st.val}">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:4px">
+        <span class="v11-hint">${dkzEsc(meta.hint)}</span>
+        <span class="v11-src-badge ${isRec ? 'rec' : 'usr'}">${isRec ? '★ ' + meta.rec : '✎ EIGENE'}</span>
+      </div>
+      <div class="v11-cyc-row">
+        <button type="button" class="v11-cyc-btn" title="Vorherige Preset-Stufe" onclick="cycleSens3Preset('${k}',-1)">◀</button>
+        <select class="ch5-sel" style="flex:1" onchange="onSens3PresetPick('${k}',this.value)">
+          <option value="" ${isPreset ? '' : 'selected'}>✎ Eigener Wert (${curVal})</option>
+          ${presetOpts}
+        </select>
+        <button type="button" class="v11-cyc-btn" title="Nächste Preset-Stufe" onclick="cycleSens3Preset('${k}',1)">▶</button>
+      </div>
+      <div class="v11-cyc-row">
+        <button type="button" class="v11-cyc-btn" title="-0.005" onclick="stepSens3Val('${k}',-0.005)">−</button>
+        <input type="number" class="ch5-inp" style="flex:1;text-align:center" step="0.005" min="0.05" max="5" value="${curVal}" onchange="onSens3PresetPick('${k}',this.value)">
+        <button type="button" class="v11-cyc-btn" title="+0.005" onclick="stepSens3Val('${k}',0.005)">+</button>
+      </div>
+      <div class="v11-sens-meta">
+        <span>MOUSE4 180°:</span>
+        <span class="v11-sens-yaw">±${calcYaw180(active ? curVal : sens3State.stages.normal.val)}</span>
+      </div>
     </div>`;
   }).join('');
+  syncAllInfoButtons();
+  if (window.DkZLeeted && window.DkZLeeted.bindInfo) window.DkZLeeted.bindInfo(host);
 }
 function onSens3MasterToggle(checked) {
   sens3State.masterEnabled = Boolean(checked);
@@ -4531,7 +4898,14 @@ async function loadSens3Bar() {
     const r = await fetch(`${LEETERM_API_BASE}/api/sens-profiles`, { cache: 'no-store' });
     if (r.ok) {
       const j = await r.json();
-      if (j && j.stages) sens3State = { masterEnabled: j.masterEnabled !== false, aspect: j.aspect || '4:3', stages: j.stages };
+      if (j && j.stages) {
+        sens3State = {
+          masterEnabled: j.masterEnabled !== false,
+          mouse4HoldBack: j.mouse4HoldBack !== false,
+          aspect: j.aspect || '4:3',
+          stages: j.stages
+        };
+      }
     }
   } catch (_) {}
   renderSens3Bar();
@@ -4544,16 +4918,43 @@ async function saveSens3Bar() {
     });
     const j = await r.json();
     if (j && j.ok) {
-      showToast('3-STUFEN SENS GESYNCT', 'user_sens_stages.cfg + user_tablet_live.cfg aktualisiert! ([F12 / ROLLEN])', 'ok');
-      feed('✓ 3-Stufen Sens gespeichert & Tablet Live-Sync bereit ([F12 / ROLLEN]).', 'ok');
+      showToast('SENS & MOUSE4 180° GESYNCT', `user_sens_stages.cfg + user_tablet_live.cfg aktualisiert! (MOUSE4 ±${calcYaw180(sens3State.stages.normal.val)})`, 'ok');
+      feed(`✓ Sens & MOUSE4 180° gespeichert (Hold=${sens3State.mouse4HoldBack ? 'AN' : 'AUS'}, ±${calcYaw180(sens3State.stages.normal.val)}) · [F12/ROLLEN].`, 'ok');
     }
   } catch (_) {}
+}
+
+/* --- v1.33.7.011: Nahtloses Mausrad Wheel-Chaining in main#suiteGrid --- */
+function enableSuiteWheelChaining() {
+  const mainEl = $('suiteGrid');
+  if (!mainEl || mainEl.dataset.wheelChain === '1') return;
+  mainEl.dataset.wheelChain = '1';
+  mainEl.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || e.metaKey || e.defaultPrevented || Math.abs(e.deltaY) < 1) return;
+    if (e.target && e.target.closest && e.target.closest('.modal-scrim.open, select, textarea')) return;
+    const inner = e.target && e.target.closest ? e.target.closest('.dkz-gs-body, .right-col, #feed, .bks-list, .lv-hist-box') : null;
+    if (!inner || inner === mainEl) return;
+    const canScrollInner = inner.scrollHeight > inner.clientHeight + 2;
+    if (!canScrollInner) {
+      mainEl.scrollTop += e.deltaY;
+      e.preventDefault();
+      return;
+    }
+    const atTop = inner.scrollTop <= 1 && e.deltaY < 0;
+    const atBot = inner.scrollTop + inner.clientHeight >= inner.scrollHeight - 2 && e.deltaY > 0;
+    if (atTop || atBot) {
+      mainEl.scrollTop += e.deltaY;
+      e.preventDefault();
+    }
+  }, { passive: false });
 }
 
 window.addEventListener('resize', () => {
   CH5_KEYS.forEach((k) => drawCrosshairCanvas($('ch5Cv_' + k), ch5State[k]));
 });
 applySidebarState();
+enableSuiteWheelChaining();
+syncAllInfoButtons();
 renderTabletQrDynamic();
 syncHubLaunchMaskFromInput();
 loadSens3Bar();

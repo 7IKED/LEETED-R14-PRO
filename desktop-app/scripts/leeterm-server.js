@@ -10,8 +10,8 @@ const { execFile, spawn } = require('child_process');
 const PORT = 1337;
 const HOST = '0.0.0.0';
 const BRAND_LOGO = 'LΞΞ7ΞÐ™';
-const VERSION = 'v1.33.7.010[beta]';
-const RELEASE_TARGET = 'v1.33.7.010[beta] · R14-GOLD-2026-12-12';
+const VERSION = 'v1.33.7.011[beta]';
+const RELEASE_TARGET = 'v1.33.7.011[beta] · R14-GOLD-2026-12-12';
 
 const CSGO_CFG_DIR = 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg';
 const USER_OPTIONS_CFG = path.join(CSGO_CFG_DIR, 'user', 'user_options.cfg');
@@ -86,10 +86,10 @@ const DUCKDB_CATALOG = [
   { id: 'GPU-03', cat: 'GPU', key: 'NVIDIA & CS2 ULTIMATE Preset', val: 'ULTIMATE @ 999 Hz', unit: 'Preset', tier: 'PRO', desc: 'PowerMizer Max Performance, EnableLowLatencyMode=1, EnableGR535=0, CMAA2, Schatten Sehr Hoch + Alle, Anisotrop 4x, HDR Qualitaet.' },
   { id: 'NET-01', cat: 'NET', key: 'TCP-Optimizer 1:1 & MTU', val: 'Eth=1460 · VPN=1420', unit: 'Bytes', tier: 'SYS', desc: 'CTCP CongestionProvider=5, AutoTuning=3, ECN=1, TcpAckFrequency=1, TCPNoDelay=1.' },
   { id: 'NET-02', cat: 'NET', key: 'Live-TTL Kalibrierung', val: '64 - MedianHops', unit: 'TTL', tier: 'SYS', desc: 'Asynchroner 5-Target Ping-Sweep auf auswaehlbarem Netzwerkadapter/IP.' },
-  { id: 'NET-03', cat: 'NET', key: 'Windows AFD / CS2 Rate & GameMode Throttle', val: 'LOW 98304 (64KB AFD)..LAN', unit: 'B/s', tier: 'PRO', desc: 'Im Gridstack GameMode Overlay waehlbar (LOW/MID/HIGH/LAN) + Auto-Throttle im GameMode + Boot-Persistenz.' },
+  { id: 'NET-03', cat: 'NET', key: 'Windows AFD / CS2 Rate & GameMode Throttle', val: 'LOW 98304 (64KB AFD)..LAN', unit: 'B/s', tier: 'PRO', desc: 'Im Modul-GameMode Overlay waehlbar (LOW/MID/HIGH/LAN) + Auto-Throttle im GameMode + Boot-Persistenz.' },
   { id: 'KRN-01', cat: 'KERNEL', key: 'NtSetTimerResolution + Standby Purge', val: '0.50 ms', unit: 'NT-Syscall', tier: 'PRO', desc: 'NT-Kernel Timer Lock + NtSetSystemInformation Standby-List Purge.' },
   { id: 'KRN-02', cat: 'MOUSE', key: 'CPLMouseFix + SPI_SETMOUSE', val: '[0, 0, 0] 1:1', unit: 'Kernel', tier: 'PRO', desc: 'SmoothMouseX/Y Linear Hex-Kurven + Win32 RAM Watchdog gegen Beschleunigung.' },
-  { id: 'SYS-01', cat: 'GAMEMODE', key: 'Gridstack GAME MODE Overlay', val: '12-Col Modular Shell', unit: 'Mode', tier: 'PRO', desc: 'Modular verschiebbares/skalierbares Overlay mit Setup-Profilen, GameMode-Rate-Throttle & Boot-Persistenz.' },
+  { id: 'SYS-01', cat: 'GAMEMODE', key: 'Modulares GAME MODE Overlay', val: '12-Col Modular Shell', unit: 'Mode', tier: 'PRO', desc: 'Modular verschiebbares/skalierbares Overlay mit Setup-Profilen, GameMode-Rate-Throttle & Boot-Persistenz.' },
   { id: 'APP-01', cat: 'COMMS', key: 'Discord PiP / TeamSpeak / Server Picker', val: 'Live Integration', unit: 'Tool', tier: 'UI', desc: 'Always-On-Top Discord PiP (Minimiert auf X), TS3 Start/Install, CS2 Server Picker.' },
   { id: 'APP-02', cat: 'DEV', key: 'LEETERM[DEV-CMD] ESC Entwicklerkonsole', val: 'cmd.exe Bridge (:1337)', unit: 'Shell', tier: 'R14', desc: 'ESC oeffnet unten im Fensterboden einen aufziehbaren Split-Drawer verbunden mit lokaler cmd.exe (Landing, GameMode, Taktik).' },
   { id: 'TAC-01', cat: 'TAKTIK', key: 'LΞΞ7ΞÐ™ Taktik-Board v2.0', val: '7 Active Maps', unit: 'Board', tier: 'R14', desc: 'Mirage, Inferno, Nuke, Ancient, Anubis, Dust2, Train · Canvas, setpos, Economy, Timer.' }
@@ -1028,6 +1028,7 @@ function getDefaultSensStages() {
     version: VERSION,
     updatedAt: new Date().toISOString(),
     masterEnabled: true,
+    mouse4HoldBack: true,
     aspect: '4:3',
     yScale: 1.5,
     syncKey: 'F12',
@@ -1053,6 +1054,7 @@ function loadSensStages() {
       const parsed = JSON.parse(fs.readFileSync(START_SENS_STAGES_JSON, 'utf8').replace(/^\uFEFF/, ''));
       if (parsed && typeof parsed === 'object') {
         def.masterEnabled = parsed.masterEnabled === undefined ? true : Boolean(parsed.masterEnabled);
+        def.mouse4HoldBack = parsed.mouse4HoldBack === undefined ? true : Boolean(parsed.mouse4HoldBack);
         def.aspect = parsed.aspect === '16:9' ? '16:9' : '4:3';
         def.yScale = def.aspect === '16:9' ? 1.0 : 1.5;
         def.syncKey = String(parsed.syncKey || 'F12').replace(/[^A-Z0-9_]/gi, '').slice(0, 16) || 'F12';
@@ -1077,6 +1079,7 @@ function loadSensStages() {
 function generateSensStagesCfg(data) {
   const d = data || getDefaultSensStages();
   const master = d.masterEnabled !== false;
+  const m4Hold = d.mouse4HoldBack !== false;
   const yScale = d.aspect === '16:9' ? 1 : 1.5;
   const nVal = clampSens(d.stages.normal.val, 0.33);
   const fOn = master && d.stages.shoot.enabled !== false;
@@ -1085,33 +1088,55 @@ function generateSensStagesCfg(data) {
   const sVal = sOn ? clampSens(d.stages.space.val, 0.405) : nVal;
   const kOn = master && d.stages.knife.enabled !== false;
   const kVal = kOn ? clampSens(d.stages.knife.val, 0.21) : nVal;
-  const yaw180 = Math.round(180 / (nVal * 0.022));
+  const y180 = (v) => (180 / (Math.max(0.05, Number(v) || 0.33) * 0.022)).toFixed(2);
+  const yN = y180(nVal);
+  const yF = y180(fVal);
+  const yS = y180(sVal);
+  const yK = y180(kVal);
   return [
     '// =============================================================================',
-    '// LΞΞ7ΞÐ™ R14 PRO v1.33.7.010[beta] — 3-STUFEN SENSITIVITY (UI & TABLET)',
-    `// Master: ${master ? 'AN' : 'AUS'} | Normal: ${nVal} | Schuss: ${fVal} (${fOn ? 'AN' : 'AUS'}) | SPACE: ${sVal} (${sOn ? 'AN' : 'AUS'}) | Messer: ${kVal} (${kOn ? 'AN' : 'AUS'})`,
+    '// LΞΞ7ΞÐ™ R14 PRO v1.33.7.011[beta] — 3-STUFEN SENSITIVITY (UI & TABLET)',
+    `// Master: ${master ? 'AN' : 'AUS'} | Normal: ${nVal} | Schuss: ${fVal} (${fOn ? 'AN' : 'AUS'}) | SPACE: ${sVal} (${sOn ? 'AN' : 'AUS'}) | Messer: ${kVal} (${kOn ? 'AN' : 'AUS'}) | MOUSE4 Hold: ${m4Hold ? 'AN' : 'AUS'}`,
     '// =============================================================================',
     '//#info (cfg/user/user_sens_stages.cfg | 3-Stufen Sensitivity Konfiguration verwaltet vom LEETED UI & Tablet)',
-    `//#info (user_sens_mid | Basis/Normal Sensitivitaet ${nVal})`,
-    `alias "user_sens_mid" "sensitivity ${nVal};sensitivity_y_scale ${yScale};user_ch_sens_mid"`,
-    `//#info (r14_s033_flat | Flacher Normal-Sens Reset ${nVal})`,
-    `alias "r14_s033_flat" "sensitivity ${nVal};sensitivity_y_scale ${yScale}"`,
-    `//#info (user_sens_low | Schuss/ATTAX Sensitivitaet ${fVal} [${fOn ? 'AN' : 'AUS'}])`,
-    `alias "user_sens_low" "sensitivity ${fVal};sensitivity_y_scale ${yScale};user_ch_sens_low"`,
-    `//#info (r14_s0405 | SPACE Move Sensitivitaet ${sVal} [${sOn ? 'AN' : 'AUS'}])`,
-    `alias "r14_s0405" "sensitivity ${sVal};sensitivity_y_scale ${yScale};user_ch_sens_high"`,
+    `//#info (r14_yaw_dn_mid | MOUSE4 +180 fuer Normal-Sens ${nVal})`,
+    `alias "r14_yaw_dn_mid" "yaw ${yN} 1 1"`,
+    `//#info (r14_yaw_up_mid | MOUSE4 -180 zurueck fuer Normal-Sens ${nVal})`,
+    `alias "r14_yaw_up_mid" "yaw -${yN} 1 1"`,
+    `//#info (r14_yaw_dn_low | MOUSE4 +180 fuer Schuss-Sens ${fVal})`,
+    `alias "r14_yaw_dn_low" "yaw ${yF} 1 1"`,
+    `//#info (r14_yaw_up_low | MOUSE4 -180 zurueck fuer Schuss-Sens ${fVal})`,
+    `alias "r14_yaw_up_low" "yaw -${yF} 1 1"`,
+    `//#info (r14_yaw_dn_hi | MOUSE4 +180 fuer SPACE-Sens ${sVal})`,
+    `alias "r14_yaw_dn_hi" "yaw ${yS} 1 1"`,
+    `//#info (r14_yaw_up_hi | MOUSE4 -180 zurueck fuer SPACE-Sens ${sVal})`,
+    `alias "r14_yaw_up_hi" "yaw -${yS} 1 1"`,
+    `//#info (r14_yaw_dn_kn | MOUSE4 +180 fuer Messer-Sens ${kVal})`,
+    `alias "r14_yaw_dn_kn" "yaw ${yK} 1 1"`,
+    `//#info (r14_yaw_up_kn | MOUSE4 -180 zurueck fuer Messer-Sens ${kVal})`,
+    `alias "r14_yaw_up_kn" "yaw -${yK} 1 1"`,
+    `//#info (user_sens_mid | Basis/Normal Sensitivitaet ${nVal} + MOUSE4 180 Sync)`,
+    `alias "user_sens_mid" "sensitivity ${nVal};sensitivity_y_scale ${yScale};alias r14_m4_dn_cur r14_yaw_dn_mid;alias r14_m4_up_cur r14_yaw_up_mid;alias r14_m4_arm_up r14_m4_latch_mid;user_ch_sens_mid"`,
+    `//#info (r14_s033_flat | Flacher Normal-Sens Reset ${nVal} + MOUSE4 180 Sync)`,
+    `alias "r14_s033_flat" "sensitivity ${nVal};sensitivity_y_scale ${yScale};alias r14_m4_dn_cur r14_yaw_dn_mid;alias r14_m4_up_cur r14_yaw_up_mid;alias r14_m4_arm_up r14_m4_latch_mid"`,
+    `//#info (user_sens_low | Schuss/ATTAX Sensitivitaet ${fVal} [${fOn ? 'AN' : 'AUS'}] + MOUSE4 180 Sync)`,
+    `alias "user_sens_low" "sensitivity ${fVal};sensitivity_y_scale ${yScale};alias r14_m4_dn_cur r14_yaw_dn_low;alias r14_m4_up_cur r14_yaw_up_low;alias r14_m4_arm_up r14_m4_latch_low;user_ch_sens_low"`,
+    `//#info (r14_s0405 | SPACE Move Sensitivitaet ${sVal} [${sOn ? 'AN' : 'AUS'}] + MOUSE4 180 Sync)`,
+    `alias "r14_s0405" "sensitivity ${sVal};sensitivity_y_scale ${yScale};alias r14_m4_dn_cur r14_yaw_dn_hi;alias r14_m4_up_cur r14_yaw_up_hi;alias r14_m4_arm_up r14_m4_latch_hi;user_ch_sens_high"`,
     `//#info (r14_sp_sens_hi | Aktiver SPACE-Sens-Zielwert -> ${sVal})`,
     'alias "r14_sp_sens_hi" "r14_s0405"',
-    `//#info (r14_s021 | Messer Sensitivitaet ${kVal} [${kOn ? 'AN' : 'AUS'}])`,
-    `alias "r14_s021" "sensitivity ${kVal};sensitivity_y_scale ${yScale}"`,
+    `//#info (r14_s021 | Messer Sensitivitaet ${kVal} [${kOn ? 'AN' : 'AUS'}] + MOUSE4 180 Sync)`,
+    `alias "r14_s021" "sensitivity ${kVal};sensitivity_y_scale ${yScale};alias r14_m4_dn_cur r14_yaw_dn_kn;alias r14_m4_up_cur r14_yaw_up_kn;alias r14_m4_arm_up r14_m4_latch_kn"`,
     `//#info (opt_sub_knife_sens_${kOn ? 1 : 0} | Messer-Sens Subfunktion ${kOn ? 'AN' : 'AUS'})`,
     `opt_sub_knife_sens_${kOn ? 1 : 0}`,
-    `//#info (r14_turn180 | Instant-180-Grad-Turn fuer Basis-Sens ${nVal})`,
-    `alias "r14_turn180" "yaw ${yaw180} 1 1"`,
+    `//#info (opt_mouse4_180_hold_${m4Hold ? 1 : 0} | MOUSE4 Hold +180 / Release -180 exakt zurueck ${m4Hold ? 'AN' : 'AUS'})`,
+    `opt_mouse4_180_hold_${m4Hold ? 1 : 0}`,
+    '//#info (r14_turn180 | Instant-180-Grad-Turn Kompat-Alias gekoppelt an aktive Sens)',
+    'alias "r14_turn180" "r14_m4_dn_cur"',
     '//#info (user_sens_mid | Wendet Basis-Sensitivitaet sofort an)',
     'user_sens_mid',
     '//#info (Echo | Ladebestaetigung user_sens_stages.cfg)',
-    `echo >>> [USER/USER_SENS_STAGES.CFG v1.33.7.010 GELADEN: M=${master ? 1 : 0} STD=${nVal} | FIRE=${fVal} | SPACE=${sVal} | KNIFE=${kVal}] <<<`,
+    `echo >>> [USER/USER_SENS_STAGES.CFG v1.33.7.011 GELADEN: M=${master ? 1 : 0} STD=${nVal} | FIRE=${fVal} | SPACE=${sVal} | KNIFE=${kVal} | M4HOLD=${m4Hold ? 1 : 0}] <<<`,
     ''
   ].join('\n');
 }
@@ -1119,7 +1144,7 @@ function generateSensStagesCfg(data) {
 function writeTabletLiveCfg(opts) {
   const txt = [
     '// =============================================================================',
-    '// LΞΞ7ΞÐ™ R14 PRO v1.33.7.010[beta] — TABLET LIVE-SYNC (F12 / ROLLEN)',
+    '// LΞΞ7ΞÐ™ R14 PRO v1.33.7.011[beta] — TABLET LIVE-SYNC (F12 / ROLLEN)',
     `// Aktualisiert: ${new Date().toISOString()}`,
     '// =============================================================================',
     '//#info (cfg/user/user_tablet_live.cfg | Sofortiger Ingame-Abgleich per Taste F12 [links neben DRUCK] oder ROLLEN)',
@@ -1152,6 +1177,7 @@ function saveSensStages(patch, opts) {
   const cur = loadSensStages();
   const p = patch && typeof patch === 'object' ? patch : {};
   if (p.masterEnabled !== undefined) cur.masterEnabled = Boolean(p.masterEnabled);
+  if (p.mouse4HoldBack !== undefined) cur.mouse4HoldBack = Boolean(p.mouse4HoldBack);
   if (p.aspect === '16:9' || p.aspect === '4:3') {
     cur.aspect = p.aspect;
     cur.yScale = p.aspect === '16:9' ? 1.0 : 1.5;

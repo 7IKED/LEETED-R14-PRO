@@ -56,7 +56,7 @@
   }
 
   /* Info-Popover an einem .lt-i-Knopf: Smart Fixed Viewport-Positioning (kein Clipping durch overflow-Container!) */
-  var activePop = null, activeBtn = null;
+  var activePop = null, activeBtn = null, activePopAt = 0;
   function closeAllInfoPops() {
     if (activePop && activePop.parentNode) activePop.remove();
     if (activeBtn) activeBtn.setAttribute('aria-expanded', 'false');
@@ -99,6 +99,7 @@
     btn.setAttribute('aria-expanded', 'true');
     activePop = p;
     activeBtn = btn;
+    activePopAt = Date.now();
     sfx('tick');
   }
 
@@ -125,7 +126,7 @@
     if (activePop) closeAllInfoPops();
   });
   document.addEventListener('scroll', function () {
-    if (activePop) closeAllInfoPops();
+    if (activePop && (Date.now() - activePopAt) > 250) closeAllInfoPops();
   }, true);
 
   /* Toast */

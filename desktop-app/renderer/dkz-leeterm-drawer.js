@@ -245,7 +245,7 @@
     </div>
     <div class="ltdev-pane" id="ltdevPaneSync">
       <div class="ltdev-sync-box">
-        <div><b style="color:var(--ok,#00d084);">TABLET / SMARTPHONE COMPANION (GRIDSTACK :1337)</b></div>
+        <div><b style="color:var(--ok,#00d084);">TABLET / SMARTPHONE COMPANION (LIVE LAN :1337)</b></div>
         <div id="ltdevSyncUrl">LAN-URL: wird geladen ...</div>
         <div>Ingame Live-Sync Taste: <b style="color:var(--accent,#fa1e4e);">[F12] (links neben DRUCK)</b> oder <b style="color:var(--accent,#fa1e4e);">[ROLLEN]</b> → führt <code>exec user/user_tablet_live.cfg</code> in &lt; 1 ms aus!</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">

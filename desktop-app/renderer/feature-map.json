@@ -27,6 +27,7 @@
         "opt_sub_e_hold_flash": 1,
         "opt_sub_e_rel_decoy": 1,
         "opt_sneak_space_info": 1,
+        "opt_mouse4_180_hold": 1,
         "opt_extra_tick": 1,
         "opt_ragdolls_kills": 1
       }
@@ -52,6 +53,7 @@
         "opt_e_flash_decoy": 0,
         "opt_sub_e_hold_flash": 0,
         "opt_sub_e_rel_decoy": 0,
+        "opt_mouse4_180_hold": 0,
         "opt_extra_tick": 0,
         "opt_ragdolls_kills": 0
       }
@@ -350,6 +352,15 @@
           "values": [0, 1],
           "defaultVal": 1,
           "descDe": "1 = wirft Smoke/Decoy/Flash ab wenn keine C4 vorhanden."
+        },
+        {
+          "id": "mouse4_180_hold",
+          "titleDe": "MOUSE4 180-Grad Hold & exakt zurueck",
+          "titleEn": "MOUSE4 180-Degree Hold & Return",
+          "optPrefix": "opt_mouse4_180_hold",
+          "values": [0, 1],
+          "defaultVal": 1,
+          "descDe": "1 = Druecken +180 Grad / Loslassen -180 Grad exakt zurueck (auf aktive Sens berechnet), 0 = nur +180 Grad Tap."
         },
         {
           "id": "debug_mode",

@@ -6,6 +6,7 @@
 .dkz-gs-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-rows: max-content;
   gap: 8px;
   align-items: stretch;
   min-width: 0;

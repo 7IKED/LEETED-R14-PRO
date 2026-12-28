@@ -672,7 +672,7 @@ ul.ul li::before {
               Blaupause: Counter-Strike Tastenbelegungs-, Suite- &amp; Ökosystem-Architektur
             </div>
             <div style="font-size:10.6px;color:var(--fg-2);margin-top:4px;line-height:1.33;">
-              Vereintes Architektur-, Implementierungsplan- &amp; Walkthrough-Cockpit für <strong>v1.33.7.008[beta]</strong>: verbindet R14-GOLD (Depth &lt;= 5), ATTAX-Kettenbind, Post-Shot CSH8, SPACE 0.405 + CSOBVA, Knife 0.21, E-Flash/Decoy, Tick=1/Ragdolls=1, GridStack+daisyUI Suite, 44-Row Board, TuiCss LEETERM, Game-Feeling Backup-Tresor &amp; 5-Slot Plugin-Blaupause.
+              Vereintes Architektur-, Implementierungsplan- &amp; Walkthrough-Cockpit für <strong>v1.33.7.008[beta]</strong>: verbindet R14-GOLD (Depth &lt;= 5), ATTAX-Kettenbind, Post-Shot CSH8, SPACE 0.405 + CSOBVA, Knife 0.21, E-Flash/Decoy, Tick=1/Ragdolls=1, Modulares 12-Spalten Layout Suite, 44-Row Board, TuiCss LEETERM, Game-Feeling Backup-Tresor &amp; 5-Slot Plugin-Blaupause.
             </div>
           </div>
         </div>
@@ -945,9 +945,9 @@ ul.ul li::before {
     <div class="g2 grow">
       <div class="col">
         <div class="card acc">
-          <div class="ct"><span>AP-3 · WINDOWS SUITE &amp; GRIDSTACK OVERLAY (BASIS AP-3 -&gt; AP-8/9)</span><small>DkZ_LEETED v4.0 · REBOOT-PERSISTENZ</small></div>
+          <div class="ct"><span>AP-3 · WINDOWS SUITE &amp; 12-Spalten Modul-Layout OVERLAY (BASIS AP-3 -&gt; AP-8/9)</span><small>DkZ_LEETED v4.0 · REBOOT-PERSISTENZ</small></div>
           <ul class="ul">
-            <li><strong><code>gamemode.html</code> (12-Col DkZGridstack):</strong> Modulares Widget-Grid mit Drag/Resize-Persistenz (<code>leeted_gm_gridstack_v1</code>), Rate-Drossel (Live AFD/CS2 + Auto-Throttle <code>LOW 98304</code> / 64 KB AFD) &amp; Setup-Profilen (<code>SETUP_PROFILES.json</code>).</li>
+            <li><strong><code>gamemode.html</code> (12-Col ModularesLayout):</strong> Modulares Widget-Grid mit Drag/Resize-Persistenz (<code>leeted_gm_12-Spalten Modul-Layout_v1</code>), Rate-Drossel (Live AFD/CS2 + Auto-Throttle <code>LOW 98304</code> / 64 KB AFD) &amp; Setup-Profilen (<code>SETUP_PROFILES.json</code>).</li>
             <li><strong><code>index.html</code> &amp; Boot-Persistenz:</strong> Ohne UI-Emojis, mit <code>+ PROFIL</code> Modal (<code>#newProfileModal</code>) und echter Reboot-Persistenz via <code>dkz-cs2-pro-restore.ps1</code> / <code>dkz-cs2-clean-start.ps1</code> (Werksreset nur mit <code>-ResetDefaults</code>).</li>
           </ul>
         </div>
@@ -1014,7 +1014,7 @@ ul.ul li::before {
             <tr><td><strong>Gate 1 (CFG)</strong></td><td><code>STRESS_TEST_R14_CFG.ps1</code> + <code>AUDIT_R14_CFG.ps1</code></td><td><code>passed: true</code> · <code>missingInfo/runtimeBinds/bom/orphanPlus: 0</code></td></tr>
             <tr><td><strong>Gate 2 (Depth-5)</strong></td><td><code>verify_v008_cfg.py</code> (<code>depth_limit=5</code>)</td><td>ATTAX-Chain, Post-Shot <code>CSH8</code>, <code>SPACE 0.405</code>, Knife <code>0.21</code>, <code>E</code> &amp; <code>_v007_old</code> PASS</td></tr>
             <tr><td><strong>Gate 3 (PS 5.1)</strong></td><td><code>Parser::ParseFile</code> + UTF-8 BOM Check</td><td><code>LEETED_Backup.ps1</code>, <code>LEETED_Engine.ps1</code>, <code>dkz-cs2-pro-restore.ps1</code>: 0 Errors</td></tr>
-            <tr><td><strong>Gate 4 (UI/TUI)</strong></td><td>Chromium Audit (<code>1280x960</code> &amp; <code>1920x1080</code>)</td><td>Suite GridStack+44-Row, Responsive GameMode, TuiCss LEETERM: 0 Errors/Overflows</td></tr>
+            <tr><td><strong>Gate 4 (UI/TUI)</strong></td><td>Chromium Audit (<code>1280x960</code> &amp; <code>1920x1080</code>)</td><td>Suite 12-Spalten Modul-Layout+44-Row, Responsive GameMode, TuiCss LEETERM: 0 Errors/Overflows</td></tr>
             <tr><td><strong>Gate 5 (Docs)</strong></td><td><code>build_v008_handbook_and_blaupause.py</code></td><td>Handbuch (9 S.) &amp; Blaupause (8 Fr.) Dark+Light PDFs + HTTP <code>:1338</code> 200 OK</td></tr>
             <tr><td><strong>Gate 6 (Sync)</strong></td><td>Live == Staging == <code>ltdd</code> + <code>SHA256_MANIFEST</code></td><td>Alte Docs 100% unberührt · 4 Skills + 4 Workflows valide · sauberer Commit</td></tr>
           </tbody>
@@ -1039,7 +1039,7 @@ python "C:\Users\BAZE²\.gemini\antigravity\brain\7a8d2802-8144-4c70-a951-9b483c
           <div class="ct"><span>RELEASE-FORTSCHRITT v1.33.7.008[beta] (AP-0 BIS AP-12)</span><small>SWARM PARALLEL PIPELINE</small></div>
           <ul class="ul">
             <li><strong>AP-0..AP-6 (Basis v007 -&gt; v008):</strong> 11 Core-Kurznamen, <code>F2</code> Notes-Mirror, Duck Search, Org-Kit, <code>ENGINE_BASELINE_2026-12-12</code> + neue versionierte <code>v1.33.7.008</code> Doku-Ausgaben (alte Dateien unberührt).</li>
-            <li><strong>AP-7..AP-9 (Engine + UI + TUI):</strong> Modulare Alt/Neu-Schalter, Suite Funktions-Popup, GridStack + daisyUI, 44-Row Board, Diff-Guard, TuiCss LEETERM &amp; Responsive GameMode.</li>
+            <li><strong>AP-7..AP-9 (Engine + UI + TUI):</strong> Modulare Alt/Neu-Schalter, Suite Funktions-Popup, Modulares 12-Spalten Layout, 44-Row Board, Diff-Guard, TuiCss LEETERM &amp; Responsive GameMode.</li>
             <li><strong>AP-10..AP-12 (Tresor + Ökosystem):</strong> <code>Dokumente\LEETED_BACKUPS</code> Tresor + 4 Skills + 4 Workflows + Python Orchestrator + 5-Slot Guide/Tool Integrations-Blaupause.</li>
           </ul>
         </div>
@@ -1087,9 +1087,9 @@ python "C:\Users\BAZE²\.gemini\antigravity\brain\7a8d2802-8144-4c70-a951-9b483c
         </div>
 
         <div class="card lime grow">
-          <div class="ct"><span>AP-8 · GRIDSTACK + DAISYUI SUITE &amp; 44-ROW TELEMETRIE-BOARD</span><small>index.html · 100% OFFLINE</small></div>
+          <div class="ct"><span>AP-8 · 12-Spalten Modul-Layout + DAISYUI SUITE &amp; 44-ROW TELEMETRIE-BOARD</span><small>index.html · 100% OFFLINE</small></div>
           <ul class="ul" style="font-size:9.3px;">
-            <li><strong>Offline Vendor-Stack:</strong> <code>vendor/gridstack/dkz-gridstack.{js,css}</code> (12-Col Drag/Resize + Reset) &amp; <code>vendor/daisyui/daisyui-leeted.css</code> (Chamfered Buttons, Toggles, Modals, Badges, Tabs — 0 CDN!).</li>
+            <li><strong>Offline Vendor-Stack:</strong> <code>vendor/12-Spalten Modul-Layout/dkz-12-Spalten Modul-Layout.{js,css}</code> (12-Col Drag/Resize + Reset) &amp; <code>vendor/daisyui/daisyui-leeted.css</code> (Chamfered Buttons, Toggles, Modals, Badges, Tabs — 0 CDN!).</li>
             <li><strong>44-Row Live Telemetry Board (<code>#sys</code> · &gt;3x ausgebaut):</strong> 5 Gruppen: <strong>01 Hardware (10)</strong> · <strong>02 Kernel/Power (8)</strong> · <strong>03 Netcode/AFD/TCP (9)</strong> · <strong>04 Input/Display (6)</strong> · <strong>05 CS2 R14 &amp; Backup (11)</strong>.</li>
             <li><strong>Smart Profile Diff-Guard (<code>#profileGuardModal</code>):</strong> Erkennt Abweichungen vor Preset-/Tier-Wechsel -&gt; 4 Optionen (Neu speichern · Profil laden · Überschreiben · Abbrechen) + paralleler Win-AFD/TCP Sync bei Rate &amp; Tick.</li>
           </ul>
@@ -1098,7 +1098,7 @@ python "C:\Users\BAZE²\.gemini\antigravity\brain\7a8d2802-8144-4c70-a951-9b483c
 
       <div class="col">
         <div class="card info">
-          <div class="ct"><span>AP-9A · LEETERM_WEB_TM IN OFFLINE TUICSS (STATT GRIDSTACK)</span><small>vendor/tuicss/tuicss-leeted.css</small></div>
+          <div class="ct"><span>AP-9A · LEETERM_WEB_TM IN OFFLINE TUICSS (STATT 12-Spalten Modul-Layout)</span><small>vendor/tuicss/tuicss-leeted.css</small></div>
           <div class="codebox" style="font-size:8.4px;"><span class="cc">╔══ LΞΞ7ΞÐ™ LEETERM[TUI] v1.33.7.008[beta] ═════════════════╗</span>
 <span class="ck">║ [F1] Taktik  [F2] GameMode  [F4] CS2-Opts  [F5] Backup    ║</span>
 <span class="ca">║ Window 1: 44-Row Hardware / Kernel / AFD / CS2 Telemetrie ║</span>
@@ -1106,7 +1106,7 @@ python "C:\Users\BAZE²\.gemini\antigravity\brain\7a8d2802-8144-4c70-a951-9b483c
 <span class="ci">║ Window 3: Rate+AFD · Tick(0/1/2) · Ragdolls · Diff-Guard  ║</span>
 <span class="cc">╚══ [ESC] Drawer · Duck Search Omnibox · Dunkel/Hell/Matrix ╝</span></div>
           <ul class="ul" style="font-size:9.1px;margin-top:3px;">
-            <li>Authentisches Terminal/BIOS-Design (<code>.tui-screen</code>, <code>.tui-menubar</code>, <code>.tui-window</code>, <code>.tui-fieldset</code>, <code>6px</code> Hard-Shadow) in <code>LEETERM_WEB_TM/index.html</code> &amp; <code>gamemode.html</code> — komplett ohne Gridstack &amp; ohne System-Emojis.</li>
+            <li>Authentisches Terminal/BIOS-Design (<code>.tui-screen</code>, <code>.tui-menubar</code>, <code>.tui-window</code>, <code>.tui-fieldset</code>, <code>6px</code> Hard-Shadow) in <code>LEETERM_WEB_TM/index.html</code> &amp; <code>gamemode.html</code> — komplett ohne 12-Spalten Modul-Layout &amp; ohne System-Emojis.</li>
             <li>Stale Ticker-Text bereinigt (<code>DUCK SEARCH</code>), <code>#duckHoverBar</code> &amp; <code>dkz-leeterm-drawer.js</code> 100% erhalten.</li>
           </ul>
         </div>
@@ -1118,7 +1118,7 @@ python "C:\Users\BAZE²\.gemini\antigravity\brain\7a8d2802-8144-4c70-a951-9b483c
             <tbody>
               <tr><td><code>1024x768</code> / <code>1280x720</code></td><td><code>.gm-topbar</code> <code>flex-wrap: wrap</code> · 6-Col Grid-Fallback</td><td><span class="b ok">scrollW &lt;= innerW</span></td></tr>
               <tr><td><code>1280x960</code> (CS2 4:3!)</td><td>Alle Topbar-Controls, Tick/Ragdolls &amp; Popup voll sichtbar</td><td><span class="b ok">100% KLICKBAR</span></td></tr>
-              <tr><td><code>1920x1080</code> / <code>2560x1440</code></td><td>12-Col Gridstack inkl. neuem <code>gs-backup</code> Widget</td><td><span class="b ok">0 CONSOLE ERR</span></td></tr>
+              <tr><td><code>1920x1080</code> / <code>2560x1440</code></td><td>12-Col 12-Spalten Modul-Layout inkl. neuem <code>gs-backup</code> Widget</td><td><span class="b ok">0 CONSOLE ERR</span></td></tr>
             </tbody>
           </table>
           <div style="font-size:8.8px;color:var(--fg-2);margin-top:3px;">
