@@ -10,8 +10,8 @@ const { execFile, spawn } = require('child_process');
 const PORT = 1337;
 const HOST = '0.0.0.0';
 const BRAND_LOGO = 'LΞΞ7ΞÐ™';
-const VERSION = 'v1.33.7.011[beta]';
-const RELEASE_TARGET = 'v1.33.7.011[beta] · R14-GOLD-2026-12-12';
+const VERSION = 'v1.33.7.012[beta]';
+const RELEASE_TARGET = 'v1.33.7.012[beta] · R14-GOLD-2026-12-12';
 
 const CSGO_CFG_DIR = 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg';
 const USER_OPTIONS_CFG = path.join(CSGO_CFG_DIR, 'user', 'user_options.cfg');
@@ -1031,6 +1031,7 @@ function getDefaultSensStages() {
     mouse4HoldBack: true,
     aspect: '4:3',
     yScale: 1.5,
+    zoomSens: 0.8123,
     syncKey: 'F12',
     stages: {
       normal: { val: 0.33, enabled: true, label: 'NORMAL (Basis)' },
@@ -1047,6 +1048,18 @@ function clampSens(v, fallback) {
   return Math.max(0.05, Math.min(5.0, Math.round(n * 1000) / 1000));
 }
 
+function clampYScale(v, fallback = 1.5) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(0.1, Math.min(5.0, Math.round(n * 10000) / 10000));
+}
+
+function clampZoomSens(v, fallback = 0.8123) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(0.1, Math.min(5.0, Math.round(n * 10000) / 10000));
+}
+
 function loadSensStages() {
   const def = getDefaultSensStages();
   try {
@@ -1055,8 +1068,11 @@ function loadSensStages() {
       if (parsed && typeof parsed === 'object') {
         def.masterEnabled = parsed.masterEnabled === undefined ? true : Boolean(parsed.masterEnabled);
         def.mouse4HoldBack = parsed.mouse4HoldBack === undefined ? true : Boolean(parsed.mouse4HoldBack);
-        def.aspect = parsed.aspect === '16:9' ? '16:9' : '4:3';
-        def.yScale = def.aspect === '16:9' ? 1.0 : 1.5;
+        def.aspect = parsed.aspect === '16:9' ? '16:9' : (parsed.aspect === 'custom' ? 'custom' : '4:3');
+        const defY = def.aspect === '16:9' ? 1.0 : 1.5;
+        const defZ = def.aspect === '16:9' ? 1.0 : 0.8123;
+        def.yScale = parsed.yScale !== undefined ? clampYScale(parsed.yScale, defY) : defY;
+        def.zoomSens = parsed.zoomSens !== undefined ? clampZoomSens(parsed.zoomSens, defZ) : defZ;
         def.syncKey = String(parsed.syncKey || 'F12').replace(/[^A-Z0-9_]/gi, '').slice(0, 16) || 'F12';
         def.updatedAt = parsed.updatedAt || def.updatedAt;
         if (parsed.stages && typeof parsed.stages === 'object') {
@@ -1080,7 +1096,10 @@ function generateSensStagesCfg(data) {
   const d = data || getDefaultSensStages();
   const master = d.masterEnabled !== false;
   const m4Hold = d.mouse4HoldBack !== false;
-  const yScale = d.aspect === '16:9' ? 1 : 1.5;
+  const defY = d.aspect === '16:9' ? 1.0 : 1.5;
+  const defZ = d.aspect === '16:9' ? 1.0 : 0.8123;
+  const yScale = clampYScale(d.yScale !== undefined ? d.yScale : defY, defY);
+  const zoomSens = clampZoomSens(d.zoomSens !== undefined ? d.zoomSens : defZ, defZ);
   const nVal = clampSens(d.stages.normal.val, 0.33);
   const fOn = master && d.stages.shoot.enabled !== false;
   const fVal = fOn ? clampSens(d.stages.shoot.val, 0.205) : nVal;
@@ -1095,10 +1114,36 @@ function generateSensStagesCfg(data) {
   const yK = y180(kVal);
   return [
     '// =============================================================================',
-    '// LΞΞ7ΞÐ™ R14 PRO v1.33.7.011[beta] — 3-STUFEN SENSITIVITY (UI & TABLET)',
-    `// Master: ${master ? 'AN' : 'AUS'} | Normal: ${nVal} | Schuss: ${fVal} (${fOn ? 'AN' : 'AUS'}) | SPACE: ${sVal} (${sOn ? 'AN' : 'AUS'}) | Messer: ${kVal} (${kOn ? 'AN' : 'AUS'}) | MOUSE4 Hold: ${m4Hold ? 'AN' : 'AUS'}`,
+    '// LΞΞ7ΞÐ™ R14 PRO v1.33.7.012[beta] — 3-STUFEN SENS, Y-SCALE & ZOOM SENS',
+    `// Master: ${master ? 'AN' : 'AUS'} | Normal: ${nVal} | Schuss: ${fVal} (${fOn ? 'AN' : 'AUS'}) | SPACE: ${sVal} (${sOn ? 'AN' : 'AUS'}) | Messer: ${kVal} (${kOn ? 'AN' : 'AUS'}) | YScale: ${yScale} | Zoom: ${zoomSens} | M4: ${m4Hold ? 'AN' : 'AUS'}`,
     '// =============================================================================',
-    '//#info (cfg/user/user_sens_stages.cfg | 3-Stufen Sensitivity Konfiguration verwaltet vom LEETED UI & Tablet)',
+    '//#info (cfg/user/user_sens_stages.cfg | Sensitivitaet, Y-Scale & Zoom-Sens verwaltet vom LEETED UI & Tablet)',
+    `//#info (sensitivity_y_scale ${yScale} | Aktive vertikale Sens-Skalierung [0.5/1/1.5/2/stufenlos])`,
+    `sensitivity_y_scale ${yScale}`,
+    `//#info (r14_y_lock | Aktiver Y-Scale Lock fuer Q/SPACE/J-Stufen -> ${yScale})`,
+    `alias "r14_y_lock" "sensitivity_y_scale ${yScale}"`,
+    `//#info (zoom_sensitivity_ratio ${zoomSens} | Aktive Zoom-Sens [4:3=0.8123 | 16:9=1 | stufenlos])`,
+    `zoom_sensitivity_ratio ${zoomSens}`,
+    '//#info (r14_ys_05 / yscale_05 | Ingame Schnellwahl Sens Scale 0.5)',
+    'alias "r14_ys_05" "sensitivity_y_scale 0.5"',
+    '//#info (yscale_05 | Setzt Sens Scale 0.5 + Lock + host_writeconfig)',
+    'alias "yscale_05" "r14_ys_05;alias r14_y_lock r14_ys_05;r14_hwc"',
+    '//#info (r14_ys_1 / yscale_1 | Ingame Schnellwahl Sens Scale 1.0)',
+    'alias "r14_ys_1" "sensitivity_y_scale 1"',
+    '//#info (yscale_1 | Setzt Sens Scale 1.0 + Lock + host_writeconfig)',
+    'alias "yscale_1" "r14_ys_1;alias r14_y_lock r14_ys_1;r14_hwc"',
+    '//#info (r14_ys_15 / yscale_15 | Ingame Schnellwahl Sens Scale 1.5 [4:3 STD])',
+    'alias "r14_ys_15" "sensitivity_y_scale 1.5"',
+    '//#info (yscale_15 | Setzt Sens Scale 1.5 + Lock + host_writeconfig)',
+    'alias "yscale_15" "r14_ys_15;alias r14_y_lock r14_ys_15;r14_hwc"',
+    '//#info (r14_ys_2 / yscale_2 | Ingame Schnellwahl Sens Scale 2.0)',
+    'alias "r14_ys_2" "sensitivity_y_scale 2"',
+    '//#info (yscale_2 | Setzt Sens Scale 2.0 + Lock + host_writeconfig)',
+    'alias "yscale_2" "r14_ys_2;alias r14_y_lock r14_ys_2;r14_hwc"',
+    '//#info (zsens_43 | Ingame Schnellwahl Zoom Sens 0.8123 [4:3 STD])',
+    'alias "zsens_43" "zoom_sensitivity_ratio 0.8123;r14_hwc"',
+    '//#info (zsens_169 | Ingame Schnellwahl Zoom Sens 1.0 [16:9])',
+    'alias "zsens_169" "zoom_sensitivity_ratio 1;r14_hwc"',
     `//#info (r14_yaw_dn_mid | MOUSE4 +180 fuer Normal-Sens ${nVal})`,
     `alias "r14_yaw_dn_mid" "yaw ${yN} 1 1"`,
     `//#info (r14_yaw_up_mid | MOUSE4 -180 zurueck fuer Normal-Sens ${nVal})`,
@@ -1115,18 +1160,18 @@ function generateSensStagesCfg(data) {
     `alias "r14_yaw_dn_kn" "yaw ${yK} 1 1"`,
     `//#info (r14_yaw_up_kn | MOUSE4 -180 zurueck fuer Messer-Sens ${kVal})`,
     `alias "r14_yaw_up_kn" "yaw -${yK} 1 1"`,
-    `//#info (user_sens_mid | Basis/Normal Sensitivitaet ${nVal} + MOUSE4 180 Sync)`,
-    `alias "user_sens_mid" "sensitivity ${nVal};sensitivity_y_scale ${yScale};alias r14_m4_dn_cur r14_yaw_dn_mid;alias r14_m4_up_cur r14_yaw_up_mid;alias r14_m4_arm_up r14_m4_latch_mid;user_ch_sens_mid"`,
-    `//#info (r14_s033_flat | Flacher Normal-Sens Reset ${nVal} + MOUSE4 180 Sync)`,
-    `alias "r14_s033_flat" "sensitivity ${nVal};sensitivity_y_scale ${yScale};alias r14_m4_dn_cur r14_yaw_dn_mid;alias r14_m4_up_cur r14_yaw_up_mid;alias r14_m4_arm_up r14_m4_latch_mid"`,
-    `//#info (user_sens_low | Schuss/ATTAX Sensitivitaet ${fVal} [${fOn ? 'AN' : 'AUS'}] + MOUSE4 180 Sync)`,
-    `alias "user_sens_low" "sensitivity ${fVal};sensitivity_y_scale ${yScale};alias r14_m4_dn_cur r14_yaw_dn_low;alias r14_m4_up_cur r14_yaw_up_low;alias r14_m4_arm_up r14_m4_latch_low;user_ch_sens_low"`,
-    `//#info (r14_s0405 | SPACE Move Sensitivitaet ${sVal} [${sOn ? 'AN' : 'AUS'}] + MOUSE4 180 Sync)`,
-    `alias "r14_s0405" "sensitivity ${sVal};sensitivity_y_scale ${yScale};alias r14_m4_dn_cur r14_yaw_dn_hi;alias r14_m4_up_cur r14_yaw_up_hi;alias r14_m4_arm_up r14_m4_latch_hi;user_ch_sens_high"`,
+    `//#info (user_sens_mid | Basis/Normal Sensitivitaet ${nVal} + Y-Scale ${yScale} + MOUSE4 180 Sync)`,
+    `alias "user_sens_mid" "sensitivity ${nVal};r14_y_lock;alias r14_m4_dn_cur r14_yaw_dn_mid;alias r14_m4_up_cur r14_yaw_up_mid;alias r14_m4_arm_up r14_m4_latch_mid;user_ch_sens_mid"`,
+    `//#info (r14_s033_flat | Flacher Normal-Sens Reset ${nVal} + Y-Scale ${yScale} + MOUSE4 180 Sync)`,
+    `alias "r14_s033_flat" "sensitivity ${nVal};r14_y_lock;alias r14_m4_dn_cur r14_yaw_dn_mid;alias r14_m4_up_cur r14_yaw_up_mid;alias r14_m4_arm_up r14_m4_latch_mid"`,
+    `//#info (user_sens_low | Schuss/ATTAX Sensitivitaet ${fVal} [${fOn ? 'AN' : 'AUS'}] + Y-Scale ${yScale} + MOUSE4 180 Sync)`,
+    `alias "user_sens_low" "sensitivity ${fVal};r14_y_lock;alias r14_m4_dn_cur r14_yaw_dn_low;alias r14_m4_up_cur r14_yaw_up_low;alias r14_m4_arm_up r14_m4_latch_low;user_ch_sens_low"`,
+    `//#info (r14_s0405 | SPACE Move Sensitivitaet ${sVal} [${sOn ? 'AN' : 'AUS'}] + Y-Scale ${yScale} + MOUSE4 180 Sync)`,
+    `alias "r14_s0405" "sensitivity ${sVal};r14_y_lock;alias r14_m4_dn_cur r14_yaw_dn_hi;alias r14_m4_up_cur r14_yaw_up_hi;alias r14_m4_arm_up r14_m4_latch_hi;user_ch_sens_high"`,
     `//#info (r14_sp_sens_hi | Aktiver SPACE-Sens-Zielwert -> ${sVal})`,
     'alias "r14_sp_sens_hi" "r14_s0405"',
-    `//#info (r14_s021 | Messer Sensitivitaet ${kVal} [${kOn ? 'AN' : 'AUS'}] + MOUSE4 180 Sync)`,
-    `alias "r14_s021" "sensitivity ${kVal};sensitivity_y_scale ${yScale};alias r14_m4_dn_cur r14_yaw_dn_kn;alias r14_m4_up_cur r14_yaw_up_kn;alias r14_m4_arm_up r14_m4_latch_kn"`,
+    `//#info (r14_s021 | Messer Sensitivitaet ${kVal} [${kOn ? 'AN' : 'AUS'}] + Y-Scale ${yScale} + MOUSE4 180 Sync)`,
+    `alias "r14_s021" "sensitivity ${kVal};r14_y_lock;alias r14_m4_dn_cur r14_yaw_dn_kn;alias r14_m4_up_cur r14_yaw_up_kn;alias r14_m4_arm_up r14_m4_latch_kn"`,
     `//#info (opt_sub_knife_sens_${kOn ? 1 : 0} | Messer-Sens Subfunktion ${kOn ? 'AN' : 'AUS'})`,
     `opt_sub_knife_sens_${kOn ? 1 : 0}`,
     `//#info (opt_mouse4_180_hold_${m4Hold ? 1 : 0} | MOUSE4 Hold +180 / Release -180 exakt zurueck ${m4Hold ? 'AN' : 'AUS'})`,
@@ -1136,7 +1181,7 @@ function generateSensStagesCfg(data) {
     '//#info (user_sens_mid | Wendet Basis-Sensitivitaet sofort an)',
     'user_sens_mid',
     '//#info (Echo | Ladebestaetigung user_sens_stages.cfg)',
-    `echo >>> [USER/USER_SENS_STAGES.CFG v1.33.7.011 GELADEN: M=${master ? 1 : 0} STD=${nVal} | FIRE=${fVal} | SPACE=${sVal} | KNIFE=${kVal} | M4HOLD=${m4Hold ? 1 : 0}] <<<`,
+    `echo >>> [USER/USER_SENS_STAGES.CFG v1.33.7.012 GELADEN: M=${master ? 1 : 0} STD=${nVal} FIRE=${fVal} SPACE=${sVal} KNIFE=${kVal} YSCALE=${yScale} ZOOM=${zoomSens} M4HOLD=${m4Hold ? 1 : 0}] <<<`,
     ''
   ].join('\n');
 }
@@ -1144,7 +1189,7 @@ function generateSensStagesCfg(data) {
 function writeTabletLiveCfg(opts) {
   const txt = [
     '// =============================================================================',
-    '// LΞΞ7ΞÐ™ R14 PRO v1.33.7.011[beta] — TABLET LIVE-SYNC (F12 / ROLLEN)',
+    '// LΞΞ7ΞÐ™ R14 PRO v1.33.7.012[beta] — TABLET LIVE-SYNC (F12 / ROLLEN)',
     `// Aktualisiert: ${new Date().toISOString()}`,
     '// =============================================================================',
     '//#info (cfg/user/user_tablet_live.cfg | Sofortiger Ingame-Abgleich per Taste F12 [links neben DRUCK] oder ROLLEN)',
@@ -1178,10 +1223,18 @@ function saveSensStages(patch, opts) {
   const p = patch && typeof patch === 'object' ? patch : {};
   if (p.masterEnabled !== undefined) cur.masterEnabled = Boolean(p.masterEnabled);
   if (p.mouse4HoldBack !== undefined) cur.mouse4HoldBack = Boolean(p.mouse4HoldBack);
-  if (p.aspect === '16:9' || p.aspect === '4:3') {
+  if (p.aspect === '16:9' || p.aspect === '4:3' || p.aspect === 'custom') {
     cur.aspect = p.aspect;
-    cur.yScale = p.aspect === '16:9' ? 1.0 : 1.5;
+    if (p.aspect === '16:9') {
+      if (p.yScale === undefined) cur.yScale = 1.0;
+      if (p.zoomSens === undefined) cur.zoomSens = 1.0;
+    } else if (p.aspect === '4:3') {
+      if (p.yScale === undefined) cur.yScale = 1.5;
+      if (p.zoomSens === undefined) cur.zoomSens = 0.8123;
+    }
   }
+  if (p.yScale !== undefined) cur.yScale = clampYScale(p.yScale, cur.yScale);
+  if (p.zoomSens !== undefined) cur.zoomSens = clampZoomSens(p.zoomSens, cur.zoomSens);
   if (p.syncKey) cur.syncKey = String(p.syncKey).replace(/[^A-Z0-9_]/gi, '').slice(0, 16) || cur.syncKey;
   if (p.stages && typeof p.stages === 'object') {
     for (const k of ['normal', 'shoot', 'space', 'knife']) {

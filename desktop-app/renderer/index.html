@@ -2,7 +2,7 @@
 <html lang="de" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<title>LEETED Setup v1.33.7.011[beta] — LEETED™ | Eine DkZ™ Entwicklung.</title>
+<title>LEETED Setup v1.33.7.012[beta] — LEETED™ | Eine DkZ™ Entwicklung.</title>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="components/bundle.css">
 <link rel="stylesheet" href="vendor/daisyui/daisyui-leeted.css">
@@ -556,6 +556,23 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
   margin-top: 8px; padding: 8px; background: var(--surface-2);
   box-shadow: inset 0 0 0 1px var(--border-1); display: flex; flex-direction: column; gap: 6px;
 }
+.sens-sz-strip {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 4px;
+}
+@media (max-width: 900px) { .sens-sz-strip { grid-template-columns: 1fr; } }
+.sens-sz-card {
+  background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--border-1);
+  padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; min-width: 0; font: 10px var(--font-mono);
+}
+.sens-sz-btns { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.sens-sz-btn {
+  padding: 2px 7px; font: 700 9px var(--font-mono); cursor: pointer;
+  background: var(--surface-1); color: var(--fg-2); border: 1px solid var(--border-2);
+}
+.sens-sz-btn.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.sens-sz-btn.pair { border-color: var(--ok); color: var(--ok); }
+.sens-sz-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.sens-sz-row input[type="range"] { flex: 1; min-width: 60px; accent-color: var(--accent); cursor: pointer; }
 .sens3-grid {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
 }
@@ -619,7 +636,7 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
     <div class="lt-emb" id="logoEmb"></div>
     <span class="lt-word">LΞΞ7<b>ΞÐ™</b></span>
   </div>
-  <span class="ver-tag" id="hdrVerTag" data-ver-full="v1.33.7.011[beta] · R14-GOLD-2026-12-12" data-ver-mid="v011 · R14" data-ver-short="v011">v1.33.7.011[beta] · R14-GOLD-2026-12-12</span>
+  <span class="ver-tag" id="hdrVerTag" data-ver-full="v1.33.7.012[beta] · R14-GOLD-2026-12-12" data-ver-mid="v012 · R14" data-ver-short="v012">v1.33.7.012[beta] · R14-GOLD-2026-12-12</span>
   <span class="lt-amp ok" id="wdAmpel" data-tip-title="MOUSE 1:1 KERNEL WATCHDOG" data-tip-desc="SPI=[0,0,0] Kernel-Lock überwacht die Mausbeschleunigung live."><i class="lt-led"></i><span data-i18n="wdActive">MOUSE 1:1 KERNEL WATCHDOG · SPI=[0,0,0]</span></span>
   <span class="brand-sub" data-i18n="brandSub">LΞΞ7ΞÐ™ | Eine DkZ™ Entwicklung.</span>
 
@@ -1212,7 +1229,7 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
     <div class="ch5-wrap">
       <div class="ch5-top">
         <div>
-          <span class="lt-eyebrow">◎ // 5-SLOT START-CROSSHAIRS &amp; 3-STUFEN SENS (v1.33.7.011[beta] · user_start_crosshairs.cfg + user_sens_stages.cfg)</span>
+          <span class="lt-eyebrow">◎ // 5-SLOT START-CROSSHAIRS &amp; 3-STUFEN SENS (v1.33.7.012[beta] · user_start_crosshairs.cfg + user_sens_stages.cfg)</span>
           <div style="font:10px var(--font-mono);color:var(--fg-3);margin-top:2px">◀ / ▶ in beide Richtungen frei wählbar · ★ PRO-STD vs. ✎ EIGENE Werte sofort übernommen · Klicke [i] für Erklär-Popup · [EINFG] = Dashboard-Reset</div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
@@ -1269,7 +1286,50 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
             <label class="ch5-on-pill on" id="sens3MasterLbl"><input type="checkbox" id="sens3MasterChk" checked onchange="onSens3MasterToggle(this.checked)"> MASTER AN/AUS</label>
             <span class="badge badge-outline" style="font-size:9px">TABLET SYNC: [F12] / [ROLLEN]</span>
           </div>
-          <button type="button" class="btn btn-xs btn-primary" onclick="saveSens3Bar()">✓ SENS &amp; MOUSE4 180° SPEICHERN</button>
+          <button type="button" class="btn btn-xs btn-primary" onclick="saveSens3Bar()">✓ SENS, Y-SCALE, ZOOM &amp; MOUSE4 SPEICHERN</button>
+        </div>
+        <div class="sens-sz-strip" id="sensScaleZoomStrip">
+          <div class="sens-sz-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap">
+              <b style="font-size:9.5px">SENS SCALE (<code>sensitivity_y_scale</code>)</b>
+              <div style="display:flex;align-items:center;gap:4px">
+                <span class="v11-src-badge rec" id="yScaleBadge">★ 1.5 (4:3 STD)</span>
+                <span class="lt-info"><button class="lt-i" data-info-key="sens3_stages_v011">i</button></span>
+              </div>
+            </div>
+            <div class="sens-sz-btns">
+              <button type="button" class="sens-sz-btn" data-ys="0.5" onclick="setSensYScale(0.5)">0.5</button>
+              <button type="button" class="sens-sz-btn" data-ys="1" onclick="setSensYScale(1)">1.0</button>
+              <button type="button" class="sens-sz-btn on" data-ys="1.5" onclick="setSensYScale(1.5)">1.5 ★</button>
+              <button type="button" class="sens-sz-btn" data-ys="2" onclick="setSensYScale(2)">2.0</button>
+              <button type="button" class="sens-sz-btn pair" onclick="applySensAspectPair('4:3')" title="4:3 Komplett: Sens Scale 1.5 + Zoom Sens 0.8123">4:3 PAAR</button>
+              <button type="button" class="sens-sz-btn pair" onclick="applySensAspectPair('16:9')" title="16:9 Komplett: Sens Scale 1.0 + Zoom Sens 1.0">16:9 PAAR</button>
+            </div>
+            <div class="sens-sz-row">
+              <span class="v11-hint">Stufenlos:</span>
+              <input type="range" id="yScaleRange" min="0.1" max="3" step="0.01" value="1.5" oninput="setSensYScale(this.value)">
+              <input type="number" class="ch5-inp" id="yScaleInput" min="0.1" max="5" step="0.01" value="1.5" style="width:74px;text-align:center" onchange="setSensYScale(this.value)">
+            </div>
+          </div>
+          <div class="sens-sz-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap">
+              <b style="font-size:9.5px">ZOOM SENS (<code>zoom_sensitivity_ratio</code>)</b>
+              <div style="display:flex;align-items:center;gap:4px">
+                <span class="v11-src-badge rec" id="zoomSensBadge">★ 4:3 (0.8123)</span>
+                <span class="lt-info"><button class="lt-i" data-info-key="sens3_stages_v011">i</button></span>
+              </div>
+            </div>
+            <div class="sens-sz-btns">
+              <button type="button" class="sens-sz-btn on" data-zs="0.8123" onclick="setZoomSens(0.8123)">4:3 · 0.8123 ★</button>
+              <button type="button" class="sens-sz-btn" data-zs="1" onclick="setZoomSens(1)">16:9 · 1.0</button>
+              <span class="v11-hint">Optional frei anpassbar (0.10..5.00)</span>
+            </div>
+            <div class="sens-sz-row">
+              <span class="v11-hint">Stufenlos:</span>
+              <input type="range" id="zoomSensRange" min="0.1" max="2.5" step="0.0001" value="0.8123" oninput="setZoomSens(this.value)">
+              <input type="number" class="ch5-inp" id="zoomSensInput" min="0.1" max="5" step="0.0001" value="0.8123" style="width:82px;text-align:center" onchange="setZoomSens(this.value)">
+            </div>
+          </div>
         </div>
         <div class="sens3-grid" id="sens3Grid"></div>
       </div>
@@ -1333,7 +1393,7 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
 <div class="lt-ticker">
   <span class="tag">LEETED LIVE</span>
   <div class="run" id="tickerRun">
-    <span><i>◆</i> AKTUELL: v1.33.7.011[beta] · LOOK+ NUR GRANATEN/C4/MESSER · MOUSE4 180° HOLD · CROSSHAIR/SENS ◀/▶ · SCROLL-FIX</span>
+    <span><i>◆</i> AKTUELL: v1.33.7.012[beta] · LOOK+ NUR GRANATEN/C4/MESSER · MOUSE4 180° HOLD · CROSSHAIR/SENS ◀/▶ · SCROLL-FIX</span>
     <span><i>◆</i> SNEAK+SHOOT FIX (ZERO-MULTI-ACTION) · SCHLEICHEN+SPACE BOMB-IN-SMOKE INFO + RADARZOOM</span>
     <span><i>◆</i> CROSSHAIRS: POST-SHOT HELLNEON-GRUEN #B6FF00 · SPACE 0.405 ROTER KREIS · MESSER T-BALKEN</span>
     <span><i>◆</i> GAME-FEELING BACKUP SUITE: DOKUMENTE\LEETED_BACKUPS · [1]..[9] + MOUSEFIX + NETCODEFIX</span>
@@ -1997,8 +2057,8 @@ const INFO_DOCS = {
     en: { title: 'Slot 5 · KNIFE (0.21)', badge: 'T-BAR', text: 'Active when drawing knife (Q+SPACE or Q+E). Recommended ★: Long red T-bar (top cut off, len 255).', ref: 'user_start_crosshairs.cfg · opt_sub_knife_cross_1' }
   },
   sens3_stages_v011: {
-    de: { title: '3-Stufen Sensitivity + Messer (◀ / ▶ & Frei)', badge: 'SENS & YAW', text: 'Jede Stufe hat: AN/AUS-Schalter, bidirektionale ◀ / ▶ Preset-Wahl, Dropdown mit ★ PRO-EMPFEHLUNG, − / + Fein-Stepper (±0.005) und freies Zahlenfeld (0.05..5.00). Beim Speichern wird MOUSE4 ±180° automatisch exakt neu berechnet! Live-Sync ingame: [F12] oder [ROLLEN].', ref: 'user_sens_stages.cfg · /api/sens-profiles' },
-    en: { title: '3-Stage Sensitivity + Knife (◀ / ▶ & Custom)', badge: 'SENS & YAW', text: 'Every stage supports ON/OFF, bidirectional ◀ / ▶ preset cycling, preset dropdown with ★ recommended marker, ±0.005 steppers and free numeric input (0.05..5.00). Saving updates MOUSE4 ±180° yaw automatically.', ref: 'user_sens_stages.cfg · /api/sens-profiles' }
+    de: { title: 'Sens-Stufen, Sens Scale & Zoom Sens (◀ / ▶ & Stufenlos)', badge: 'SENS · Y-SCALE · ZOOM', text: 'Stufen (Normal/ATTAX/SPACE/Messer) mit MOUSE4 ±180° Sync. SENS SCALE (sensitivity_y_scale): Schnellwahl 0.5 / 1.0 / 1.5 ★ / 2.0 oder stufenlos frei (0.1..5.0). ZOOM SENS (zoom_sensitivity_ratio): 4:3 Standard 0.8123 ★, 16:9 Standard 1.0 oder stufenlos frei. Ingame: yscale_05/1/15/2 & zsens_43/169. Sync: [F12]/[ROLLEN].', ref: 'user_sens_stages.cfg · /api/sens-profiles' },
+    en: { title: 'Sens Stages, Sens Scale & Zoom Sens (◀ / ▶ & Continuous)', badge: 'SENS · Y-SCALE · ZOOM', text: '4 stages synced to MOUSE4 ±180°. SENS SCALE (sensitivity_y_scale): 0.5 / 1.0 / 1.5 ★ / 2.0 or continuous (0.1..5.0). ZOOM SENS (zoom_sensitivity_ratio): 4:3 default 0.8123 ★, 16:9 default 1.0 or continuous custom input. Sync via [F12]/[ROLLEN].', ref: 'user_sens_stages.cfg · /api/sens-profiles' }
   }
 };
 
@@ -4785,6 +4845,8 @@ let sens3State = {
   masterEnabled: true,
   mouse4HoldBack: true,
   aspect: '4:3',
+  yScale: 1.5,
+  zoomSens: 0.8123,
   stages: {
     normal: { val: 0.33, enabled: true, label: '1. NORMAL (Basis)' },
     shoot: { val: 0.205, enabled: true, label: '2. ATTAX (Schuss)' },
@@ -4799,6 +4861,52 @@ function toggleMouse4HoldMode(on) {
   sens3State.mouse4HoldBack = Boolean(on);
   renderSens3Bar();
   playSfx('tick');
+}
+function setSensYScale(val) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return;
+  const clamped = Math.max(0.1, Math.min(5, Math.round(n * 10000) / 10000));
+  sens3State.yScale = clamped;
+  sens3State.aspect = Math.abs(clamped - 1) < 0.0001 && Math.abs((sens3State.zoomSens || 0.8123) - 1) < 0.0001 ? '16:9' : (Math.abs(clamped - 1.5) < 0.0001 && Math.abs((sens3State.zoomSens || 0.8123) - 0.8123) < 0.0001 ? '4:3' : 'custom');
+  syncSensScaleZoomUI();
+}
+function setZoomSens(val) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return;
+  const clamped = Math.max(0.1, Math.min(5, Math.round(n * 10000) / 10000));
+  sens3State.zoomSens = clamped;
+  sens3State.aspect = Math.abs((sens3State.yScale || 1.5) - 1) < 0.0001 && Math.abs(clamped - 1) < 0.0001 ? '16:9' : (Math.abs((sens3State.yScale || 1.5) - 1.5) < 0.0001 && Math.abs(clamped - 0.8123) < 0.0001 ? '4:3' : 'custom');
+  syncSensScaleZoomUI();
+}
+function applySensAspectPair(mode) {
+  if (mode === '16:9') { sens3State.aspect = '16:9'; sens3State.yScale = 1; sens3State.zoomSens = 1; }
+  else { sens3State.aspect = '4:3'; sens3State.yScale = 1.5; sens3State.zoomSens = 0.8123; }
+  syncSensScaleZoomUI();
+  playSfx('tick');
+}
+function syncSensScaleZoomUI() {
+  const ys = Number.isFinite(Number(sens3State.yScale)) ? Number(sens3State.yScale) : 1.5;
+  const zs = Number.isFinite(Number(sens3State.zoomSens)) ? Number(sens3State.zoomSens) : 0.8123;
+  if ($('yScaleRange')) $('yScaleRange').value = Math.min(3, Math.max(0.1, ys));
+  if ($('yScaleInput')) $('yScaleInput').value = ys;
+  if ($('zoomSensRange')) $('zoomSensRange').value = Math.min(2.5, Math.max(0.1, zs));
+  if ($('zoomSensInput')) $('zoomSensInput').value = zs;
+  document.querySelectorAll('[data-ys]').forEach(b => b.classList.toggle('on', Math.abs(Number(b.dataset.ys) - ys) < 0.0001));
+  document.querySelectorAll('[data-zs]').forEach(b => b.classList.toggle('on', Math.abs(Number(b.dataset.zs) - zs) < 0.0001));
+  const yB = $('yScaleBadge');
+  if (yB) {
+    const isStd43 = Math.abs(ys - 1.5) < 0.0001;
+    const isStd169 = Math.abs(ys - 1) < 0.0001;
+    yB.textContent = isStd43 ? '★ 1.5 (4:3 STD)' : (isStd169 ? '★ 1.0 (16:9)' : `✎ EIGENE (${ys})`);
+    yB.className = `v11-src-badge ${(isStd43 || isStd169) ? 'rec' : 'usr'}`;
+  }
+  const zB = $('zoomSensBadge');
+  if (zB) {
+    const isZ43 = Math.abs(zs - 0.8123) < 0.0001;
+    const isZ169 = Math.abs(zs - 1) < 0.0001;
+    zB.textContent = isZ43 ? '★ 4:3 (0.8123)' : (isZ169 ? '★ 16:9 (1.0)' : `✎ EIGENE (${zs})`);
+    zB.className = `v11-src-badge ${(isZ43 || isZ169) ? 'rec' : 'usr'}`;
+  }
 }
 function cycleSens3Preset(k, dir) {
   const st = sens3State.stages[k];
@@ -4886,6 +4994,7 @@ function renderSens3Bar() {
       </div>
     </div>`;
   }).join('');
+  syncSensScaleZoomUI();
   syncAllInfoButtons();
   if (window.DkZLeeted && window.DkZLeeted.bindInfo) window.DkZLeeted.bindInfo(host);
 }
@@ -4903,6 +5012,8 @@ async function loadSens3Bar() {
           masterEnabled: j.masterEnabled !== false,
           mouse4HoldBack: j.mouse4HoldBack !== false,
           aspect: j.aspect || '4:3',
+          yScale: j.yScale !== undefined ? Number(j.yScale) : (j.aspect === '16:9' ? 1 : 1.5),
+          zoomSens: j.zoomSens !== undefined ? Number(j.zoomSens) : (j.aspect === '16:9' ? 1 : 0.8123),
           stages: j.stages
         };
       }
@@ -4918,8 +5029,8 @@ async function saveSens3Bar() {
     });
     const j = await r.json();
     if (j && j.ok) {
-      showToast('SENS & MOUSE4 180° GESYNCT', `user_sens_stages.cfg + user_tablet_live.cfg aktualisiert! (MOUSE4 ±${calcYaw180(sens3State.stages.normal.val)})`, 'ok');
-      feed(`✓ Sens & MOUSE4 180° gespeichert (Hold=${sens3State.mouse4HoldBack ? 'AN' : 'AUS'}, ±${calcYaw180(sens3State.stages.normal.val)}) · [F12/ROLLEN].`, 'ok');
+      showToast('SENS, Y-SCALE & ZOOM GESYNCT', `user_sens_stages.cfg + user_tablet_live.cfg (Y=${sens3State.yScale}, Zoom=${sens3State.zoomSens}, MOUSE4 ±${calcYaw180(sens3State.stages.normal.val)})`, 'ok');
+      feed(`✓ Sens, Y-Scale (${sens3State.yScale}), Zoom (${sens3State.zoomSens}) & MOUSE4 gespeichert · [F12/ROLLEN].`, 'ok');
     }
   } catch (_) {}
 }
