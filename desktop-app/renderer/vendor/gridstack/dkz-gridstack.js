@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DkZ GridStack v1.33.7.008 — Reusable Vanilla 12-Column GridStack Engine
+   DkZ Modular Layout v1.33.7.013 — Reusable Vanilla 12-Column Layout Engine
    Supports drag-handle reordering, +/- column width, resize drag & localStorage
    ========================================================================== */
 (() => {
@@ -19,8 +19,8 @@
       maxW: 12,
       editBtn: null,
       resetBtn: null,
-      editLabelOn: 'GRID · EDIT ON',
-      editLabelOff: 'GRID · LOCKED',
+      editLabelOn: 'LAYOUT · EDIT ON',
+      editLabelOff: 'LAYOUT · LOCKED',
       onChange: null,
       onLog: null
     }, opts || {});
@@ -98,12 +98,14 @@
       gridEl.classList.toggle('is-edit', editMode);
       getItems().forEach((el) => el.setAttribute('draggable', editMode ? 'true' : 'false'));
       if (cfg.editBtn) {
-        cfg.editBtn.textContent = editMode ? cfg.editLabelOn : cfg.editLabelOff;
+        const lblSpan = cfg.editBtn.querySelector('.gm-lbl, .dkz-bar-lbl');
+        if (lblSpan) lblSpan.textContent = editMode ? cfg.editLabelOn : cfg.editLabelOff;
+        else cfg.editBtn.textContent = editMode ? cfg.editLabelOn : cfg.editLabelOff;
         cfg.editBtn.classList.toggle('on-toggle', editMode);
         cfg.editBtn.classList.toggle('pri', editMode);
       }
       if (typeof cfg.onLog === 'function') {
-        cfg.onLog(editMode ? 'GridStack Edit-Modus aktiv (Drag & Resize freigeschaltet).' : 'GridStack Layout gesperrt & gespeichert.');
+        cfg.onLog(editMode ? 'Modul-Layout Edit-Modus aktiv (Drag & Resize freigeschaltet).' : 'Modul-Layout gesperrt & gespeichert.');
       }
     }
 
@@ -112,7 +114,7 @@
       const def = computeFallbackLayout();
       applyLayout(def);
       if (typeof cfg.onChange === 'function') cfg.onChange(def);
-      if (typeof cfg.onLog === 'function') cfg.onLog('GridStack Layout auf 12-Spalten Standard zurueckgesetzt.');
+      if (typeof cfg.onLog === 'function') cfg.onLog('Modul-Layout auf 12-Spalten Standard zurueckgesetzt.');
     }
 
     applyLayout(loadLayout());
@@ -207,7 +209,7 @@
   }
 
   window.DkZGridstack = {
-    version: '1.33.7.008',
+    version: '1.33.7.013',
     mount
   };
 })();

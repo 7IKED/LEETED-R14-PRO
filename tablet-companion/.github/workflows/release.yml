@@ -1,0 +1,54 @@
+name: Release LEETERM WEB TM
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to create or update (e.g. v1.33.7.008-beta)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Package workstation archive
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          TAG="${INPUT_TAG:-$GITHUB_REF_NAME}"
+          ZIP_NAME="LEETERM_WEB_TM_${TAG}.zip"
+          echo "TAG=${TAG}" >> "$GITHUB_ENV"
+          echo "ZIP_NAME=${ZIP_NAME}" >> "$GITHUB_ENV"
+          zip -r "$ZIP_NAME" . -x ".git/*" ".github/*" "node_modules/*" "*.log" "*.bak"
+          ls -lh "$ZIP_NAME"
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          PRERELEASE_FLAG=""
+          if echo "$TAG" | grep -Eq "-(beta|alpha|rc)"; then
+            PRERELEASE_FLAG="--prerelease"
+          fi
+          NOTES="LEETERM[WEB]™* ($TAG) — Offline TuiCss Terminal-Workstation (Port 1337), Duck Search + /cfg-Filter, 44-Zeilen-Telemetrie, CS2 Feature Toggles (/api/cfg-options), Backup Vault (/api/backups) & [ESC] Drawer. Vollstaendiges Handbuch: https://github.com/7IKED/LEETED-R14-PRO#readme"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ZIP_NAME" --clobber
+            gh release edit "$TAG" --title "LEETERM[WEB]™* $TAG" --notes "$NOTES"
+          else
+            gh release create "$TAG" "$ZIP_NAME" \
+              --title "LEETERM[WEB]™* $TAG" \
+              --notes "$NOTES" \
+              $PRERELEASE_FLAG
+          fi

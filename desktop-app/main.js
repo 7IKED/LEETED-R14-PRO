@@ -786,7 +786,7 @@ function handleGameModeToggle(enable, withCs2) {
         }
       });
       gameModeWin.setMenu(null);
-      gameModeWin.loadFile(path.join(__dirname, 'renderer', 'gamemode.html'));
+      gameModeWin.loadFile(path.join(__dirname, 'renderer', 'gamemode.html'), { query: { v: '1.33.7.013' } });
       gameModeWin.on('close', (e) => {
         if (!gameModeAllowClose && !isAppQuitting) {
           e.preventDefault();

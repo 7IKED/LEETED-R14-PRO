@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>LΞΞ7ΞÐ™ GAME MODE — MODULAR PRO-GAMING SHELL · v1.33.7.012[beta]</title>
+<title>LΞΞ7ΞÐ™ GAME MODE — MODULAR PRO-GAMING SHELL · v1.33.7.013[beta]</title>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="vendor/daisyui/daisyui-leeted.css">
 <link rel="stylesheet" href="vendor/gridstack/dkz-gridstack.css">
@@ -407,6 +407,8 @@ p.lead { color: var(--fg-2); font-size: 12.2px; line-height: 1.48; max-width: 78
   gap: 10px;
   flex-wrap: wrap;
 }
+/* v1.33.7.013: Inputs selectable/pasteable everywhere */
+input, textarea, select { user-select: text !important; -webkit-user-select: text !important; }
 /* v1.33.7.009: Fluid Topbar (Resolution-/DPI-unabhaengig) */
 .gm-bar-scroller { display: flex; align-items: center; gap: 4px; flex: 1 1 auto; min-width: 0; max-width: 100%; overflow: hidden; justify-content: flex-end; }
 .gm-bar-track { display: flex; align-items: center; gap: 5px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-behavior: smooth; min-width: 0; flex: 0 1 auto; padding: 1px; }
@@ -435,7 +437,7 @@ p.lead { color: var(--fg-2); font-size: 12.2px; line-height: 1.48; max-width: 78
       <div class="gm-emb" id="gmLogoEmb">
         <svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><path d="M32 3 57 17.5v29L32 61 7 46.5v-29z" fill="rgba(var(--acc-rgb),.14)" stroke="var(--accent)" stroke-width="2.2"/><path d="M24 19v26h17" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="square"/><circle cx="41" cy="25" r="5" fill="none" stroke="var(--ok)" stroke-width="1.6"/><path d="M41 17v4M41 29v4M33 25h4M45 25h4" stroke="var(--ok)" stroke-width="1.6"/></svg>
       </div>
-      <div class="badge mono"><span class="dot"></span> LΞΞ7ΞÐ™ GAME MODE · v1.33.7.012[beta] · MODULAR OVERLAY</div>
+      <div class="badge mono"><span class="dot"></span> LΞΞ7ΞÐ™ GAME MODE · v1.33.7.013[beta] · MODULAR OVERLAY</div>
       <span class="badge ok-pill mono" id="gmPersistBadge">BOOT-PERSIST AKTIV</span>
       <span class="gm-eyebrow" data-i18n="brandSub">LΞΞ7ΞÐ™ | Eine DkZ™ Entwicklung.</span>
     </div>
@@ -692,7 +694,7 @@ p.lead { color: var(--fg-2); font-size: 12.2px; line-height: 1.48; max-width: 78
 
   <div class="log-strip mono">
     <span id="gmLog">Status: Bereit · Einstellungen bleiben bei Neustart aktiv (Reset nur manuell) · [ESC] = LEETERM CMD.</span>
-    <span>LΞΞ7ΞÐ™ R14 PRO · v1.33.7.008[beta]</span>
+    <span>LΞΞ7ΞÐ™ R14 PRO · v1.33.7.013[beta]</span>
   </div>
 </main>
 
@@ -774,6 +776,8 @@ p.lead { color: var(--fg-2); font-size: 12.2px; line-height: 1.48; max-width: 78
     maxW: 12,
     editBtn: document.getElementById('btnGridEdit'),
     resetBtn: document.getElementById('btnGridReset'),
+    editLabelOn: 'LAYOUT · EDIT ON',
+    editLabelOff: 'LAYOUT · LOCKED',
     onLog: (msg) => { logEl.textContent = msg; }
   });
   window.DkZGridstack.setEdit = gmGridCtrl.setEdit;

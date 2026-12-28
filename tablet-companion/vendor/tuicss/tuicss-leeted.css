@@ -1,0 +1,695 @@
+/* ==========================================================================
+   TuiCss LEETED Edition (tuicss-leeted.css) — 100% Offline
+   Authentic DOS / BIOS Text-User-Interface adapted to DkZ_LEETED v4.0 Tokens
+   Themes: dark (#060608/#fa1e4e) · light (#f6f6f7/#c80a36) · matrix (#060608/#b6ff00)
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  --bg: #060608;
+  --surface-1: #0c0c10;
+  --surface-2: #121218;
+  --surface-3: #191922;
+  --fg-1: #f6f6f7;
+  --fg-2: #c9c9d0;
+  --fg-3: #8a8a98;
+  --accent: #fa1e4e;
+  --accent-ink: #ff476e;
+  --accent-fg: #060608;
+  --acc-rgb: 250, 30, 78;
+  --ok: #00d084;
+  --warn: #ffb800;
+  --err: #ff3b5c;
+  --info: #55acee;
+  --border-1: #323242;
+  --border-2: #fa1e4e;
+  --tui-bg: #060608;
+  --tui-win-bg: #0c0c11;
+  --tui-panel-bg: #121219;
+  --tui-bar-bg: #171721;
+  --tui-bar-fg: #f6f6f7;
+  --tui-title-bg: #fa1e4e;
+  --tui-title-fg: #060608;
+  --tui-border: #4a4a5e;
+  --tui-border-hi: #fa1e4e;
+  --tui-shadow: #000000;
+  --tui-btn-bg: #1a1a24;
+  --tui-btn-fg: #f6f6f7;
+  --tui-key: #ffb800;
+  --tui-select-bg: #fa1e4e;
+  --tui-select-fg: #060608;
+  --tui-grid-dot: rgba(250, 30, 78, 0.08);
+  --tui-font: 'JetBrains Mono', 'Cascadia Mono', 'Consolas', 'Courier New', monospace;
+}
+
+[data-theme="light"] {
+  --bg: #f6f6f7;
+  --surface-1: #ffffff;
+  --surface-2: #ececf1;
+  --surface-3: #dcdce4;
+  --fg-1: #0e0e10;
+  --fg-2: #24242c;
+  --fg-3: #565664;
+  --accent: #c80a36;
+  --accent-ink: #c80a36;
+  --accent-fg: #ffffff;
+  --acc-rgb: 200, 10, 54;
+  --ok: #007a4d;
+  --warn: #9c5800;
+  --err: #b80028;
+  --info: #005fa3;
+  --border-1: #b4b4c2;
+  --border-2: #c80a36;
+  --tui-bg: #f6f6f7;
+  --tui-win-bg: #ffffff;
+  --tui-panel-bg: #ececf1;
+  --tui-bar-bg: #dcdce6;
+  --tui-bar-fg: #0e0e10;
+  --tui-title-bg: #c80a36;
+  --tui-title-fg: #ffffff;
+  --tui-border: #6c6c7c;
+  --tui-border-hi: #c80a36;
+  --tui-shadow: #9898a8;
+  --tui-btn-bg: #e2e2ea;
+  --tui-btn-fg: #0e0e10;
+  --tui-key: #a8082c;
+  --tui-select-bg: #c80a36;
+  --tui-select-fg: #ffffff;
+  --tui-grid-dot: rgba(200, 10, 54, 0.08);
+}
+
+[data-theme="matrix"] {
+  --bg: #060608;
+  --surface-1: #0a0d08;
+  --surface-2: #10160c;
+  --surface-3: #162011;
+  --fg-1: #eaffcf;
+  --fg-2: #b9de8c;
+  --fg-3: #769952;
+  --accent: #b6ff00;
+  --accent-ink: #b6ff00;
+  --accent-fg: #060608;
+  --acc-rgb: 182, 255, 0;
+  --ok: #b6ff00;
+  --warn: #e5ff54;
+  --err: #ff4d6d;
+  --info: #7affb2;
+  --border-1: #2f4620;
+  --border-2: #b6ff00;
+  --tui-bg: #060608;
+  --tui-win-bg: #090c07;
+  --tui-panel-bg: #0f150b;
+  --tui-bar-bg: #141c0f;
+  --tui-bar-fg: #eaffcf;
+  --tui-title-bg: #b6ff00;
+  --tui-title-fg: #060608;
+  --tui-border: #3a5727;
+  --tui-border-hi: #b6ff00;
+  --tui-shadow: #020301;
+  --tui-btn-bg: #141d0f;
+  --tui-btn-fg: #eaffcf;
+  --tui-key: #b6ff00;
+  --tui-select-bg: #b6ff00;
+  --tui-select-fg: #060608;
+  --tui-grid-dot: rgba(182, 255, 0, 0.11);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background-color: var(--tui-bg);
+  color: var(--fg-1);
+  font-family: var(--tui-font);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mono {
+  font-family: var(--tui-font);
+}
+
+/* TuiCss Screen Backdrop (CP437 halftone / BIOS terminal grid) */
+.tui-screen {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  background-color: var(--tui-bg);
+  background-image:
+    radial-gradient(var(--tui-grid-dot) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(var(--acc-rgb), 0.04) 0%, transparent 180px);
+  background-size: 14px 14px, 100% 100%;
+  padding-bottom: 84px;
+}
+
+.tui-container {
+  width: 100%;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 12px 14px 16px;
+}
+
+/* Top TUI Menubar */
+.tui-menubar {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  background: var(--tui-bar-bg);
+  color: var(--tui-bar-fg);
+  border-bottom: 2px solid var(--tui-border-hi);
+  box-shadow: 0 4px 0 var(--tui-shadow);
+}
+
+.tui-menubar-left,
+.tui-menubar-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tui-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 9px;
+  background: var(--tui-title-bg);
+  color: var(--tui-title-fg);
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tui-menuitem {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--tui-bar-fg);
+  font-family: var(--tui-font);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tui-menuitem:hover,
+.tui-menuitem:focus-visible {
+  background: var(--tui-select-bg);
+  color: var(--tui-select-fg);
+  border-color: var(--tui-border-hi);
+  outline: none;
+}
+
+.tui-menuitem.active {
+  border-color: var(--tui-border-hi);
+  background: rgba(var(--acc-rgb), 0.16);
+}
+
+.tui-key {
+  color: var(--tui-key);
+  font-weight: 800;
+}
+
+.tui-menuitem:hover .tui-key {
+  color: inherit;
+}
+
+/* Segmented TUI Switcher */
+.tui-seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--tui-border);
+  background: var(--tui-win-bg);
+}
+
+.tui-seg button {
+  border: 0;
+  border-right: 1px solid var(--tui-border);
+  background: transparent;
+  color: var(--fg-2);
+  font-family: var(--tui-font);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  cursor: pointer;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+
+.tui-seg button:last-child {
+  border-right: 0;
+}
+
+.tui-seg button:hover {
+  color: var(--fg-1);
+  background: rgba(var(--acc-rgb), 0.14);
+}
+
+.tui-seg button.on {
+  background: var(--tui-select-bg);
+  color: var(--tui-select-fg);
+}
+
+/* Classic TuiCss Window (Double-line BIOS box + solid offset shadow) */
+.tui-window {
+  position: relative;
+  background: var(--tui-win-bg);
+  border: 2px solid var(--tui-border);
+  box-shadow: 6px 6px 0 var(--tui-shadow);
+  padding: 2px;
+  min-width: 0;
+}
+
+.tui-window.tui-window-accent {
+  border-color: var(--tui-border-hi);
+}
+
+.tui-window-inner {
+  border: 1px solid var(--tui-border);
+  padding: 10px 12px 12px;
+  height: 100%;
+  min-width: 0;
+}
+
+.tui-window.tui-window-accent > .tui-window-inner {
+  border-color: rgba(var(--acc-rgb), 0.45);
+}
+
+.tui-titlebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  background: var(--tui-bar-bg);
+  border-bottom: 2px solid var(--tui-border);
+  color: var(--fg-1);
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tui-window.tui-window-accent > .tui-titlebar {
+  background: var(--tui-title-bg);
+  color: var(--tui-title-fg);
+  border-bottom-color: var(--tui-border-hi);
+}
+
+.tui-titlebar-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.tui-titlebar-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  opacity: 0.9;
+}
+
+/* TuiCss Fieldset (┌─ SECTION ─┐) */
+.tui-fieldset {
+  border: 1px solid var(--tui-border);
+  background: var(--tui-panel-bg);
+  padding: 10px 10px 9px;
+  margin: 0;
+  min-width: 0;
+}
+
+.tui-fieldset > legend {
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+
+.tui-fieldset.tui-fieldset-hi {
+  border-color: var(--tui-border-hi);
+}
+
+/* TuiCss Buttons — bracketed [ ACTION ] with hard TUI shadow & active press offset */
+.tui-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: 1px solid var(--tui-border);
+  background: var(--tui-btn-bg);
+  color: var(--tui-btn-fg);
+  font-family: var(--tui-font);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--tui-shadow);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+  white-space: nowrap;
+}
+
+.tui-button::before {
+  content: "[";
+  opacity: 0.72;
+}
+
+.tui-button::after {
+  content: "]";
+  opacity: 0.72;
+}
+
+.tui-button:hover:not(:disabled) {
+  border-color: var(--tui-border-hi);
+  color: var(--fg-1);
+}
+
+.tui-button:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--tui-shadow);
+}
+
+.tui-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.tui-button.pri {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-color: var(--accent);
+}
+
+.tui-button.ok {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.tui-button.ok.solid,
+.tui-button.on-toggle {
+  background: var(--ok);
+  color: #060608;
+  border-color: var(--ok);
+}
+
+.tui-button.warn {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.tui-button.err {
+  border-color: var(--err);
+  color: var(--err);
+}
+
+.tui-button.sm {
+  padding: 3px 7px;
+  font-size: 10.5px;
+  box-shadow: 2px 2px 0 var(--tui-shadow);
+}
+
+/* Inputs & Selects */
+.tui-input,
+.tui-select {
+  width: 100%;
+  height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--tui-border);
+  background: var(--tui-bg);
+  color: var(--fg-1);
+  font-family: var(--tui-font);
+  font-size: 11.5px;
+  outline: none;
+}
+
+.tui-input:focus,
+.tui-select:focus {
+  border-color: var(--tui-border-hi);
+  box-shadow: inset 0 0 0 1px var(--tui-border-hi);
+}
+
+.tui-input::placeholder {
+  color: var(--fg-3);
+}
+
+/* TUI Table */
+.tui-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+
+.tui-table th,
+.tui-table td {
+  padding: 5px 7px;
+  border-bottom: 1px solid var(--border-1);
+  text-align: left;
+  vertical-align: top;
+}
+
+.tui-table th {
+  background: var(--tui-bar-bg);
+  color: var(--accent-ink);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  border-bottom: 2px solid var(--tui-border);
+}
+
+.tui-table tr:hover td {
+  background: rgba(var(--acc-rgb), 0.07);
+}
+
+/* TUI Tabs */
+.tui-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-bottom: 2px solid var(--tui-border);
+  padding-bottom: 4px;
+  margin-bottom: 10px;
+}
+
+.tui-tab {
+  padding: 4px 10px;
+  border: 1px solid var(--tui-border);
+  background: var(--tui-panel-bg);
+  color: var(--fg-2);
+  font-family: var(--tui-font);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  text-transform: uppercase;
+}
+
+.tui-tab.on {
+  background: var(--tui-select-bg);
+  color: var(--tui-select-fg);
+  border-color: var(--tui-border-hi);
+}
+
+/* TUI Badges & Progress */
+.tui-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border: 1px solid var(--tui-border);
+  background: var(--tui-panel-bg);
+  color: var(--fg-1);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tui-badge.pri {
+  border-color: var(--tui-border-hi);
+  color: var(--accent-ink);
+  background: rgba(var(--acc-rgb), 0.13);
+}
+
+.tui-badge.ok {
+  border-color: var(--ok);
+  color: var(--ok);
+  background: rgba(0, 208, 132, 0.12);
+}
+
+.tui-badge.warn {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.tui-progress {
+  width: 100%;
+  height: 12px;
+  border: 1px solid var(--tui-border);
+  background: var(--tui-bg);
+  padding: 1px;
+}
+
+.tui-progress-fill {
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--accent) 0px,
+    var(--accent) 7px,
+    transparent 7px,
+    transparent 9px
+  );
+  transition: width 0.2s ease;
+}
+
+/* Status LED */
+.tui-led {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: var(--ok);
+  box-shadow: 0 0 6px var(--ok);
+}
+
+.tui-led.warn {
+  background: var(--warn);
+  box-shadow: 0 0 6px var(--warn);
+}
+
+/* TUI Modal (compatible with dkz-leeterm-drawer.js .modal-scrim.open) */
+.tui-modal-scrim,
+.modal-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 84;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.76);
+}
+
+.tui-modal-scrim.open,
+.modal-scrim.open {
+  display: flex;
+}
+
+.tui-modal {
+  width: min(980px, 96vw);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--tui-win-bg);
+  border: 2px solid var(--tui-border-hi);
+  box-shadow: 10px 10px 0 var(--tui-shadow);
+}
+
+.tui-modal-body {
+  padding: 12px 14px;
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1;
+}
+
+.tui-modal-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 14px;
+  background: var(--tui-bar-bg);
+  border-top: 2px solid var(--tui-border);
+}
+
+/* Bottom TUI Statusbar (clears 20px dkz-leeterm-drawer dock hint at bottom:0) */
+.tui-statusbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 20px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 28px;
+  padding: 0 12px;
+  background: var(--tui-bar-bg);
+  color: var(--tui-bar-fg);
+  border-top: 2px solid var(--tui-border-hi);
+  border-bottom: 1px solid var(--tui-border);
+  font-size: 11px;
+}
+
+.tui-statusbar .tag {
+  background: var(--tui-title-bg);
+  color: var(--tui-title-fg);
+  padding: 1px 7px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.tui-statusbar .run {
+  flex: 1;
+  min-width: 0;
+  color: var(--fg-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Divider */
+.tui-divider {
+  border: 0;
+  border-top: 1px dashed var(--tui-border);
+  margin: 10px 0;
+}
+
+/* Scrollbars */
+.tui-scroll::-webkit-scrollbar,
+.rows::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.tui-scroll::-webkit-scrollbar-track,
+.rows::-webkit-scrollbar-track {
+  background: var(--tui-bg);
+  border-left: 1px solid var(--tui-border);
+}
+
+.tui-scroll::-webkit-scrollbar-thumb,
+.rows::-webkit-scrollbar-thumb {
+  background: var(--tui-border);
+}
+
+.tui-scroll::-webkit-scrollbar-thumb:hover,
+.rows::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}

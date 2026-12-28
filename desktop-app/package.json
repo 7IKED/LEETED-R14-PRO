@@ -1,8 +1,8 @@
 {
   "name": "leeted-setup-v133777",
   "productName": "LEETED Setup v1.33.7.77",
-  "version": "1.33.7-beta.8",
-  "description": "LEETED Setup v1.33.7.008[beta] PRO — LEETED™ | Eine DkZ™ Entwicklung. | DkZ_LEETED v4.0 · GridStack + daisyUI · CS2 Feature Toggles · Game-Feeling Backup Vault · R14 PRO Suite",
+  "version": "1.33.7-beta.13",
+  "description": "LEETED Setup v1.33.7.013[beta] PRO — LEETED™ | Eine DkZ™ Entwicklung. | DkZ_LEETED v4.0 · Modulares Overlay · CS2 Feature Toggles · 5+7 Crosshairs · Game-Feeling Backup Vault · R14 PRO Suite",
   "main": "main.js",
   "author": "DkZ devkitz (777)",
   "license": "UNLICENSED"

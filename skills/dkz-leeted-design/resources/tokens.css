@@ -1,0 +1,232 @@
+/* DkZ_LEETED — generated from tokens.json */
+:root, [data-theme="dark"] {
+  --bg: #060608; /* Seitenhintergrund. Matrix ist so schwarz wie Dunkel. */
+  --surface-1: #0e0e10; /* Karten, Kacheln, Dialoge, Seitenleiste. */
+  --surface-2: #141418; /* Knöpfe (sekundär), Eingabefelder, Tabellenköpfe. */
+  --surface-3: #1c1c22; /* Hover-Fläche sekundärer Knöpfe. */
+  --fg-1: #f6f6f7; /* Haupttext und Titel auf bg und surface-1 (Kontrast über 15:1). */
+  --fg-2: #c9c9d0; /* Fließtext, Beschreibungen. */
+  --fg-3: #9a9aa5; /* Sekundärtext, Icons in Ruhe. Für kleine Texte statt fg-muted nehmen. */
+  --fg-muted: #73737e; /* Etiketten in Mono-Versalien, Platzhalter. Im Dunkel 4,3:1 auf bg und 4,1:1 auf surface-1 (aus der Quelle übernommen, knapp unter 4,5:1): nicht für Fließtext. */
+  --border-1: rgba(255,255,255,.08); /* Feine 1px-Ränder überall (als inset box-shadow, damit Chamfer-Ecken sauber bleiben). */
+  --border-2: rgba(255,255,255,.14); /* Ränder von Knöpfen, Segmenten, Dialogen; Hover-Rand. */
+  --brand-red: #fa1e4e; /* Feste Markenfarbe Neonrot für Emblem, Cover und Präsentationen. In Oberflächen immer accent nutzen. */
+  --brand-lime: #b6ff00; /* Feste Markenfarbe Neon-Lime (Matrix-Akzent) für Emblem, Cover und Präsentationen. In Oberflächen immer accent nutzen. */
+  --accent: #fa1e4e; /* Der eine Signalton: Primärknopf, aktive Zustände, Laufschrift-Linie. Höchstens etwa 10 % pro Ansicht. Matrix: Neon-Lime statt Neonrot. */
+  --accent-hover: #ff3d66; /* Hover des Primärknopfs (mit glow). */
+  --accent-ink: #ff4d72; /* Akzent als Textfarbe (Links, aktive Segment-Beschriftung); im Hell dunkler für 5,9:1 auf Weiß. */
+  --on-accent: #060608; /* Text auf accent. Im Hell Weiß auf Neonrot 3,9:1 (Quelle): nur für fette Versalien ab 12,5px; Hinweis siehe README. */
+  --accent-soft: rgba(250,30,78,.12); /* Gefüllter Hintergrund aktiver Navigation und Segmente, Markierungen. */
+  --accent-line: rgba(250,30,78,.45); /* Akzent-Ränder: Hover auf Karten, Laufschrift oben, Fokus. */
+  --ok: #00d084; /* Ampel grün: erlaubt, bereit, gespeichert. Bleibt in allen Modi farbig. Hell 4,4:1 auf Weiß (Quelle). */
+  --ok-soft: rgba(0,208,132,.13); /* Fläche hinter grünem Status. */
+  --warn: #ffb800; /* Ampel gelb: prüfen, offen, Warnung. */
+  --warn-soft: rgba(255,184,0,.13); /* Fläche hinter gelbem Status. */
+  --err: #ff3b5c; /* Ampel rot: gesperrt, Fehler, Kick-Risiko. Nicht mit accent verwechseln: err ist Status, accent ist Marke. */
+  --err-soft: rgba(255,59,92,.13); /* Fläche hinter rotem Status. */
+  --info: #55acee; /* Info, offline-only (blau in der Ampel des Regel-Linters), Anschluss „Taste“ im Skript-Builder. */
+  --info-soft: rgba(85,172,238,.13); /* Fläche hinter Info. */
+  --pink: #ec4899; /* Sekundärfarbe: Unterzeilen, Fokusrahmen, Anschluss „Aktion“ im Skript-Builder, Verläufe im Logo. */
+  --glass: rgba(10,10,12,.82); /* Glas-Fläche (mit 10–12px blur): Kopfleiste, Laufschrift, Knoten, Overlays. */
+  --hi: rgba(255,255,255,.05); /* Lichtkante oben in Kacheln (Verlauf 0 → 55 %). */
+  --grid: rgba(255,255,255,.04); /* Technisches Raster im Hintergrund (Knoten-Fläche, Hero). */
+  --scrim: rgba(5,5,5,.78); /* Abdunklung hinter Dialogen und Guide-Spotlight (mit 8px blur). */
+  --glow: 0 0 18px rgba(250,30,78,.5); /* Nur aktiv, live oder Hover des Primärknopfs. Matrix: extrem leuchtend. */
+  --shadow-1: inset 0 1px 0 rgba(255,255,255,.04), 0 18px 48px rgba(0,0,0,.55); /* Overlays, Toasts, gezogene Knoten. */
+  --led-ok: 0 0 8px #00d084; /* Ampel-LED grün. */
+  --led-warn: 0 0 10px #ffb800; /* Ampel-LED gelb (blinkt). */
+  --led-err: 0 0 12px #ff3b5c; /* Ampel-LED rot (blinkt schneller). */
+}
+[data-theme="light"] {
+  --bg: #f6f6f7;
+  --surface-1: #ffffff;
+  --surface-2: #efeff2;
+  --surface-3: #e4e4e9;
+  --fg-1: #0e0e10;
+  --fg-2: #2c2c35;
+  --fg-3: #55555f;
+  --fg-muted: #6e6e78;
+  --border-1: rgba(0,0,0,.09);
+  --border-2: rgba(0,0,0,.16);
+  --brand-red: #fa1e4e;
+  --brand-lime: #b6ff00;
+  --accent: #fa1e4e;
+  --accent-hover: #e00f3e;
+  --accent-ink: #c80a36;
+  --on-accent: #ffffff;
+  --accent-soft: rgba(250,30,78,.08);
+  --accent-line: rgba(250,30,78,.4);
+  --ok: #008a57;
+  --ok-soft: rgba(0,138,87,.1);
+  --warn: #9a6a00;
+  --warn-soft: rgba(154,106,0,.1);
+  --err: #d7193d;
+  --err-soft: rgba(215,25,61,.1);
+  --info: #1f73b3;
+  --info-soft: rgba(31,115,179,.1);
+  --pink: #c2287a;
+  --glass: rgba(255,255,255,.82);
+  --hi: rgba(255,255,255,.7);
+  --grid: rgba(0,0,0,.045);
+  --scrim: rgba(5,5,5,.78);
+  --glow: 0 0 14px rgba(250,30,78,.3);
+  --shadow-1: inset 0 1px 0 rgba(255,255,255,.8), 0 14px 36px rgba(20,20,30,.12);
+}
+[data-theme="matrix"] {
+  --bg: #060608;
+  --surface-1: #0e0e10;
+  --surface-2: #141418;
+  --surface-3: #1c1c22;
+  --fg-1: #f6f6f7;
+  --fg-2: #c9c9d0;
+  --fg-3: #9a9aa5;
+  --fg-muted: #73737e;
+  --border-1: rgba(255,255,255,.08);
+  --border-2: rgba(255,255,255,.14);
+  --brand-red: #fa1e4e;
+  --brand-lime: #b6ff00;
+  --accent: #b6ff00;
+  --accent-hover: #d4ff4d;
+  --accent-ink: #c8ff33;
+  --on-accent: #060608;
+  --accent-soft: rgba(182,255,0,.13);
+  --accent-line: rgba(182,255,0,.55);
+  --ok: #00d084;
+  --ok-soft: rgba(0,208,132,.13);
+  --warn: #ffb800;
+  --warn-soft: rgba(255,184,0,.13);
+  --err: #ff3b5c;
+  --err-soft: rgba(255,59,92,.13);
+  --info: #55acee;
+  --info-soft: rgba(85,172,238,.13);
+  --pink: #ec4899;
+  --glass: rgba(10,10,12,.82);
+  --hi: rgba(255,255,255,.05);
+  --grid: rgba(182,255,0,.05);
+  --scrim: rgba(5,5,5,.78);
+  --glow: 0 0 22px rgba(182,255,0,.75), 0 0 4px rgba(230,255,90,.9);
+  --shadow-1: inset 0 1px 0 rgba(255,255,255,.04), 0 18px 48px rgba(0,0,0,.55);
+}
+:root {
+  --space-1: 4px; /* Abstand Icon zu Text in Chips. */
+  --space-2: 8px; /* Knopf-Innenabstand innen, Abstand in Knopfgruppen. */
+  --space-3: 12px; /* Kachel-Gap, Abstand Ringanzeigen. */
+  --space-4: 14px; /* Kachel-Innenabstand. */
+  --space-5: 16px; /* Seitenrand (mindestens), Knopf-Innenabstand seitlich. */
+  --space-6: 24px; /* Dialog-Innenabstand, Abstand zwischen Abschnitten. */
+  --space-7: 32px; /* Hero-Innenabstand. */
+  --radius-0: 0px; /* Standard: fast eckig, die Form kommt aus den Chamfer-Ecken. */
+  --radius-dot: 50%; /* Nur Ampel-LEDs, Knoten-Anschlüsse und Status-Punkte. */
+  --cut: polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px); /* Dialoge, große Karten, Hero. */
+  --cut-s: polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px); /* Knöpfe, Kacheln, Toasts, Knoten. */
+  --t-swap: 90ms; /* Farbwechsel bei Hover. */
+  --t-glow: 160ms; /* Glow, Fokus, 3D-Neigung. */
+  --t-overlay: 320ms; /* Dialoge, Toasts, Guide-Karte. */
+  --t-blink: 1.2s; /* Ampel-Puls gelb und rot (rot 0.8s). */
+  --t-logo: 9s; /* Ein Umlauf des 3D-Logos (62 % Ruhe, dann 360° um die Y-Achse). */
+  --font-display: Archivo, system-ui, sans-serif;
+  --font-body: Archivo, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --text-display-xl: 900 56px/0.95 var(--font-display); /* Hero-Titel, Versalien, Breite 125 % (font-stretch). */
+  --text-display-l: 900 28px/1.05 var(--font-display); /* Seitentitel, Kapitel im Handbuch, Versalien, 125 %. */
+  --text-display-m: 800 18px/1.15 var(--font-display); /* Abschnitts- und Kartentitel, Versalien. */
+  --text-body: 400 14px/1.55 var(--font-body); /* Fließtext in Karten und Dialogen. */
+  --text-body-strong: 700 14px/1.55 var(--font-body); /* Hervorhebung im Fließtext, Bedienelemente im Text. */
+  --text-button: 700 12.5px/1 var(--font-body); /* Knöpfe, Tabs, Versalien per CSS, Breite 112 %. */
+  --text-eyebrow: 700 11px/1.3 var(--font-mono); /* Etiketten über Titeln, mit // davor, Versalien. */
+  --text-label: 600 10.5px/1.3 var(--font-mono); /* Beschriftung unter Ringanzeigen, Tabellenköpfe. */
+  --text-code: 400 12.5px/1.55 var(--font-mono); /* Editor, cfg-Zeilen, Versionen (v1.01.1_11), IDs. */
+}
+.display-xl {
+  font-family: var(--font-display);
+  font-size: 56px;
+  line-height: 0.95;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+.display-l {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 1.05;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+.display-m {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body-strong {
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.button {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+.label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.code {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+@font-face {
+  font-family: "Archivo";
+  src: url("fonts/archivo-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Archivo";
+  src: url("fonts/archivo-latin-ext.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-024F, U+1E00-1EFF, U+20A0-20AB;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/jetbrainsmono-latin.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/jetbrainsmono-latin-ext.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-024F, U+1E00-1EFF, U+20A0-20AB;
+}

@@ -324,7 +324,7 @@ $ev4qe1Slots = @($ev4qe1 | Where-Object { $_ -match '^slot\d+$' })
 Assert-Sim "04a_Q_E_to_knife" (($ev4qe1Slots -contains "slot3") -and ($ev4qe1 -contains "+lookatweapon")) ($ev4qe1 -join ",")
 $sim.events.Clear(); $ke = Press-Key "e"; $ev4qe2 = @($sim.events); Release-Key "e" $ke
 $ev4qe2Slots = @($ev4qe2 | Where-Object { $_ -match '^slot\d+$' })
-Assert-Sim "04b_Q_E_back_to_pistol" (($ev4qe2Slots -contains "slot2") -and ($ev4qe2 -contains "+lookatweapon")) ($ev4qe2 -join ",")
+Assert-Sim "04b_Q_E_back_to_pistol" (($ev4qe2Slots -contains "slot2") -and -not ($ev4qe2 -contains "+lookatweapon")) ($ev4qe2 -join ",")
 Release-Key "q" $kq
 
 # 4c..4g (v1.33.7.010): SPACE dann Q = direkt Messer | E wechselt auf Pistole/Messer | Release Q -> SOFORT best_weapon (SPACE bleibt 0.405/ROT) | Release SPACE -> 0.33/WEISS
@@ -334,7 +334,7 @@ $ev4sqSlots = @($ev4sq | Where-Object { $_ -match '^slot\d+$' })
 Assert-Sim "04c_SPACE_then_Q_draws_knife" ($ev4sqSlots.Count -gt 0 -and $ev4sqSlots[-1] -eq "slot3") ($ev4sq -join ",")
 $sim.events.Clear(); $ke = Press-Key "e"; $ev4sqe1 = @($sim.events); Release-Key "e" $ke
 $ev4sqe1Slots = @($ev4sqe1 | Where-Object { $_ -match '^slot\d+$' })
-Assert-Sim "04d_SPACE_Q_E_to_pistol_with_C4_look" (($ev4sqe1Slots -contains "slot2") -and ($ev4sqe1 -contains "+lookatweapon")) ($ev4sqe1 -join ",")
+Assert-Sim "04d_SPACE_Q_E_to_pistol_no_look" (($ev4sqe1Slots -contains "slot2") -and -not ($ev4sqe1 -contains "+lookatweapon")) ($ev4sqe1 -join ",")
 $sim.events.Clear(); $ke = Press-Key "e"; $ev4sqe2 = @($sim.events); Release-Key "e" $ke
 $ev4sqe2Slots = @($ev4sqe2 | Where-Object { $_ -match '^slot\d+$' })
 Assert-Sim "04e_SPACE_Q_E_back_to_knife_with_C4_look" (($ev4sqe2Slots -contains "slot3") -and ($ev4sqe2 -contains "+lookatweapon")) ($ev4sqe2 -join ",")
@@ -552,7 +552,7 @@ $sim.events.Clear(); $kaUpR = Press-Key "rightarrow"; $evUpR = @($sim.events); R
 $sim.events.Clear(); Release-Key "uparrow" $kaUpH; $evUpHRel = @($sim.events)
 Assert-Sim "10g6b_Arrows_UpCombo_Hype_NoHeart" (($evUpL -contains "alias:r14_hy_lf") -and ($evUpD -contains "alias:r14_hy_dn") -and ($evUpR -contains "alias:r14_hy_rg") -and ($evUpHRel -notcontains "alias:+ez")) ($evUpL -join ',')
 $krc2 = Press-Key "rctrl"; Release-Key "rctrl" $krc2
-Assert-Sim "10g6c_Turn180_LineupCH_Bound" (($sim.binds['mouse4'] -eq 'r14_turn180') -and ($sim.binds['u'] -eq 'r14_lineup_ch_toggle')) "m4=$($sim.binds['mouse4']) u=$($sim.binds['u'])"
+Assert-Sim "10g6c_Turn180_LineupCH_Bound" (($sim.binds['mouse4'] -eq '+r14_m4_180') -and ($sim.binds['u'] -eq 'r14_lineup_ch_toggle')) "m4=$($sim.binds['mouse4']) u=$($sim.binds['u'])"
 
 $keQ = Press-Key "e"; $kqE = Press-Key "q"; $sim.events.Clear(); Release-Key "e" $keQ; $evEQrel = @($sim.events); Release-Key "q" $kqE
 Assert-Sim "06e_E_release_while_Q_no_lookoff" (-not ($evEQrel -contains "-lookatweapon")) ($evEQrel -join ",")

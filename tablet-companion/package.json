@@ -1,0 +1,31 @@
+{
+  "name": "leeterm-web-tm",
+  "version": "1.33.7-testphase.1",
+  "description": "LEETERM[WEB]™* — LEETED™ R14 PRO CS2 Telemetry, Config Terminal, DuckDB Explorer & Taktik-Board Suite (1.33.007.77*_testphase-001[ALPHA])",
+  "main": "leeterm-server.js",
+  "scripts": {
+    "start": "node leeterm-server.js"
+  },
+  "bin": {
+    "leeterm": "leeterm-server.js"
+  },
+  "keywords": [
+    "cs2",
+    "source2",
+    "leeted",
+    "leeterm",
+    "esports",
+    "netcode",
+    "duckdb",
+    "tactics"
+  ],
+  "author": "777 (DEVKiTZ™ x LEETED™)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/7IKED/LEETERM-WEB-TM.git"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

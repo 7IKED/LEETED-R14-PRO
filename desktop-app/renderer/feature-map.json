@@ -104,6 +104,15 @@
           "values": [0, 1],
           "defaultVal": 1,
           "descDe": "Nach MOUSE1-Release bleibt der hellneon-gruene Kreis (182,255,0) aktiv bis SPACE, Q oder W gedrueckt wird; _0 stellt sofort cm_idle her."
+        },
+        {
+          "id": "special_attax_off",
+          "titleDe": "Spezial-Crosshairs & ATTAX AUS (7 User-CH auf ALT+↓/→)",
+          "titleEn": "Special Crosshairs & ATTAX OFF (7 User CH on ALT+Down/Right)",
+          "optPrefix": "opt_special_attax_off",
+          "values": [0, 1],
+          "defaultVal": 0,
+          "descDe": "1 = Pausiert ATTAX, Post-Shot, SPACE & Messer-Crosshairs (statisches Fadenkreuz) und belegt ALT+Pfeil Runter/Rechts mit den 7 eigenen alternativen User-Crosshairs (user_alt_crosshairs.cfg). 0 = 5-Zustands-Engine aktiv."
         }
       ]
     },

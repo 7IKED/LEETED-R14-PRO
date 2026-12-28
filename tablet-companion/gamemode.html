@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23060608'/%3E%3Cpath d='M16 14h10v26h22v10H16z' fill='%23fa1e4e'/%3E%3C/svg%3E">
+<title>LΞΞ7ΞÐ™ GAME MODE[TUI] — COMPACT PRO-GAMING HUD · v1.33.7.013[beta]</title>
+<link rel="stylesheet" href="./vendor/tuicss/tuicss-leeted.css">
+<style>
+  #leeted-pro-bg {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.72;
+  }
+  .gm-shell {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 10px 12px 58px;
+  }
+  .gm-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .col-12 { grid-column: span 12; }
+  .col-7  { grid-column: span 7; }
+  .col-6  { grid-column: span 6; }
+  .col-5  { grid-column: span 5; }
+  @media (max-width: 980px) {
+    .col-7, .col-6, .col-5 { grid-column: span 12; }
+  }
+
+  .status-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (max-width: 1120px) {
+    .status-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .status-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .gm-tile {
+    border: 1px solid var(--tui-border);
+    background: var(--tui-panel-bg);
+    padding: 7px 9px;
+    min-width: 0;
+  }
+  .gm-tile span {
+    display: block;
+    font-size: 9.5px;
+    color: var(--fg-3);
+    text-transform: uppercase;
+  }
+  .gm-tile b {
+    display: block;
+    margin-top: 2px;
+    font-size: 11.5px;
+    color: var(--ok);
+    word-break: break-word;
+  }
+
+  .lbl-tui {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--fg-3);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .tune-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .tune-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  @media (max-width: 680px) {
+    .tune-row-2 { grid-template-columns: 1fr; }
+  }
+  .gm-throttle-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .prof-bar {
+    display: grid;
+    grid-template-columns: minmax(170px, 1.15fr) minmax(150px, 1fr) auto auto auto auto;
+    gap: 6px;
+    align-items: center;
+  }
+  @media (max-width: 1020px) {
+    .prof-bar { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 560px) {
+    .prof-bar { grid-template-columns: 1fr; }
+  }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .action-split {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .btn-big {
+    padding: 11px 12px;
+    font-size: 12px;
+    width: 100%;
+  }
+
+  .feat-card {
+    border: 1px solid var(--tui-border);
+    background: var(--tui-panel-bg);
+    padding: 8px 10px;
+    margin-bottom: 7px;
+  }
+  .feat-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .feat-sub-list {
+    margin-top: 7px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--tui-border);
+    display: grid;
+    gap: 5px;
+  }
+  .feat-sub-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px;
+    background: var(--tui-bg);
+    border: 1px solid var(--border-1);
+    font-size: 11px;
+  }
+</style>
+</head>
+<body>
+<canvas id="leeted-pro-bg" aria-hidden="true"></canvas>
+
+<div class="tui-screen">
+  <!-- TOP TUI MENUBAR -->
+  <header class="tui-menubar" role="navigation" aria-label="GameMode TUI Menubar">
+    <div class="tui-menubar-left">
+      <div class="tui-brand">■ LΞΞ7ΞÐ™ GAME MODE[TUI] · v1.33.7.013[beta]</div>
+      <span class="tui-badge ok" id="gmPersistBadge">BOOT-PERSIST AKTIV</span>
+      <button type="button" class="tui-menuitem" id="btnGmCfgModal"><span class="tui-key">[F4]</span> CS2 Funktionen</button>
+      <a class="tui-menuitem" href="./index.html"><span class="tui-key">[F1]</span> Workstation</a>
+      <a class="tui-menuitem" href="./taktik.html"><span class="tui-key">[F2]</span> Taktik-Board</a>
+      <button type="button" class="tui-menuitem" id="btnOpenDevEsc"><span class="tui-key">[ESC]</span> CMD</button>
+    </div>
+
+    <div class="tui-menubar-right">
+      <div class="tui-seg" id="gmThemeSeg" role="group" aria-label="Theme">
+        <button type="button" class="on" data-th="dark">Dunkel</button>
+        <button type="button" data-th="light">Hell</button>
+        <button type="button" data-th="matrix">Matrix</button>
+      </div>
+      <div class="tui-seg" id="gmLangSeg" role="group" aria-label="Language">
+        <button type="button" class="on" data-l="de">DE</button>
+        <button type="button" data-l="en">EN</button>
+      </div>
+      <button type="button" class="tui-button sm" id="btnGmSound">TON · AN</button>
+    </div>
+  </header>
+
+  <main class="gm-shell">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;">
+      <h1 style="margin:0;font-size:16px;font-weight:800;letter-spacing:0.04em;" data-i18n="h1Title">LΞΞ7ΞÐ™ TUICSS COMPACT GAME MODE HUD</h1>
+      <span style="font-size:11px;color:var(--fg-3);" data-i18n="brandSub">LΞΞ7ΞÐ™ | Eine DkZ™ Entwicklung · 0-Overflow TUI</span>
+    </div>
+    <p style="margin:0 0 10px;font-size:11.5px;color:var(--fg-2);" data-i18n="leadHtml">
+      Kompaktes BIOS/TUI-Overlay fuer CS2 R14 PRO: Explorer &amp; Bloat-Isolation, Windows-AFD/CS2 Rate (inkl. GameMode <code>LOW 98304</code>), CS2 Extra Tick (<code>1</code> STD) &amp; Kill-Ragdolls (<code>1</code> EIN), Setup-Profile, Quick-Backup &amp; Reboot-Persistenz.
+    </p>
+
+    <section class="gm-grid">
+      <!-- WIN 01: LIVE TELEMETRY -->
+      <article class="tui-window tui-window-accent col-12">
+        <div class="tui-titlebar">
+          <div class="tui-titlebar-left"><span>[■]</span> <span>01 :: LIVE TELEMETRY &amp; KERNEL STATUS</span></div>
+          <div class="tui-titlebar-controls"><span>0.00ms SDL</span> <span>[─][□]</span></div>
+        </div>
+        <div class="tui-window-inner">
+          <div class="status-grid">
+            <div class="gm-tile"><span data-i18n="tileShell">DESKTOP SHELL</span><b id="gmShellState">WHITELIST BEREIT</b></div>
+            <div class="gm-tile"><span data-i18n="tileVideo">VIDEO &amp; NVIDIA</span><b id="gmPresetState">ULTIMATE · REFLEX 2</b></div>
+            <div class="gm-tile"><span data-i18n="tileRate">WINDOWS / CS2 RATE</span><b id="gmRateState">LOW · 98304 (64KB AFD)</b></div>
+            <div class="gm-tile"><span data-i18n="tileFreq">FREQUENZ / KERNEL</span><b id="gmFreqState">999 Hz · 0.5ms SDL</b></div>
+            <div class="gm-tile"><span>CS2 EXTRA TICK</span><b id="gmTickState">TICK 1 · JITTER-SHIELD</b></div>
+            <div class="gm-tile"><span>KILL-RAGDOLLS</span><b id="gmRagState">1 · EIN (CLIENT)</b></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- WIN 02: RATE & GAMEMODE THROTTLE -->
+      <article class="tui-window col-6">
+        <div class="tui-titlebar">
+          <div class="tui-titlebar-left"><span>[■]</span> <span>02 :: WINDOWS RATE &amp; GAMEMODE THROTTLE</span></div>
+          <div class="tui-titlebar-controls"><span>[─][□]</span></div>
+        </div>
+        <div class="tui-window-inner tune-stack">
+          <div>
+            <label class="lbl-tui" data-i18n="lblLiveRate">// AKTIVE WINDOWS AFD &amp; CS2 RATE (REBOOT-PERSISTENT)</label>
+            <div class="tui-seg" id="gmRateSeg" style="width:100%;">
+              <button type="button" class="on" data-rt="LOW" style="flex:1;">LOW · 98304</button>
+              <button type="button" data-rt="MID" style="flex:1;">MID · 393k</button>
+              <button type="button" data-rt="HIGH" style="flex:1;">HIGH · 524k</button>
+              <button type="button" data-rt="LAN" style="flex:1;">ULTRA · 786k</button>
+            </div>
+            <div style="margin-top:5px;">
+              <span class="tui-badge ok" id="gmAfdNote">WIN-AFD PARALLEL: 64 KB (65536 B)</span>
+            </div>
+          </div>
+          <div>
+            <label class="lbl-tui" data-i18n="lblGmRate">// ZIEL-RATE BEI GAMEMODE-START (AUF LOW DROSSELBAR)</label>
+            <div class="gm-throttle-row">
+              <button type="button" class="tui-button on-toggle sm" id="btnGmAutoThrottle">AUTO-DROSSEL: AN (LOW)</button>
+              <div class="tui-seg" id="gmTargetRateSeg" style="flex:1;min-width:190px;">
+                <button type="button" class="on" data-gmrt="LOW" style="flex:1;">LOW 98k</button>
+                <button type="button" data-gmrt="MID" style="flex:1;">MID 393k</button>
+                <button type="button" data-gmrt="HIGH" style="flex:1;">HIGH 524k</button>
+                <button type="button" data-gmrt="LAN" style="flex:1;">ULTRA 786k</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- WIN 03: FREQUENZ, VIDEO, TICK & RAGDOLLS -->
+      <article class="tui-window col-6">
+        <div class="tui-titlebar">
+          <div class="tui-titlebar-left"><span>[■]</span> <span>03 :: FREQUENZ · VIDEO · TICK · RAGDOLLS</span></div>
+          <div class="tui-titlebar-controls"><span>[─][□]</span></div>
+        </div>
+        <div class="tui-window-inner tune-stack">
+          <div class="tune-row-2">
+            <div>
+              <label class="lbl-tui">// FREQUENZ (999 HZ STD)</label>
+              <div class="tui-seg" id="gmFreqSeg" style="width:100%;">
+                <button type="button" class="on" data-fq="999" style="flex:1;">999 Hz</button>
+                <button type="button" data-fq="143" style="flex:1;">143 Hz</button>
+              </div>
+            </div>
+            <div>
+              <label class="lbl-tui">// VIDEO / NVIDIA PRESET</label>
+              <div class="tui-seg" id="gmPresetSeg" style="width:100%;">
+                <button type="button" class="on" data-vp="ULTIMATE" style="flex:1;">ULTIMATE</button>
+                <button type="button" data-vp="LEETED" style="flex:1;">LΞΞ7ΞÐ™</button>
+                <button type="button" data-vp="BOOST" style="flex:1;">BOOST</button>
+              </div>
+            </div>
+          </div>
+          <div class="tune-row-2">
+            <div>
+              <label class="lbl-tui">// CS2 EXTRA TICK (0/1/2)</label>
+              <div class="tui-seg" id="gmTickSeg" style="width:100%;">
+                <button type="button" data-tick="0" style="flex:1;">0 DIR</button>
+                <button type="button" class="on" data-tick="1" style="flex:1;">1 STD</button>
+                <button type="button" data-tick="2" style="flex:1;">2 LOSS</button>
+              </div>
+            </div>
+            <div>
+              <label class="lbl-tui">// KILL-RAGDOLLS &amp; KONSOLE</label>
+              <div style="display:flex;gap:5px;">
+                <div class="tui-seg" id="gmRagdollSeg" style="flex:1;">
+                  <button type="button" class="on" data-rag="1" style="flex:1;">RAG 1</button>
+                  <button type="button" data-rag="0" style="flex:1;">RAG 0</button>
+                </div>
+                <div class="tui-seg" id="gmDebugSeg" style="flex:1;">
+                  <button type="button" class="on" data-dbg="0" style="flex:1;">USER</button>
+                  <button type="button" data-dbg="1" style="flex:1;">DBG</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <span class="tui-badge" id="gmWinNetNote">WIN-NET PARALLEL: AckFreq=1 · TcpNoDelay=1 · ThrottlingIdx=10</span>
+        </div>
+      </article>
+
+      <!-- WIN 04: SETUP PROFILES -->
+      <article class="tui-window col-12">
+        <div class="tui-titlebar">
+          <div class="tui-titlebar-left"><span>[■]</span> <span>04 :: SETUP-PROFILE ANLEGEN, NUTZEN &amp; REBOOT-PERSISTENZ</span></div>
+          <div class="tui-titlebar-controls"><span>[─][□]</span></div>
+        </div>
+        <div class="tui-window-inner">
+          <div class="prof-bar">
+            <select class="tui-select" id="gmProfileSelect" aria-label="Setup-Profil waehlen"></select>
+            <input class="tui-input" id="gmProfileNameInput" type="text" maxlength="40" placeholder="Profil-Name (z.B. Match Low)" aria-label="Profil-Name">
+            <button type="button" class="tui-button pri sm" id="btnGmCreateProfile">+ PROFIL ANLEGEN</button>
+            <button type="button" class="tui-button ok sm" id="btnGmApplyProfile">PROFIL NUTZEN</button>
+            <button type="button" class="tui-button sm" id="btnGmDeleteProfile">LOESCHEN</button>
+            <button type="button" class="tui-button warn sm" id="btnGmResetDefaults">WERKSEINSTELLUNG</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- WIN 05: PRO TOOLS & QUICK-BACKUP -->
+      <article class="tui-window col-7">
+        <div class="tui-titlebar">
+          <div class="tui-titlebar-left"><span>[■]</span> <span>05 :: PRO TOOLS, FUNKTIONEN &amp; QUICK-BACKUP</span></div>
+          <div class="tui-titlebar-controls"><span>[─][□]</span></div>
+        </div>
+        <div class="tui-window-inner tune-stack">
+          <div class="btn-row">
+            <button type="button" class="tui-button ok sm" id="btnGmCleanCs2">Clean &amp; CS2 (730)</button>
+            <button type="button" class="tui-button pri sm" id="btnGmModeCs2">GAME MODE + CS2</button>
+            <button type="button" class="tui-button sm" id="btnGmNpi">NVIDIA Inspector</button>
+            <button type="button" class="tui-button warn sm" id="btnGmToolsCfg">[F4] CS2 Funktionen</button>
+            <button type="button" class="tui-button sm" id="btnGmDiscord">Discord PiP</button>
+            <button type="button" class="tui-button sm" id="btnGmTs3">TeamSpeak 3</button>
+            <button type="button" class="tui-button sm" id="btnGmPicker">Server Picker</button>
+            <button type="button" class="tui-button sm" id="btnGmTaktik">Taktik-Board</button>
+            <button type="button" class="tui-button ok sm" id="btnGmNotes">Notes (F2)</button>
+            <button type="button" class="tui-button sm" id="btnGmWeb">Workstation</button>
+            <button type="button" class="tui-button sm" id="btnGmMinimize">Minimieren</button>
+          </div>
+          <fieldset class="tui-fieldset">
+            <legend>┌─ QUICK-BACKUP (DOKUMENTE\LEETED_BACKUPS) ─┐</legend>
+            <div class="btn-row">
+              <button type="button" class="tui-button pri sm" data-bk-mode="backup_fast">[5] Schnell-Komplett</button>
+              <button type="button" class="tui-button sm" data-bk-area="Netcode">[2] Netcode</button>
+              <button type="button" class="tui-button sm" data-bk-area="Mouse">[3] Maus</button>
+              <button type="button" class="tui-button sm" data-bk-area="GameFeeling">[4] Game-Feeling</button>
+              <button type="button" class="tui-button ok sm" data-bk-mode="gen_restore">[7] RESTORE_ALL.bat</button>
+            </div>
+          </fieldset>
+        </div>
+      </article>
+
+      <!-- WIN 06: SHELL ISOLATION -->
+      <article class="tui-window tui-window-accent col-5">
+        <div class="tui-titlebar">
+          <div class="tui-titlebar-left"><span>[■]</span> <span>06 :: SHELL ISOLATION</span></div>
+          <div class="tui-titlebar-controls"><span>[─][□]</span></div>
+        </div>
+        <div class="tui-window-inner action-split">
+          <button type="button" class="tui-button ok solid btn-big" id="btnStartGameMode">
+            GAME MODE ISOLATION AKTIVIEREN
+          </button>
+          <button type="button" class="tui-button err btn-big" id="btnExitGameMode">
+            GAME MODE BEENDEN &amp; EXPLORER STARTEN
+          </button>
+        </div>
+      </article>
+    </section>
+  </main>
+</div>
+
+<!-- CS2 FUNKTIONS- & SUBFUNKTIONS-UMSCHALTER MODAL -->
+<div class="modal-scrim" id="csFeatureModal" role="dialog" aria-modal="true" aria-label="CS2 Funktions-Umschalter">
+  <div class="tui-modal">
+    <div class="tui-titlebar">
+      <div class="tui-titlebar-left"><span>[■]</span> <span>CS2 R14 PRO :: FUNKTIONS- &amp; SUBFUNKTIONS-UMSCHALTER (ALT / NEU / AUS)</span></div>
+      <div class="tui-titlebar-controls">
+        <button type="button" class="tui-button sm" id="btnCloseCfgModal">ESC ×</button>
+      </div>
+    </div>
+    <div class="tui-modal-body tui-scroll">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+        <div class="btn-row">
+          <button type="button" class="tui-button pri sm" id="btnCfgAllNew">ALLE NEU (v1.33.7.008 STD)</button>
+          <button type="button" class="tui-button warn sm" id="btnCfgAllOld">ALLE ALT (v1.33.7.007 GOLD)</button>
+        </div>
+        <span class="tui-badge" id="cfgOptionsSource">SCHEMA: /api/cfg-options</span>
+      </div>
+      <div id="cfgFeatureList"></div>
+    </div>
+    <div class="tui-modal-foot">
+      <span id="cfgSaveNotice" style="font-size:11px;color:var(--fg-2);">Aenderungen werden in cfg/user/user_options.cfg verankert.</span>
+      <div class="btn-row">
+        <button type="button" class="tui-button sm" id="btnCancelCfgModal">Schliessen</button>
+        <button type="button" class="tui-button ok solid sm" id="btnSaveCfgOptions">SPEICHERN &amp; IN USER_OPTIONS.CFG SCHREIBEN</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM TUI STATUSBAR -->
+<footer class="tui-statusbar">
+  <span class="tag">GAME MODE TUI</span>
+  <span class="run" id="gmLog">Status: Bereit · Einstellungen bleiben bei Neustart aktiv (Reset nur manuell) · [ESC] = LEETERM CMD · [F4] = CS2 Funktionen.</span>
+  <span>LΞΞ7ΞÐ™ R14 PRO · v1.33.7.013[beta]</span>
+</footer>
+
+<script src="./dkz-leeterm-drawer.js"></script>
+<script>
+(() => {
+  'use strict';
+  const API_BASE = window.location.protocol === 'file:' ? 'http://127.0.0.1:1337' : '';
+  const isElectronOverlay = Boolean(window.leeted && window.leeted.gameMode);
+  const PROFILES_LS_KEY = 'leeted_setup_profiles_v1';
+  const CFG_OPTS_LS_KEY = 'leeted_cfg_options_v008';
+  const AFD_MAP = { LOW: '64KB AFD', MID: '128KB AFD', HIGH: '256KB AFD', LAN: '512KB AFD' };
+  const AFD_BYTES = { LOW: 65536, MID: 131072, HIGH: 262144, LAN: 524288 };
+  const RATE_VAL_MAP = { LOW: 98304, MID: 393216, HIGH: 524288, LAN: 786432 };
+
+  const DEFAULT_PROFILES = [
+    { id: 'PRO_STD', name: 'PRO STANDARD (MID · Tick 1 · 999 Hz)', builtin: true, settings: { ratePreset: 'MID', gameModeRatePreset: 'LOW', gameModeAutoThrottle: true, targetFreq: 999, videoPreset: 'ULTIMATE', debugMode: 0, cs2ExtraTick: 1, cs2KillRagdolls: 1 } },
+    { id: 'GAMEMODE_LOW_RATE', name: 'GAMEMODE LOW THROTTLE (98304)', builtin: true, settings: { ratePreset: 'LOW', gameModeRatePreset: 'LOW', gameModeAutoThrottle: true, targetFreq: 999, videoPreset: 'LEETED', debugMode: 0, cs2ExtraTick: 1, cs2KillRagdolls: 1 } },
+    { id: 'LTE_PRO', name: 'LTE / HOTSPOT PRO (LOW 98304)', builtin: true, settings: { ratePreset: 'LOW', gameModeRatePreset: 'LOW', gameModeAutoThrottle: true, targetFreq: 999, videoPreset: 'LEETED', debugMode: 0, cs2ExtraTick: 1, cs2KillRagdolls: 1 } },
+    { id: 'FPS_BOOST', name: 'MAX FPS BOOST (HIGH 524k)', builtin: true, settings: { ratePreset: 'HIGH', gameModeRatePreset: 'LOW', gameModeAutoThrottle: true, targetFreq: 999, videoPreset: 'BOOST', debugMode: 0, cs2ExtraTick: 0, cs2KillRagdolls: 1 } },
+    { id: 'SAFE_FACEIT', name: 'SAFE FACEIT / ULTRA (786k)', builtin: true, settings: { ratePreset: 'LAN', gameModeRatePreset: 'MID', gameModeAutoThrottle: false, targetFreq: 999, videoPreset: 'ULTIMATE', debugMode: 0, cs2ExtraTick: 1, cs2KillRagdolls: 1 } }
+  ];
+
+  const DEFAULT_CFG_SCHEMA = [
+    {
+      id: 'attax_chain', titleDe: '+attax Schuss-Kettenbind (Sub-Tick #1)', optKey: 'opt_attax_chain',
+      values: ['1', '0'], labels: { '1': 'NEU (Kette)', '0': 'ALT (Direkt)' }, val: '1',
+      subs: [
+        { optKey: 'opt_attax', label: 'ATTAX Schuss-Crosshair aktiv', values: ['1', '0'], labels: { '1': 'AN', '0': 'AUS' }, val: '1' },
+        { optKey: 'opt_attax_recoil', label: 'Follow Recoil beim Schuss', values: ['1', '0'], labels: { '1': 'AN', '0': 'AUS' }, val: '1' }
+      ]
+    },
+    {
+      id: 'postshot_cross', titleDe: 'Post-Shot Crosshair (CSH8ze... bis SPACE/Q/W)', optKey: 'opt_postshot_cross',
+      values: ['1', '0'], labels: { '1': 'NEU (CSH8)', '0': 'ALT (Sofort)' }, val: '1', subs: []
+    },
+    {
+      id: 'space_move', titleDe: 'SPACE Movement Sens 0.405 + CSOBVA Crosshair', optKey: 'opt_space_sens_0405',
+      values: ['1', '0'], labels: { '1': 'NEU (0.405)', '0': 'ALT (0.41)' }, val: '1',
+      subs: [{ optKey: 'opt_sub_space_cross', label: 'SPACE Move-Crosshair CSOBVA...', values: ['1', '0'], labels: { '1': 'NEU', '0': 'AUS' }, val: '1' }]
+    },
+    {
+      id: 'knife_mode', titleDe: 'Messer Kombi-Alias (r14_knife_attax_021)', optKey: 'opt_knife_attax_021',
+      values: ['1', '0'], labels: { '1': 'NEU (0.21+ATTAX)', '0': 'ALT (AUS)' }, val: '1',
+      subs: [
+        { optKey: 'opt_sub_knife_sens', label: 'Messer Sens 0.21', values: ['1', '0'], labels: { '1': 'AN', '0': 'AUS' }, val: '1' },
+        { optKey: 'opt_sub_knife_cross', label: 'Messer ATTAX Crosshair', values: ['1', '0'], labels: { '1': 'AN', '0': 'AUS' }, val: '1' }
+      ]
+    },
+    {
+      id: 'e_utility', titleDe: 'Taste E Utility-Kette (Flash>Smoke / Decoy>Waffe)', optKey: 'opt_e_flash_decoy',
+      values: ['1', '0'], labels: { '1': 'NEU (Flash/Decoy)', '0': 'ALT (C4/Smoke)' }, val: '1',
+      subs: [
+        { optKey: 'opt_sub_e_hold_flash', label: 'E Hold Flash>Smoke', values: ['1', '0'], labels: { '1': 'NEU', '0': 'ALT' }, val: '1' },
+        { optKey: 'opt_sub_e_rel_decoy', label: 'E Release Decoy>Waffe', values: ['1', '0'], labels: { '1': 'NEU', '0': 'ALT' }, val: '1' }
+      ]
+    },
+    {
+      id: 'net_ragdolls', titleDe: 'Start-Netcode Tick & Kill-Ragdolls', optKey: 'opt_extra_tick',
+      values: ['0', '1', '2'], labels: { '0': '0 DIREKT', '1': '1 NEU-STD', '2': '2 LOSS' }, val: '1',
+      subs: [{ optKey: 'opt_ragdolls_kills', label: 'Kill-Ragdolls Vorhersage', values: ['1', '0'], labels: { '1': '1 EIN', '0': '0 AUS' }, val: '1' }]
+    }
+  ];
+
+  let allowExit = !isElectronOverlay;
+  let curSettings = {
+    ratePreset: 'LOW', rateValue: 98304, gameModeRatePreset: 'LOW', gameModeAutoThrottle: true,
+    targetFreq: 999, videoPreset: 'ULTIMATE', reflexMode: 2, debugMode: 0,
+    cs2ExtraTick: 1, cs2KillRagdolls: 1,
+    activeProfile: 'PRO_STD', gameModeActive: false
+  };
+  let profilesList = [];
+  let resetArmedUntil = 0;
+  let cfgSchema = JSON.parse(JSON.stringify(DEFAULT_CFG_SCHEMA));
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (e.altKey && e.key === 'F4') { e.preventDefault(); e.stopPropagation(); }
+    if (e.key === 'F4' && !e.altKey) { e.preventDefault(); openCfgModal(); }
+  }, true);
+
+  window.addEventListener('beforeunload', (e) => {
+    if (!allowExit) { e.preventDefault(); e.returnValue = ''; }
+  });
+
+  const logEl = document.getElementById('gmLog');
+
+  function setTheme(th) {
+    const valid = ['dark', 'light', 'matrix'].includes(th) ? th : 'dark';
+    document.documentElement.setAttribute('data-theme', valid);
+    localStorage.setItem('leeterm_theme', valid);
+    document.querySelectorAll('#gmThemeSeg button').forEach((b) => b.classList.toggle('on', b.getAttribute('data-th') === valid));
+  }
+  setTheme(localStorage.getItem('leeterm_theme') || 'dark');
+  document.querySelectorAll('#gmThemeSeg button').forEach((b) => b.addEventListener('click', () => setTheme(b.getAttribute('data-th'))));
+
+  document.getElementById('btnOpenDevEsc').addEventListener('click', () => {
+    if (window.DkZLeetermDrawer) window.DkZLeetermDrawer.toggle();
+  });
+
+  function syncSettingsUI(s) {
+    if (!s) return;
+    curSettings = { ...curSettings, ...s };
+    const fq = Number(curSettings.targetFreq) === 143 ? 143 : 999;
+    const vp = curSettings.videoPreset || 'ULTIMATE';
+    const dbg = Number(curSettings.debugMode) === 1 ? 1 : 0;
+    const rt = RATE_VAL_MAP[curSettings.ratePreset] ? curSettings.ratePreset : 'LOW';
+    const rtVal = curSettings.rateValue || RATE_VAL_MAP[rt];
+    const gmRt = RATE_VAL_MAP[curSettings.gameModeRatePreset] ? curSettings.gameModeRatePreset : 'LOW';
+    const gmAuto = curSettings.gameModeAutoThrottle !== false;
+    const tick = Number(curSettings.cs2ExtraTick ?? 1);
+    const rag = Number(curSettings.cs2KillRagdolls ?? 1);
+
+    document.getElementById('gmFreqState').textContent = `${fq} Hz · 0.5ms SDL`;
+    document.getElementById('gmPresetState').textContent = `${vp} · REFLEX ${curSettings.reflexMode ?? 2}`;
+    document.getElementById('gmRateState').textContent = `${rt} · ${rtVal} (${AFD_MAP[rt] || '64KB'})`;
+    document.getElementById('gmTickState').textContent = `TICK ${tick} · ${tick === 0 ? 'DIREKT' : tick === 2 ? 'LOSS-SHIELD' : 'JITTER-SHIELD'}`;
+    document.getElementById('gmRagState').textContent = rag === 1 ? '1 · EIN (CLIENT)' : '0 · AUS (SERVER)';
+    document.getElementById('gmAfdNote').textContent = `WIN-AFD PARALLEL: ${AFD_MAP[rt] || '64KB AFD'} (${AFD_BYTES[rt] || 65536} B)`;
+    const winNetMap = {
+      0: 'WIN-NET PARALLEL (TICK 0): AckFreq=1 · TcpNoDelay=1 · DelAck=0 · ThrottlingIdx=0xFFFFFFFF',
+      1: 'WIN-NET PARALLEL (TICK 1): AckFreq=1 · TcpNoDelay=1 · DelAck=0 · ThrottlingIdx=10',
+      2: 'WIN-NET PARALLEL (TICK 2): AckFreq=2 · TcpDelAckTicks=1 · ThrottlingIdx=10'
+    };
+    document.getElementById('gmWinNetNote').textContent = winNetMap[tick] || winNetMap[1];
+
+    if (typeof curSettings.gameModeActive === 'boolean') {
+      document.getElementById('gmShellState').textContent = curSettings.gameModeActive ? 'EXPLORER BEENDET' : 'WHITELIST BEREIT';
+    }
+    document.querySelectorAll('#gmFreqSeg button').forEach((b) => b.classList.toggle('on', Number(b.getAttribute('data-fq')) === fq));
+    document.querySelectorAll('#gmPresetSeg button').forEach((b) => b.classList.toggle('on', b.getAttribute('data-vp') === vp));
+    document.querySelectorAll('#gmDebugSeg button').forEach((b) => b.classList.toggle('on', Number(b.getAttribute('data-dbg')) === dbg));
+    document.querySelectorAll('#gmRateSeg button').forEach((b) => b.classList.toggle('on', b.getAttribute('data-rt') === rt));
+    document.querySelectorAll('#gmTargetRateSeg button').forEach((b) => b.classList.toggle('on', b.getAttribute('data-gmrt') === gmRt));
+    document.querySelectorAll('#gmTickSeg button').forEach((b) => b.classList.toggle('on', Number(b.getAttribute('data-tick')) === tick));
+    document.querySelectorAll('#gmRagdollSeg button').forEach((b) => b.classList.toggle('on', Number(b.getAttribute('data-rag')) === rag));
+
+    const autoBtn = document.getElementById('btnGmAutoThrottle');
+    autoBtn.textContent = gmAuto ? `AUTO-DROSSEL: AN (${gmRt})` : 'AUTO-DROSSEL: AUS';
+    autoBtn.classList.toggle('on-toggle', gmAuto);
+
+    const sel = document.getElementById('gmProfileSelect');
+    if (curSettings.activeProfile && [...sel.options].some((o) => o.value === curSettings.activeProfile)) {
+      sel.value = curSettings.activeProfile;
+    }
+    updateDeleteBtnState();
+  }
+
+  function loadLocalProfiles() {
+    try {
+      const p = JSON.parse(localStorage.getItem(PROFILES_LS_KEY) || 'null');
+      if (Array.isArray(p) && p.length) return p;
+    } catch (_) {}
+    return DEFAULT_PROFILES.map((x) => ({ ...x, settings: { ...x.settings } }));
+  }
+  function saveLocalProfiles(list) {
+    try { localStorage.setItem(PROFILES_LS_KEY, JSON.stringify(list)); } catch (_) {}
+  }
+  function renderProfileOptions(activeId) {
+    const sel = document.getElementById('gmProfileSelect');
+    sel.innerHTML = profilesList.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+    if (activeId && [...sel.options].some((o) => o.value === activeId)) sel.value = activeId;
+    else if (curSettings.activeProfile && [...sel.options].some((o) => o.value === curSettings.activeProfile)) sel.value = curSettings.activeProfile;
+    updateDeleteBtnState();
+  }
+  function updateDeleteBtnState() {
+    const sel = document.getElementById('gmProfileSelect');
+    const cur = profilesList.find((p) => p.id === sel.value);
+    document.getElementById('btnGmDeleteProfile').disabled = !cur || Boolean(cur.builtin);
+  }
+
+  async function loadStatus() {
+    profilesList = loadLocalProfiles();
+    const savedActiveProf = localStorage.getItem('leeted_gm_active_prof') || 'PRO_STD';
+    try {
+      const cached = JSON.parse(localStorage.getItem('leeted_gm_last_settings_v1') || 'null');
+      if (cached) {
+        if (savedActiveProf) cached.activeProfile = savedActiveProf;
+        syncSettingsUI(cached);
+      }
+    } catch (_) {}
+    renderProfileOptions(savedActiveProf);
+
+    try {
+      const [sr, pr] = await Promise.all([
+        fetch(`${API_BASE}/api/status?fresh=1`, { cache: 'no-store' }),
+        fetch(`${API_BASE}/api/profiles`, { cache: 'no-store' })
+      ]);
+      const sj = await sr.json();
+      const pj = await pr.json();
+      if (pj && pj.ok && Array.isArray(pj.profiles)) {
+        profilesList = pj.profiles;
+        saveLocalProfiles(profilesList);
+        renderProfileOptions(pj.activeProfile);
+        localStorage.setItem('leeted_gm_active_prof', pj.activeProfile || savedActiveProf);
+      }
+      if (sj && sj.settings) {
+        syncSettingsUI(sj.settings);
+        localStorage.setItem('leeted_gm_last_settings_v1', JSON.stringify(sj.settings));
+      }
+    } catch (_) {}
+  }
+
+  async function pushSetting(patch, label) {
+    syncSettingsUI(patch);
+    if (patch.ratePreset) {
+      curSettings.rateValue = RATE_VAL_MAP[patch.ratePreset] || 98304;
+      syncSettingsUI(curSettings);
+      if (window.leeted && window.leeted.trayAction) window.leeted.trayAction('set-rate', { rate: patch.ratePreset });
+    }
+    try { localStorage.setItem('leeted_gm_last_settings_v1', JSON.stringify(curSettings)); } catch (_) {}
+    try {
+      const r = await fetch(`${API_BASE}/api/settings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patch)
+      });
+      const j = await r.json();
+      if (j && j.ok && j.settings) {
+        syncSettingsUI(j.settings);
+        localStorage.setItem('leeted_gm_last_settings_v1', JSON.stringify(j.settings));
+        logEl.textContent = `Gespeichert & aktiv (Reboot-Persistent): ${label} · Rate ${j.settings.ratePreset} (${j.settings.rateValue})`;
+      }
+    } catch (_) {
+      logEl.textContent = `Lokal gespeichert (${label}) — Server :1337 uebernimmt beim naechsten Start.`;
+    }
+  }
+
+  document.querySelectorAll('#gmFreqSeg button').forEach((b) => b.addEventListener('click', () => pushSetting({ targetFreq: Number(b.getAttribute('data-fq')) }, `${b.getAttribute('data-fq')} Hz`)));
+  document.querySelectorAll('#gmPresetSeg button').forEach((b) => b.addEventListener('click', () => pushSetting({ videoPreset: b.getAttribute('data-vp') }, `Video ${b.getAttribute('data-vp')}`)));
+  document.querySelectorAll('#gmDebugSeg button').forEach((b) => b.addEventListener('click', () => pushSetting({ debugMode: Number(b.getAttribute('data-dbg')) }, `Konsole ${b.getAttribute('data-dbg') === '1' ? 'DEBUG' : 'NORMAL'}`)));
+  document.querySelectorAll('#gmRateSeg button').forEach((b) => {
+    b.addEventListener('click', () => {
+      const rt = b.getAttribute('data-rt');
+      pushSetting({ ratePreset: rt }, `Windows/CS2 Rate ${rt} (${RATE_VAL_MAP[rt]})`);
+    });
+  });
+  document.querySelectorAll('#gmTargetRateSeg button').forEach((b) => {
+    b.addEventListener('click', () => {
+      const gmrt = b.getAttribute('data-gmrt');
+      pushSetting({ gameModeRatePreset: gmrt, gameModeAutoThrottle: true }, `GameMode Ziel-Rate ${gmrt}`);
+    });
+  });
+  document.querySelectorAll('#gmTickSeg button').forEach((b) => {
+    b.addEventListener('click', () => {
+      const tick = Number(b.getAttribute('data-tick'));
+      pushSetting({ cs2ExtraTick: tick }, `CS2 Extra Tick ${tick} + Win-Net Sync`);
+    });
+  });
+  document.querySelectorAll('#gmRagdollSeg button').forEach((b) => {
+    b.addEventListener('click', () => {
+      const rag = Number(b.getAttribute('data-rag'));
+      pushSetting({ cs2KillRagdolls: rag }, `Kill-Ragdolls ${rag === 1 ? 'EIN' : 'AUS'}`);
+    });
+  });
+  document.getElementById('btnGmAutoThrottle').addEventListener('click', () => {
+    const next = !(curSettings.gameModeAutoThrottle !== false);
+    pushSetting({ gameModeAutoThrottle: next }, `GameMode Auto-Drossel ${next ? 'AN' : 'AUS'}`);
+  });
+
+  // Profiles
+  document.getElementById('gmProfileSelect').addEventListener('change', updateDeleteBtnState);
+  document.getElementById('btnGmCreateProfile').addEventListener('click', async () => {
+    const inp = document.getElementById('gmProfileNameInput');
+    const rawName = inp.value.trim() || `Setup ${curSettings.ratePreset} ${curSettings.videoPreset}`;
+    const snap = { ...curSettings };
+    const localId = `USR_${rawName.toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 22) || Date.now()}`;
+    const entry = { id: localId, name: rawName, builtin: false, settings: snap };
+    const idx = profilesList.findIndex((p) => p.id === localId);
+    if (idx >= 0) profilesList[idx] = entry; else profilesList.push(entry);
+    saveLocalProfiles(profilesList);
+    curSettings.activeProfile = localId;
+    localStorage.setItem('leeted_gm_active_prof', localId);
+    localStorage.setItem('leeted_gm_last_settings_v1', JSON.stringify(curSettings));
+    renderProfileOptions(localId);
+    inp.value = '';
+    logEl.textContent = `Setup-Profil wird gespeichert: "${rawName}"...`;
+    try {
+      const r = await fetch(`${API_BASE}/api/profiles`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'save', id: localId, name: rawName, settings: snap })
+      });
+      const j = await r.json();
+      if (j && j.ok && Array.isArray(j.profiles)) {
+        profilesList = j.profiles;
+        saveLocalProfiles(profilesList);
+        curSettings.activeProfile = j.activeProfile;
+        localStorage.setItem('leeted_gm_active_prof', j.activeProfile);
+        localStorage.setItem('leeted_gm_last_settings_v1', JSON.stringify(curSettings));
+        renderProfileOptions(j.activeProfile);
+        logEl.textContent = `Setup-Profil angelegt & gespeichert: "${rawName}".`;
+        return;
+      }
+    } catch (_) {}
+    logEl.textContent = `Setup-Profil lokal angelegt: "${rawName}".`;
+  });
+
+  document.getElementById('btnGmApplyProfile').addEventListener('click', async () => {
+    const id = document.getElementById('gmProfileSelect').value;
+    const found = profilesList.find((p) => p.id === id);
+    if (!found) return;
+    localStorage.setItem('leeted_gm_active_prof', id);
+    try {
+      const r = await fetch(`${API_BASE}/api/profiles`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'apply', id })
+      });
+      const j = await r.json();
+      if (j && j.ok && j.settings) {
+        syncSettingsUI(j.settings);
+        localStorage.setItem('leeted_gm_last_settings_v1', JSON.stringify(j.settings));
+        logEl.textContent = `Setup-Profil aktiv: "${found.name}" -> Rate ${j.settings.ratePreset} · Video ${j.settings.videoPreset}.`;
+        return;
+      }
+    } catch (_) {}
+    syncSettingsUI({ ...(found.settings || {}), activeProfile: id });
+    localStorage.setItem('leeted_gm_last_settings_v1', JSON.stringify(curSettings));
+    logEl.textContent = `Setup-Profil lokal aktiv: "${found.name}".`;
+  });
+
+  document.getElementById('btnGmDeleteProfile').addEventListener('click', async () => {
+    const id = document.getElementById('gmProfileSelect').value;
+    const found = profilesList.find((p) => p.id === id);
+    if (!found || found.builtin) return;
+    profilesList = profilesList.filter((p) => p.id !== id);
+    saveLocalProfiles(profilesList);
+    renderProfileOptions('PRO_STD');
+    try {
+      const r = await fetch(`${API_BASE}/api/profiles`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'delete', id })
+      });
+      const j = await r.json();
+      if (j && j.ok && Array.isArray(j.profiles)) {
+        profilesList = j.profiles;
+        saveLocalProfiles(profilesList);
+        renderProfileOptions(j.activeProfile);
+      }
+    } catch (_) {}
+    logEl.textContent = `Profil geloescht: "${found.name}".`;
+  });
+
+  document.getElementById('btnGmResetDefaults').addEventListener('click', async () => {
+    const now = Date.now();
+    const btn = document.getElementById('btnGmResetDefaults');
+    if (now > resetArmedUntil) {
+      resetArmedUntil = now + 4500;
+      btn.textContent = 'SICHER? NOCHMAL';
+      logEl.textContent = 'Werkseinstellung scharf: Innerhalb von 4s erneut klicken zum expliziten Reset.';
+      setTimeout(() => { if (Date.now() > resetArmedUntil) btn.textContent = 'WERKSEINSTELLUNG'; }, 4600);
+      return;
+    }
+    resetArmedUntil = 0;
+    btn.textContent = 'WERKSEINSTELLUNG';
+    await pushSetting({ resetDefaults: true, cs2ExtraTick: 1, cs2KillRagdolls: 1 }, 'Factory-Reset (Tick 1, Ragdolls 1)');
+  });
+
+  window.addEventListener('leeted:settings-updated', (ev) => syncSettingsUI(ev.detail));
+
+  async function runAction(target, msg) {
+    logEl.textContent = msg;
+    if (window.leeted) {
+      if (target === 'discord_pip' && window.leeted.openDiscordPiP) return window.leeted.openDiscordPiP();
+      if (target === 'teamspeak' && window.leeted.teamSpeakAction) return window.leeted.teamSpeakAction();
+      if (target === 'server_picker' && window.leeted.openServerPicker) return window.leeted.openServerPicker();
+      if (target === 'cs2_clean' && window.leeted.openDirect) return window.leeted.openDirect('clean_start_cs2');
+    }
+    try {
+      await fetch(`${API_BASE}/api/launch`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ target })
+      });
+    } catch (_) {}
+  }
+
+  document.getElementById('btnGmCleanCs2').addEventListener('click', () => runAction('cs2_clean', 'Clean & CS2 Start (App 730) gestartet.'));
+  document.getElementById('btnGmModeCs2').addEventListener('click', async () => {
+    const gmRt = curSettings.gameModeRatePreset || 'LOW';
+    logEl.textContent = `GAME MODE + CS2 (730) startet · Rate drosselt auf ${gmRt}...`;
+    document.getElementById('gmShellState').textContent = 'EXPLORER BEENDET';
+    if (window.leeted && window.leeted.gameMode) window.leeted.gameMode(true, true);
+    else {
+      try {
+        await fetch(`${API_BASE}/api/gamemode`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ active: true, withCs2: true }) });
+        setTimeout(loadStatus, 1800);
+      } catch (_) {}
+    }
+  });
+  document.getElementById('btnGmNpi').addEventListener('click', () => {
+    if (window.leeted && window.leeted.run) {
+      window.leeted.run('npi_open');
+      logEl.textContent = 'NVIDIA Profile Inspector (BIG Clan / 999 FPS) geoeffnet.';
+    } else runAction('npi_open', 'NVIDIA Profile Inspector (BIG Clan / 999 FPS) gestartet.');
+  });
+  document.getElementById('btnGmMinimize').addEventListener('click', () => {
+    if (window.leeted && window.leeted.minimizeGameMode) window.leeted.minimizeGameMode();
+    else logEl.textContent = 'Minimieren nur im Electron GameMode Overlay aktiv.';
+  });
+  if (!isElectronOverlay) document.getElementById('btnGmMinimize').style.display = 'none';
+  document.getElementById('btnGmDiscord').addEventListener('click', () => runAction('discord_pip', 'Discord PiP-Fenster aktiviert.'));
+  document.getElementById('btnGmTs3').addEventListener('click', () => runAction('teamspeak', 'TeamSpeak 3 Client wird geprueft/gestartet.'));
+  document.getElementById('btnGmPicker').addEventListener('click', () => runAction('server_picker', 'CS2 Server Picker wird gestartet.'));
+  document.getElementById('btnGmTaktik').addEventListener('click', () => {
+    if (window.leeted && window.leeted.openLeetermWeb) { window.leeted.openLeetermWeb('/taktik.html'); logEl.textContent = 'Taktik-Board im internen Overlay geoeffnet.'; }
+    else window.location.href = './taktik.html';
+  });
+  document.getElementById('btnGmNotes').addEventListener('click', () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('leeted_gamer_notes_v1') || '{}');
+      saved.open = true;
+      localStorage.setItem('leeted_gamer_notes_v1', JSON.stringify(saved));
+    } catch (_) {}
+    if (window.leeted && window.leeted.openLeetermWeb) { window.leeted.openLeetermWeb('/taktik.html'); logEl.textContent = '4-Ordner Gamer Notes (F2 CFG-Mirror) geoeffnet.'; }
+    else window.location.href = './taktik.html';
+  });
+  document.getElementById('btnGmWeb').addEventListener('click', () => {
+    if (window.leeted && window.leeted.openLeetermWeb) { window.leeted.openLeetermWeb('/'); logEl.textContent = 'LEETERM[TUI]™ (:1337) geoeffnet.'; }
+    else window.location.href = './index.html';
+  });
+
+  // Quick-Backup via /api/backups
+  async function triggerQuickBackup(payload, label) {
+    logEl.textContent = `Backup wird erstellt: ${label}...`;
+    try {
+      const r = await fetch(`${API_BASE}/api/backups`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const j = await r.json();
+      if (j && j.ok) {
+        logEl.textContent = `✓ Backup OK (${label}) -> ${j.latestSnapshot || j.baseDir || 'Dokumente\\LEETED_BACKUPS'}`;
+        return;
+      }
+      logEl.textContent = `× ${j.error || 'Backup-Endpunkt nicht verfuegbar'}`;
+    } catch (_) {
+      logEl.textContent = '× Server :1337 offline — nutze GameFeeling_Backup_Restore.bat in Dokumente\\LEETED_BACKUPS.';
+    }
+  }
+  document.querySelectorAll('[data-bk-mode]').forEach((b) => b.addEventListener('click', () => triggerQuickBackup({ mode: b.getAttribute('data-bk-mode') }, b.textContent.trim())));
+  document.querySelectorAll('[data-bk-area]').forEach((b) => b.addEventListener('click', () => triggerQuickBackup({ mode: 'backup_area', areas: b.getAttribute('data-bk-area') }, b.textContent.trim())));
+
+  // CS2 Feature Toggles Modal
+  function renderCfgFeatureList() {
+    const host = document.getElementById('cfgFeatureList');
+    if (!host) return;
+    host.innerHTML = cfgSchema.map((grp) => {
+      const btns = grp.values.map((v) => `<button type="button" class="${String(grp.val) === String(v) ? 'on' : ''}" data-cfg-opt="${esc(grp.optKey)}" data-cfg-val="${esc(v)}">${esc((grp.labels && grp.labels[v]) || v)}</button>`).join('');
+      const subs = (grp.subs || []).length
+        ? `<div class="feat-sub-list">${grp.subs.map((sub) => {
+            const sb = sub.values.map((v) => `<button type="button" class="${String(sub.val) === String(v) ? 'on' : ''}" data-cfg-opt="${esc(sub.optKey)}" data-cfg-val="${esc(v)}">${esc((sub.labels && sub.labels[v]) || v)}</button>`).join('');
+            return `<div class="feat-sub-row"><span>▸ ${esc(sub.label)}</span><div class="tui-seg">${sb}</div></div>`;
+          }).join('')}</div>`
+        : '';
+      return `<div class="feat-card"><div class="feat-head"><div style="font-weight:800;font-size:12px;">${esc(grp.titleDe)}</div><div class="tui-seg">${btns}</div></div>${subs}</div>`;
+    }).join('');
+    host.querySelectorAll('[data-cfg-opt]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const k = btn.getAttribute('data-cfg-opt');
+        const v = btn.getAttribute('data-cfg-val');
+        for (const grp of cfgSchema) {
+          if (grp.optKey === k) grp.val = v;
+          for (const sub of (grp.subs || [])) if (sub.optKey === k) sub.val = v;
+        }
+        renderCfgFeatureList();
+      });
+    });
+  }
+  async function openCfgModal() {
+    document.getElementById('csFeatureModal').classList.add('open');
+    try {
+      const saved = JSON.parse(localStorage.getItem(CFG_OPTS_LS_KEY) || 'null');
+      if (saved) {
+        for (const grp of cfgSchema) {
+          if (saved[grp.optKey] !== undefined) grp.val = String(saved[grp.optKey]);
+          for (const sub of (grp.subs || [])) if (saved[sub.optKey] !== undefined) sub.val = String(saved[sub.optKey]);
+        }
+      }
+    } catch (_) {}
+    try {
+      const r = await fetch(`${API_BASE}/api/cfg-options`, { cache: 'no-store' });
+      if (r.ok) {
+        const j = await r.json();
+        if (j && j.options) {
+          for (const grp of cfgSchema) {
+            if (j.options[grp.optKey] !== undefined) grp.val = String(j.options[grp.optKey]);
+            for (const sub of (grp.subs || [])) if (j.options[sub.optKey] !== undefined) sub.val = String(j.options[sub.optKey]);
+          }
+          document.getElementById('cfgOptionsSource').textContent = 'LIVE: /api/cfg-options';
+        }
+      }
+    } catch (_) {
+      document.getElementById('cfgOptionsSource').textContent = 'OFFLINE SCHEMA (localStorage)';
+    }
+    renderCfgFeatureList();
+  }
+  const closeCfgModal = () => document.getElementById('csFeatureModal').classList.remove('open');
+  document.getElementById('btnGmCfgModal').addEventListener('click', openCfgModal);
+  document.getElementById('btnGmToolsCfg').addEventListener('click', openCfgModal);
+  document.getElementById('btnCloseCfgModal').addEventListener('click', closeCfgModal);
+  document.getElementById('btnCancelCfgModal').addEventListener('click', closeCfgModal);
+  document.getElementById('btnCfgAllNew').addEventListener('click', () => {
+    for (const grp of cfgSchema) {
+      grp.val = grp.optKey === 'opt_extra_tick' ? '1' : '1';
+      for (const sub of (grp.subs || [])) sub.val = '1';
+    }
+    renderCfgFeatureList();
+  });
+  document.getElementById('btnCfgAllOld').addEventListener('click', () => {
+    for (const grp of cfgSchema) {
+      grp.val = '0';
+      for (const sub of (grp.subs || [])) sub.val = '0';
+    }
+    renderCfgFeatureList();
+  });
+  document.getElementById('btnSaveCfgOptions').addEventListener('click', async () => {
+    const options = {};
+    for (const grp of cfgSchema) {
+      options[grp.optKey] = String(grp.val);
+      for (const sub of (grp.subs || [])) options[sub.optKey] = String(sub.val);
+    }
+    try { localStorage.setItem(CFG_OPTS_LS_KEY, JSON.stringify(options)); } catch (_) {}
+    try {
+      const r = await fetch(`${API_BASE}/api/cfg-options`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ options })
+      });
+      if (r.ok) {
+        document.getElementById('cfgSaveNotice').textContent = 'Gespeichert — im Spiel [EINFG] fuer Live-Refresh druecken';
+        logEl.textContent = 'CS2 Funktionen gespeichert — im Spiel [EINFG] fuer Live-Refresh druecken.';
+        return;
+      }
+    } catch (_) {}
+    document.getElementById('cfgSaveNotice').textContent = 'Lokal gespeichert — im Spiel [EINFG] fuer Live-Refresh druecken';
+  });
+
+  document.getElementById('btnStartGameMode').addEventListener('click', async () => {
+    const gmRt = curSettings.gameModeRatePreset || 'LOW';
+    logEl.textContent = `GAME MODE Isolation aktiv · Rate drosselt automatisch auf ${gmRt} (${RATE_VAL_MAP[gmRt] || 98304})...`;
+    document.getElementById('gmShellState').textContent = 'EXPLORER BEENDET';
+    if (window.leeted && window.leeted.gameMode) window.leeted.gameMode(true, false);
+    else {
+      try {
+        await fetch(`${API_BASE}/api/gamemode`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ active: true }) });
+        setTimeout(loadStatus, 1800);
+      } catch (_) {}
+    }
+  });
+
+  document.getElementById('btnExitGameMode').addEventListener('click', async () => {
+    allowExit = true;
+    logEl.textContent = 'GAME MODE beendet · Rate & Windows Explorer werden wiederhergestellt...';
+    document.getElementById('gmShellState').textContent = 'WHITELIST BEREIT';
+    if (window.leeted && window.leeted.gameMode) window.leeted.gameMode(false, false);
+    else {
+      try {
+        await fetch(`${API_BASE}/api/gamemode`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ active: false }) });
+        setTimeout(loadStatus, 1800);
+      } catch (_) {}
+    }
+  });
+
+  // Bilingual & M4A1-S Click Audio
+  let gmLang = localStorage.getItem('dkz-leeted-lang') || 'de';
+  let gmSoundOn = localStorage.getItem('leeted-snd') !== '0';
+  let gmAc = null;
+  function gmSfxClick() {
+    if (!gmSoundOn) return;
+    try {
+      gmAc = gmAc || new (window.AudioContext || window.webkitAudioContext)();
+      if (gmAc.state === 'suspended') gmAc.resume();
+      const t = gmAc.currentTime;
+      const o = gmAc.createOscillator();
+      const g = gmAc.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(175, t);
+      o.frequency.exponentialRampToValueAtTime(52, t + 0.045);
+      g.gain.setValueAtTime(0.055, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
+      o.connect(g); g.connect(gmAc.destination);
+      o.start(t); o.stop(t + 0.06);
+    } catch (_) {}
+  }
+
+  const GM_I18N = {
+    de: {
+      brandSub: 'LΞΞ7ΞÐ™ | Eine DkZ™ Entwicklung · 0-Overflow TUI',
+      h1Title: 'LΞΞ7ΞÐ™ TUICSS COMPACT GAME MODE HUD',
+      leadHtml: 'Kompaktes BIOS/TUI-Overlay fuer CS2 R14 PRO: Explorer &amp; Bloat-Isolation, Windows-AFD/CS2 Rate (inkl. GameMode <code>LOW 98304</code>), CS2 Extra Tick (<code>1</code> STD) &amp; Kill-Ragdolls (<code>1</code> EIN), Setup-Profile, Quick-Backup &amp; Reboot-Persistenz.',
+      tileShell: 'DESKTOP SHELL', tileVideo: 'VIDEO & NVIDIA', tileRate: 'WINDOWS / CS2 RATE', tileFreq: 'FREQUENZ / KERNEL',
+      lblLiveRate: '// AKTIVE WINDOWS AFD & CS2 RATE (REBOOT-PERSISTENT)',
+      lblGmRate: '// ZIEL-RATE BEI GAMEMODE-START (AUF LOW DROSSELBAR)',
+      btnStart: 'GAME MODE ISOLATION AKTIVIEREN', btnExit: 'GAME MODE BEENDEN & EXPLORER STARTEN',
+      sndOn: 'TON · AN', sndOff: 'TON · AUS'
+    },
+    en: {
+      brandSub: 'LΞΞ7ΞÐ™ | Engineered by DkZ™ · 0-Overflow TUI',
+      h1Title: 'LΞΞ7ΞÐ™ TUICSS COMPACT GAME MODE HUD',
+      leadHtml: 'Compact BIOS/TUI overlay for CS2 R14 PRO: Explorer &amp; bloat isolation, Windows AFD &amp; CS2 rate throttle (incl. GameMode <code>LOW 98304</code>), CS2 Extra Tick (<code>1</code> STD) &amp; Kill-Ragdolls (<code>1</code> ON), setup profiles, quick backup &amp; reboot persistence.',
+      tileShell: 'DESKTOP SHELL', tileVideo: 'VIDEO & NVIDIA', tileRate: 'WINDOWS / CS2 RATE', tileFreq: 'FREQUENCY / KERNEL',
+      lblLiveRate: '// ACTIVE WINDOWS AFD & CS2 RATE (REBOOT-PERSISTENT)',
+      lblGmRate: '// GAMEMODE TARGET RATE (THROTTLE TO LOW)',
+      btnStart: 'ACTIVATE GAME MODE ISOLATION', btnExit: 'EXIT GAME MODE & RESTART EXPLORER',
+      sndOn: 'SFX · ON', sndOff: 'SFX · OFF'
+    }
+  };
+
+  function applyGmLang(lang) {
+    gmLang = lang === 'en' ? 'en' : 'de';
+    localStorage.setItem('dkz-leeted-lang', gmLang);
+    const d = GM_I18N[gmLang];
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const k = el.getAttribute('data-i18n');
+      if (k === 'leadHtml') el.innerHTML = d.leadHtml;
+      else if (d[k]) el.textContent = d[k];
+    });
+    document.getElementById('btnStartGameMode').textContent = d.btnStart;
+    document.getElementById('btnExitGameMode').textContent = d.btnExit;
+    document.getElementById('btnGmSound').textContent = gmSoundOn ? d.sndOn : d.sndOff;
+    document.querySelectorAll('#gmLangSeg button').forEach((b) => b.classList.toggle('on', b.getAttribute('data-l') === gmLang));
+  }
+  document.querySelectorAll('#gmLangSeg button').forEach((b) => b.addEventListener('click', () => { gmSfxClick(); applyGmLang(b.getAttribute('data-l')); }));
+  document.getElementById('btnGmSound').addEventListener('click', () => {
+    gmSoundOn = !gmSoundOn;
+    localStorage.setItem('leeted-snd', gmSoundOn ? '1' : '0');
+    applyGmLang(gmLang);
+    gmSfxClick();
+  });
+  document.querySelectorAll('.tui-button, .tui-seg button').forEach((el) => el.addEventListener('click', gmSfxClick));
+  applyGmLang(gmLang);
+
+  // CS2 Radar & Vector Canvas
+  (() => {
+    const cv = document.getElementById('leeted-pro-bg');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let w = 1280, h = 720, t0 = performance.now();
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth || 1280; h = window.innerHeight || 720;
+      cv.width = Math.floor(w * dpr); cv.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function frame(now) {
+      const t = (now - t0) / 1000;
+      ctx.clearRect(0, 0, w, h);
+      const th = document.documentElement.getAttribute('data-theme') || 'dark';
+      const acc = th === 'matrix' ? 'rgba(182,255,0,' : (th === 'light' ? 'rgba(200,10,54,' : 'rgba(250,30,78,');
+      const step = 48;
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = acc + (th === 'light' ? '0.05)' : '0.075)');
+      ctx.beginPath();
+      for (let x = (t * 6) % step; x < w; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+      for (let y = (t * 4) % step; y < h; y += step) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+      ctx.stroke();
+      const rx = w * 0.88, ry = h * 0.16, rmax = Math.min(w, h) * 0.14;
+      for (let ring = 1; ring <= 3; ring++) {
+        ctx.beginPath(); ctx.arc(rx, ry, (rmax / 3) * ring, 0, Math.PI * 2);
+        ctx.strokeStyle = acc + '0.13)'; ctx.stroke();
+      }
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.arc(rx, ry, rmax, t * 0.9, t * 0.9 + 0.55); ctx.closePath();
+      ctx.fillStyle = acc + '0.11)'; ctx.fill();
+      if (!reduce) requestAnimationFrame(frame);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+    requestAnimationFrame(frame);
+  })();
+
+  loadStatus();
+})();
+</script>
+</body>
+</html>

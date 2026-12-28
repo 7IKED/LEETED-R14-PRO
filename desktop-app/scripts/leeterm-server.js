@@ -10,8 +10,8 @@ const { execFile, spawn } = require('child_process');
 const PORT = 1337;
 const HOST = '0.0.0.0';
 const BRAND_LOGO = 'LΞΞ7ΞÐ™';
-const VERSION = 'v1.33.7.012[beta]';
-const RELEASE_TARGET = 'v1.33.7.012[beta] · R14-GOLD-2026-12-12';
+const VERSION = 'v1.33.7.013[beta]';
+const RELEASE_TARGET = 'v1.33.7.013[beta] · R14-GOLD-2026-12-12';
 
 const CSGO_CFG_DIR = 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg';
 const USER_OPTIONS_CFG = path.join(CSGO_CFG_DIR, 'user', 'user_options.cfg');
@@ -19,6 +19,8 @@ const STAGING_CFG_DIR = 'C:\\DEVKiTZ\\01_PROJECTS\\LEETED_R14_STAGING\\cfg';
 const STAGING_USER_OPTIONS_CFG = path.join(STAGING_CFG_DIR, 'user', 'user_options.cfg');
 const STAGING_START_CROSS_CFG = path.join(STAGING_CFG_DIR, 'user', 'user_start_crosshairs.cfg');
 const LIVE_START_CROSS_CFG = path.join(CSGO_CFG_DIR, 'user', 'user_start_crosshairs.cfg');
+const STAGING_ALT_CROSS_CFG = path.join(STAGING_CFG_DIR, 'user', 'user_alt_crosshairs.cfg');
+const LIVE_ALT_CROSS_CFG = path.join(CSGO_CFG_DIR, 'user', 'user_alt_crosshairs.cfg');
 const STAGING_SENS_STAGES_CFG = path.join(STAGING_CFG_DIR, 'user', 'user_sens_stages.cfg');
 const LIVE_SENS_STAGES_CFG = path.join(CSGO_CFG_DIR, 'user', 'user_sens_stages.cfg');
 const STAGING_TABLET_LIVE_CFG = path.join(STAGING_CFG_DIR, 'user', 'user_tablet_live.cfg');
@@ -852,11 +854,26 @@ function runBackupScriptAction(body) {
 // v1.33.7.009[beta]: 5-SLOT START CROSSHAIRS, DASHBOARD-LOCK, 3x-REGEL & AUTO-GIT
 // -----------------------------------------------------------------------------
 const CROSSHAIR_SLOTS = ['normal', 'attax', 'postshot', 'space', 'knife'];
+const ALT_CROSSHAIR_SLOTS = ['alt1', 'alt2', 'alt3', 'alt4', 'alt5', 'alt6', 'alt7'];
+
+function getDefaultAltCrosshairs7() {
+  return {
+    alt1: { label: 'ALT 1 · Weiss S2 Wide', enabled: true, style: 2, recoil: 0, dot: 0, t: 0, gap: 2, length: 3, thickness: 10, drawoutline: 0, r: 255, g: 255, b: 255, a: 255, outR: 0, outG: 0, outB: 0, outA: 255, spreadLimit: 0, splitdist: 0, innermod: 1, outermod: 0.3, splitratio: 0.7, dotScale: 1, sharecode: 'CSaXPtXO7xr3bb2VxtCCzamzKChx8DCYQdbGxzBbDhXwGF' },
+    alt2: { label: 'ALT 2 · Schwarz Block S4', enabled: true, style: 4, recoil: 0, dot: 0, t: 0, gap: 3, length: 1, thickness: 32, drawoutline: 2, r: 0, g: 0, b: 0, a: 255, outR: 127, outG: 127, outB: 127, outA: 64, spreadLimit: 0, splitdist: 2, innermod: 1, outermod: 0.3, splitratio: 0.5, dotScale: 1, sharecode: 'CShAmW8N4t4uFnq3aPPJPchPz7cPqyxhvdSNpy8NB2xOym' },
+    alt3: { label: 'ALT 3 · Schwarz Dyn S3', enabled: true, style: 3, recoil: 0, dot: 0, t: 0, gap: 4, length: 10, thickness: 4, drawoutline: 1, r: 0, g: 0, b: 0, a: 128, outR: 191, outG: 191, outB: 191, outA: 64, spreadLimit: 0, splitdist: 2, innermod: 1, outermod: 0.3, splitratio: 1, dotScale: 1, sharecode: 'CS65OOdvv94f3uKETBQmN6AT2koOPfMVcFOeTZYyhDcCyG' },
+    alt4: { label: 'ALT 4 · Gruen Recoil S6', enabled: true, style: 6, recoil: 1, dot: 0, t: 0, gap: 1, length: 3, thickness: 2, drawoutline: 0, r: 11, g: 255, b: 0, a: 255, outR: 0, outG: 0, outB: 0, outA: 255, spreadLimit: 227, splitdist: 3, innermod: 0, outermod: 1, splitratio: 1, dotScale: 1, sharecode: 'CS6Ka6mzwmqPvMADrBRHP3Kjqph7FWP6kktXMnGBvOn3EN' },
+    alt5: { label: 'ALT 5 · Crimson T-Bar S2', enabled: true, style: 2, recoil: 0, dot: 0, t: 1, gap: 1, length: 100, thickness: 1, drawoutline: 2, r: 251, g: 32, b: 91, a: 249, outR: 0, outG: 0, outB: 0, outA: 192, spreadLimit: 0, splitdist: 0, innermod: 1, outermod: 0.3, splitratio: 0.98, dotScale: 1.5, sharecode: 'CS2bBsoiaRzb5tkWtXGMbPk9YKtjqnGnrzFLVUHrHQYhVP' },
+    alt6: { label: 'ALT 6 · Kleines X Mini-Gap', enabled: true, style: 4, recoil: 0, dot: 0, t: 0, gap: -2, length: 2, thickness: 1, drawoutline: 1, r: 182, g: 255, b: 0, a: 255, outR: 0, outG: 0, outB: 0, outA: 220, spreadLimit: 255, splitdist: 0, innermod: 0, outermod: 0.3, splitratio: 0, dotScale: 1, sharecode: 'CSWmfqqCi99VGpiFPeLnd8j4mdKdRdbe99OuDEMOO8oFQk' },
+    alt7: { label: 'ALT 7 · Micro-X Tight-Gap', enabled: true, style: 4, recoil: 0, dot: 0, t: 0, gap: -3, length: 1, thickness: 1, drawoutline: 2, r: 0, g: 255, b: 255, a: 255, outR: 0, outG: 0, outB: 0, outA: 180, spreadLimit: 255, splitdist: 0, innermod: 0, outermod: 0.3, splitratio: 0, dotScale: 1, sharecode: 'CSAsoUUTWMRE4ZHHVqpGQpT5GwbWKpmo2NtLB5heNGBWWM' }
+  };
+}
 
 function getDefaultCrosshairs5() {
   return {
     version: VERSION,
     updatedAt: new Date().toISOString(),
+    specialAttaxOff: false,
+    altSlots: getDefaultAltCrosshairs7(),
     slots: {
       normal: {
         label: 'NORMAL (Start STD)',
@@ -909,13 +926,13 @@ function sanitizeSlotData(input, base) {
   return {
     label: String(s.label || b.label).replace(/[\r\n";]/g, ' ').trim().slice(0, 64),
     enabled: s.enabled === undefined ? (b.enabled !== false) : Boolean(s.enabled),
-    style: Math.round(clampNum(s.style, 0, 7, b.style)),
+    style: Math.round(clampNum(s.style, 0, 9, b.style)),
     recoil: clampNum(s.recoil, 0, 1, b.recoil) ? 1 : 0,
     dot: clampNum(s.dot, 0, 1, b.dot) ? 1 : 0,
     t: clampNum(s.t, 0, 1, b.t) ? 1 : 0,
-    gap: clampNum(s.gap, -100, 100, b.gap),
+    gap: clampNum(s.gap, -3840, 3840, b.gap),
     length: clampNum(s.length, 0, 255, b.length),
-    thickness: clampNum(s.thickness, 0, 10, b.thickness),
+    thickness: clampNum(s.thickness, 0, 32, b.thickness),
     drawoutline: Math.round(clampNum(s.drawoutline, 0, 2, b.drawoutline)),
     r: Math.round(clampNum(s.r, 0, 255, b.r)),
     g: Math.round(clampNum(s.g, 0, 255, b.g)),
@@ -925,7 +942,13 @@ function sanitizeSlotData(input, base) {
     outG: Math.round(clampNum(s.outG, 0, 255, b.outG)),
     outB: Math.round(clampNum(s.outB, 0, 255, b.outB)),
     outA: Math.round(clampNum(s.outA, 0, 255, b.outA)),
-    sharecode: String(s.sharecode || b.sharecode || '').replace(/[^A-Za-z0-9\-]/g, '').slice(0, 64)
+    spreadLimit: Math.round(clampNum(s.spreadLimit, 0, 255, b.spreadLimit !== undefined ? b.spreadLimit : 255)),
+    splitdist: Math.round(clampNum(s.splitdist, 0, 127, b.splitdist !== undefined ? b.splitdist : 0)),
+    innermod: clampNum(s.innermod, 0, 1, b.innermod !== undefined ? b.innermod : 0),
+    outermod: clampNum(s.outermod, 0.3, 1, b.outermod !== undefined ? b.outermod : 0.3),
+    splitratio: clampNum(s.splitratio, 0, 1, b.splitratio !== undefined ? b.splitratio : 0),
+    dotScale: clampNum(s.dotScale, 0.1, 2, b.dotScale !== undefined ? b.dotScale : 1),
+    sharecode: String(s.sharecode !== undefined ? s.sharecode : (b.sharecode || '')).replace(/[^A-Za-z0-9\-]/g, '').slice(0, 64)
   };
 }
 
@@ -940,9 +963,98 @@ function loadCrosshairs5() {
         }
         def.updatedAt = parsed.updatedAt || def.updatedAt;
       }
+      if (parsed && typeof parsed.specialAttaxOff === 'boolean') {
+        def.specialAttaxOff = parsed.specialAttaxOff;
+      }
+      if (parsed && parsed.altSlots && typeof parsed.altSlots === 'object') {
+        for (const ak of ALT_CROSSHAIR_SLOTS) {
+          def.altSlots[ak] = sanitizeSlotData(parsed.altSlots[ak], def.altSlots[ak]);
+        }
+      }
     }
   } catch (_) {}
   return def;
+}
+
+function generateAltCrosshairsCfg(data) {
+  const defAlt = getDefaultAltCrosshairs7();
+  const srcAlt = (data && data.altSlots && typeof data.altSlots === 'object') ? data.altSlots : {};
+  const spOff = Boolean(data && data.specialAttaxOff);
+  const lines = [
+    '// =============================================================================',
+    '// LΞΞ7ΞÐ™ R14 PRO v1.33.7.013[beta] — 7 ALTERNATIVE USER CROSSHAIRS (ALT+↓ / ALT+→)',
+    '// Aktiv wenn "Spezial-Crosshairs & ATTAX AUS" (opt_special_attax_off_1) aktiv ist!',
+    '// ALT+Pfeil RECHTS = naechstes (1->7) | ALT+Pfeil RUNTER = vorheriges (7->1)',
+    '// =============================================================================',
+    '//#info (cfg/user/user_alt_crosshairs.cfg | 7 alternative User-Crosshairs + Spezial/ATTAX-AUS Schalter)',
+    ''
+  ];
+  ALT_CROSSHAIR_SLOTS.forEach((ak, i) => {
+    const n = i + 1;
+    const c = sanitizeSlotData(srcAlt[ak], defAlt[ak]);
+    const safeLbl = String(c.label || `ALT ${n}`).replace(/[\r\n";()]/g, ' ').slice(0, 48);
+    lines.push(`//#info (r14_uch${n}_p1 | ALT-Slot ${n} Geometrie: ${safeLbl})`);
+    lines.push(`alias "r14_uch${n}_p1" "cl_crosshairstyle ${c.style};cl_crosshair_recoil ${c.recoil};cl_crosshairdot ${c.dot};cl_crosshair_t ${c.t};cl_crosshair_gap ${c.gap};cl_crosshair_length ${c.length};cl_crosshair_thickness ${c.thickness};cl_crosshair_drawoutline ${c.drawoutline}"`);
+    lines.push(`//#info (r14_uch${n}_p2 | ALT-Slot ${n} Farbe & Outline)`);
+    lines.push(`alias "r14_uch${n}_p2" "cl_crosshaircolor 5;cl_crosshaircolor_r ${c.r};cl_crosshaircolor_g ${c.g};cl_crosshaircolor_b ${c.b};cl_crosshaircolor_a ${c.a};cl_crosshairoutline_r ${c.outR};cl_crosshairoutline_g ${c.outG};cl_crosshairoutline_b ${c.outB};cl_crosshairoutline_a ${c.outA};crosshair 1"`);
+    lines.push(`//#info (r14_uch${n}_p3 | ALT-Slot ${n} CS2 Dynamic Split & Dot Scale)`);
+    lines.push(`alias "r14_uch${n}_p3" "cl_crosshair_dynamic_spread_limit ${c.spreadLimit};cl_crosshair_dynamic_splitdist ${c.splitdist};cl_crosshair_dynamic_splitalpha_innermod ${c.innermod};cl_crosshair_dynamic_splitalpha_outermod ${c.outermod};cl_crosshair_dynamic_maxdist_splitratio ${c.splitratio};cl_ironsight_dot_scale ${c.dotScale}"`);
+    lines.push(`//#info (r14_uch${n}_rest | ALT-Slot ${n} Flach-Restore)`);
+    lines.push(`alias "r14_uch${n}_rest" "crosshair 1;r14_uch${n}_p1;r14_uch${n}_p2;r14_uch${n}_p3;ch1"`);
+    lines.push('');
+  });
+  for (let i = 0; i < 7; i++) {
+    const n = i + 1;
+    const nxt = ((i + 1) % 7) + 1;
+    const prv = ((i + 6) % 7) + 1;
+    lines.push(`//#info (r14_uch_s${n} | Aktiviert ALT-Slot ${n}/7 & setzt next=${nxt} / prev=${prv})`);
+    lines.push(`alias "r14_uch_s${n}" "r14_uch${n}_p1;r14_uch${n}_p2;r14_uch${n}_p3;alias cross_saved r14_uch${n}_rest;alias gmrcrossnow r14_uch${n}_p1;alias r14_alt7_next r14_uch_s${nxt};alias r14_alt7_prev r14_uch_s${prv};echo >>> [ALT-USER-CH ${n}/7] <<<;r14_hwc"`);
+  }
+  lines.push(
+    '',
+    '//#info (r14_alt7_next | Init Zeiger vorwaerts auf 1/7)',
+    'alias "r14_alt7_next" "r14_uch_s1"',
+    '//#info (r14_alt7_prev | Init Zeiger rueckwaerts auf 7/7)',
+    'alias "r14_alt7_prev" "r14_uch_s7"',
+    '//#info (alt_ch1 | Direkt ALT-Slot 1)',
+    'alias "alt_ch1" "r14_uch_s1"',
+    '//#info (alt_ch2 | Direkt ALT-Slot 2)',
+    'alias "alt_ch2" "r14_uch_s2"',
+    '//#info (alt_ch3 | Direkt ALT-Slot 3)',
+    'alias "alt_ch3" "r14_uch_s3"',
+    '//#info (alt_ch4 | Direkt ALT-Slot 4)',
+    'alias "alt_ch4" "r14_uch_s4"',
+    '//#info (alt_ch5 | Direkt ALT-Slot 5)',
+    'alias "alt_ch5" "r14_uch_s5"',
+    '//#info (alt_ch6 | Direkt ALT-Slot 6)',
+    'alias "alt_ch6" "r14_uch_s6"',
+    '//#info (alt_ch7 | Direkt ALT-Slot 7)',
+    'alias "alt_ch7" "r14_uch_s7"',
+    '//#info (alt_ch_next | Vorwaerts durch 7 User-Crosshairs)',
+    'alias "alt_ch_next" "r14_alt7_next"',
+    '//#info (alt_ch_prev | Rueckwaerts durch 7 User-Crosshairs)',
+    'alias "alt_ch_prev" "r14_alt7_prev"',
+    '//#info (cm_edit_std | Standard ALT+Pfeiltasten Editor [ATTAX-Form & -Farbe])',
+    'alias "cm_edit_std" "alias arrow_up cm_gou;alias arrow_down cm_god;alias arrow_left cm_gol;alias arrow_right cm_gor"',
+    '//#info (cm_edit_alt7 | ALT+↓ = User-CH zurueck | ALT+→ = User-CH vor [Release ueberschreibt nicht!])',
+    'alias "cm_edit_alt7" "alias arrow_up cm_gou;alias arrow_down r14_alt7_prev;alias arrow_left cm_gol;alias arrow_right r14_alt7_next;alias cm_rd cm_no;alias cm_rr cm_no"',
+    '//#info (r14_sp_atx_is_on | Status-Echo AN)',
+    'alias "r14_sp_atx_is_on" "echo >>> [SPEZIAL+ATTAX: AN · 5-Zustands-Engine aktiv] <<<"',
+    '//#info (r14_sp_atx_is_off | Status-Echo AUS)',
+    'alias "r14_sp_atx_is_off" "echo >>> [SPEZIAL+ATTAX: AUS · ALT+RUNTER/RECHTS = 7 USER-CROSSHAIRS] <<<"',
+    '//#info (r14_sp_atx_st | Status-Zeiger Init)',
+    `alias "r14_sp_atx_st" "${spOff ? 'r14_sp_atx_is_off' : 'r14_sp_atx_is_on'}"`,
+    '//#info (opt_special_attax_off_0 | Standard: 5-Zustands-Crosshair-Engine aktiv)',
+    'alias "opt_special_attax_off_0" "alias cm_edit cm_edit_std;alias cm_mgate cm_edit_std;alias r14_sp_atx_st r14_sp_atx_is_on;echo >>> [OPT_SPECIAL_ATTAX_OFF = 0: SPEZIAL+ATTAX AN] <<<"',
+    '//#info (opt_special_attax_off_1 | AUS: Spezial+ATTAX pausiert + ALT+↓/→ wechseln 7 User-Crosshairs [Depth<=5])',
+    'alias "opt_special_attax_off_1" "alias cm_agate cm_idle;alias os_attax ov_attax_0;opt_postshot_cross_0;opt_sub_space_cross_0;opt_sub_knife_cross_0;alias cm_edit cm_edit_alt7;alias cm_mgate cm_edit_alt7;alias r14_sp_atx_st r14_sp_atx_is_off;r14_sp_atx_is_off"',
+    `//#info (opt_special_attax_off_${spOff ? 1 : 0} | Gesetzt ueber LEETED Crosshair-Board)`,
+    `opt_special_attax_off_${spOff ? 1 : 0}`,
+    '//#info (Boot-Echo user_alt_crosshairs.cfg)',
+    `echo >>> [USER/USER_ALT_CROSSHAIRS.CFG v1.33.7.013 GELADEN: 7 ALT-SLOTS | SPECIAL_OFF=${spOff ? 1 : 0}] <<<`,
+    ''
+  );
+  return lines.join('\n');
 }
 
 function generateStartCrosshairsCfg(data) {
@@ -1189,12 +1301,14 @@ function generateSensStagesCfg(data) {
 function writeTabletLiveCfg(opts) {
   const txt = [
     '// =============================================================================',
-    '// LΞΞ7ΞÐ™ R14 PRO v1.33.7.012[beta] — TABLET LIVE-SYNC (F12 / ROLLEN)',
+    '// LΞΞ7ΞÐ™ R14 PRO v1.33.7.013[beta] — TABLET LIVE-SYNC (F12 / ROLLEN)',
     `// Aktualisiert: ${new Date().toISOString()}`,
     '// =============================================================================',
     '//#info (cfg/user/user_tablet_live.cfg | Sofortiger Ingame-Abgleich per Taste F12 [links neben DRUCK] oder ROLLEN)',
     '//#info (exec user/user_start_crosshairs.cfg | Laedt alle 5 Crosshair-Slots & AN/AUS-Schalter)',
     'exec user/user_start_crosshairs.cfg',
+    '//#info (exec user/user_alt_crosshairs.cfg | Laedt Spezial/ATTAX-Schalter & 7 alternative User-Crosshairs)',
+    'exec user/user_alt_crosshairs.cfg',
     '//#info (exec user/user_sens_stages.cfg | Laedt 3-Stufen Sensitivity & AN/AUS-Schalter)',
     'exec user/user_sens_stages.cfg',
     '//#info (r14_hwc | Speichert neuen Stand in CS2 config via host_writeconfig)',
@@ -1322,6 +1436,8 @@ function ensureDashboardLockCfg() {
     '//#info (cfg/leeted/R14_DASHBOARD_LOCK.cfg | EINFG stellt exakt den LEETED-Dashboard-Stand wieder her)',
     '//#info (user/user_start_crosshairs.cfg | Start-Crosshairs aus Dashboard)',
     'exec user/user_start_crosshairs.cfg',
+    '//#info (user/user_alt_crosshairs.cfg | Spezial+ATTAX-Schalter & 7 alternative User-Crosshairs)',
+    'exec user/user_alt_crosshairs.cfg',
     '//#info (user/user_options.cfg | Aktive Dashboard-Optionen & Schalter)',
     'exec user/user_options.cfg',
     '//#info (user/user_sens_stages.cfg | 3-Stufen Sensitivity Dashboard-Stand)',
@@ -1367,16 +1483,28 @@ function safeAutoGitCommit(commitMsg, relFiles) {
   });
 }
 
-function saveCrosshairs5(patchSlots, opts) {
+function saveCrosshairs5(patchOrPayload, opts) {
   const cur = loadCrosshairs5();
-  const src = (patchSlots && typeof patchSlots === 'object') ? patchSlots : {};
+  const payload = (patchOrPayload && typeof patchOrPayload === 'object') ? patchOrPayload : {};
+  const srcSlots = (payload.slots && typeof payload.slots === 'object') ? payload.slots : payload;
   for (const k of CROSSHAIR_SLOTS) {
-    if (src[k]) cur.slots[k] = sanitizeSlotData(src[k], cur.slots[k]);
+    if (srcSlots[k]) cur.slots[k] = sanitizeSlotData(srcSlots[k], cur.slots[k]);
+  }
+  if (typeof payload.specialAttaxOff === 'boolean') {
+    cur.specialAttaxOff = payload.specialAttaxOff;
+  }
+  if (payload.altSlots && typeof payload.altSlots === 'object') {
+    if (!cur.altSlots) cur.altSlots = getDefaultAltCrosshairs7();
+    for (const ak of ALT_CROSSHAIR_SLOTS) {
+      if (payload.altSlots[ak]) cur.altSlots[ak] = sanitizeSlotData(payload.altSlots[ak], cur.altSlots[ak]);
+    }
   }
   cur.version = VERSION;
   cur.updatedAt = new Date().toISOString();
-  const jsonTargets = (opts && opts.skipDisk) ? [] : [START_CROSSHAIRS_JSON];
-  const cfgTargets = (opts && opts.cfgTargets) || [STAGING_START_CROSS_CFG, LIVE_START_CROSS_CFG];
+  const skipDisk = Boolean(opts && opts.skipDisk);
+  const jsonTargets = skipDisk ? [] : [START_CROSSHAIRS_JSON];
+  const cfgTargets = (opts && opts.cfgTargets) || (skipDisk ? [] : [STAGING_START_CROSS_CFG, LIVE_START_CROSS_CFG]);
+  const altCfgTargets = (opts && opts.altCfgTargets) || (skipDisk ? [] : [STAGING_ALT_CROSS_CFG, LIVE_ALT_CROSS_CFG]);
   try {
     if (jsonTargets.length) {
       if (!fs.existsSync(USER_VAULT_DIR)) fs.mkdirSync(USER_VAULT_DIR, { recursive: true });
@@ -1384,6 +1512,7 @@ function saveCrosshairs5(patchSlots, opts) {
     }
   } catch (_) {}
   const cfgText = generateStartCrosshairsCfg(cur);
+  const altCfgText = generateAltCrosshairsCfg(cur);
   const writtenCfg = [];
   for (const fp of cfgTargets) {
     try {
@@ -1393,9 +1522,25 @@ function saveCrosshairs5(patchSlots, opts) {
       }
     } catch (_) {}
   }
+  for (const fp of altCfgTargets) {
+    try {
+      if (fs.existsSync(path.dirname(fp))) {
+        fs.writeFileSync(fp, Buffer.from(altCfgText, 'utf8'));
+        writtenCfg.push(fp);
+      }
+    } catch (_) {}
+  }
   const lockWritten = (opts && opts.skipLock) ? [] : ensureDashboardLockCfg();
   const tabletWritten = (opts && opts.skipLock) ? [] : writeTabletLiveCfg();
-  return { ok: true, data: cur, writtenCfg, lockWritten, tabletWritten, byteSize: Buffer.byteLength(cfgText, 'utf8') };
+  return {
+    ok: true,
+    data: cur,
+    writtenCfg,
+    lockWritten,
+    tabletWritten,
+    byteSize: Buffer.byteLength(cfgText, 'utf8'),
+    altByteSize: Buffer.byteLength(altCfgText, 'utf8')
+  };
 }
 
 function resolveAdaptiveStateFile(bodyOrParams) {
@@ -1910,10 +2055,15 @@ function startServer(opts = {}) {
           return sendJson(res, 403, { ok: false, error: 'LAN / Loopback only' });
         }
         const body = await parseJsonBody(req);
-        let patch = body.slots || body;
+        let patch = body;
         if (body && body.quickApply && body.quickApply.preset) {
-          const targetSlot = CROSSHAIR_SLOTS.includes(body.quickApply.targetSlot) ? body.quickApply.targetSlot : 'normal';
-          patch = { [targetSlot]: body.quickApply.preset };
+          const ts = body.quickApply.targetSlot;
+          if (ALT_CROSSHAIR_SLOTS.includes(ts)) {
+            patch = { altSlots: { [ts]: body.quickApply.preset } };
+          } else {
+            const targetSlot = CROSSHAIR_SLOTS.includes(ts) ? ts : 'normal';
+            patch = { slots: { [targetSlot]: body.quickApply.preset } };
+          }
         }
         const resSave = saveCrosshairs5(patch, {
           skipDisk: Boolean(body.dryRun),
@@ -1921,8 +2071,9 @@ function startServer(opts = {}) {
         });
         let gitRes = { ok: false, skipped: true };
         if (!body.dryRun && body.autoGit !== false) {
-          gitRes = await safeAutoGitCommit('feat(crosshairs): update 5-slot start crosshairs via UI/tablet', [
+          gitRes = await safeAutoGitCommit('feat(crosshairs): update 5+7 crosshairs via UI/tablet', [
             '01_PROJECTS/LEETED_R14_STAGING/cfg/user/user_start_crosshairs.cfg',
+            '01_PROJECTS/LEETED_R14_STAGING/cfg/user/user_alt_crosshairs.cfg',
             '01_PROJECTS/LEETED_R14_STAGING/cfg/user/user_tablet_live.cfg',
             '01_PROJECTS/LEETED_R14_STAGING/cfg/leeted/R14_DASHBOARD_LOCK.cfg'
           ]);

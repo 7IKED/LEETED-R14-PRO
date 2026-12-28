@@ -2,7 +2,7 @@
 <html lang="de" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<title>LEETED Setup v1.33.7.012[beta] — LEETED™ | Eine DkZ™ Entwicklung.</title>
+<title>LEETED Setup v1.33.7.013[beta] — LEETED™ | Eine DkZ™ Entwicklung.</title>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="components/bundle.css">
 <link rel="stylesheet" href="vendor/daisyui/daisyui-leeted.css">
@@ -14,6 +14,10 @@ html, body {
   background: var(--bg); color: var(--fg-1);
   font-family: var(--font-body); font-size: clamp(12px, 0.92vw, 13.5px); line-height: 1.48;
   user-select: none;
+}
+input, textarea, select {
+  user-select: text !important;
+  -webkit-user-select: text !important;
 }
 body.lt {
   display: grid;
@@ -546,6 +550,36 @@ header .dkz-bar-track { justify-content: flex-end; }
 section[data-gs-id="suite-sys"].col-collapsed,
 section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
 .ch5-card.off { opacity: .55; filter: grayscale(.35); }
+.ch5-card.paused-by-master { opacity: .42; filter: grayscale(.65); position: relative; }
+.ch-master-off-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 7px 10px; margin-bottom: 8px; background: var(--surface-2);
+  border: 1px solid var(--border-2); border-left: 3px solid var(--warn);
+}
+.ch-master-off-bar.is-off { border-color: var(--accent); border-left: 3px solid var(--accent); background: rgba(250,30,78,.09); }
+.ch-paste-btn {
+  border: 1px solid var(--border-2); background: var(--surface-3); color: var(--fg-1);
+  font: 700 10px/1 var(--font-mono); padding: 0 6px; cursor: pointer; flex: none; height: 24px;
+}
+.ch-paste-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+.ch-alt7-fold {
+  margin-top: 8px; border: 1px solid var(--border-1); background: var(--surface-2); padding: 7px 8px;
+}
+.ch-alt7-fold > summary {
+  cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between;
+  font: 700 10px var(--font-mono); color: var(--accent-ink); letter-spacing: .06em; padding: 2px 0;
+}
+.ch-alt7-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 7px; margin-top: 8px;
+}
+.ch-alt7-card {
+  background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--border-1);
+  padding: 7px; display: flex; flex-direction: column; gap: 5px; font: 10px var(--font-mono); min-width: 0;
+}
+.ch-alt7-lbl-inp {
+  width: 100%; background: var(--surface-1); color: var(--fg-1); border: 1px solid var(--border-1);
+  padding: 2px 5px; font: 700 9.5px var(--font-mono); min-width: 0;
+}
 .ch5-on-pill {
   display: inline-flex; align-items: center; gap: 3px; cursor: pointer;
   font: 700 8.5px var(--font-mono); padding: 1px 5px;
@@ -636,7 +670,7 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
     <div class="lt-emb" id="logoEmb"></div>
     <span class="lt-word">LΞΞ7<b>ΞÐ™</b></span>
   </div>
-  <span class="ver-tag" id="hdrVerTag" data-ver-full="v1.33.7.012[beta] · R14-GOLD-2026-12-12" data-ver-mid="v012 · R14" data-ver-short="v012">v1.33.7.012[beta] · R14-GOLD-2026-12-12</span>
+  <span class="ver-tag" id="hdrVerTag" data-ver-full="v1.33.7.013[beta] · R14-GOLD-2026-12-12" data-ver-mid="v013 · R14" data-ver-short="v013">v1.33.7.013[beta] · R14-GOLD-2026-12-12</span>
   <span class="lt-amp ok" id="wdAmpel" data-tip-title="MOUSE 1:1 KERNEL WATCHDOG" data-tip-desc="SPI=[0,0,0] Kernel-Lock überwacht die Mausbeschleunigung live."><i class="lt-led"></i><span data-i18n="wdActive">MOUSE 1:1 KERNEL WATCHDOG · SPI=[0,0,0]</span></span>
   <span class="brand-sub" data-i18n="brandSub">LΞΞ7ΞÐ™ | Eine DkZ™ Entwicklung.</span>
 
@@ -1229,14 +1263,25 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
     <div class="ch5-wrap">
       <div class="ch5-top">
         <div>
-          <span class="lt-eyebrow">◎ // 5-SLOT START-CROSSHAIRS &amp; 3-STUFEN SENS (v1.33.7.012[beta] · user_start_crosshairs.cfg + user_sens_stages.cfg)</span>
-          <div style="font:10px var(--font-mono);color:var(--fg-3);margin-top:2px">◀ / ▶ in beide Richtungen frei wählbar · ★ PRO-STD vs. ✎ EIGENE Werte sofort übernommen · Klicke [i] für Erklär-Popup · [EINFG] = Dashboard-Reset</div>
+          <span class="lt-eyebrow">◎ // 5-SLOT START-CROSSHAIRS + 7 ALT USER-CROSSHAIRS &amp; 3-STUFEN SENS (v1.33.7.013[beta] · user_start_crosshairs.cfg + user_alt_crosshairs.cfg)</span>
+          <div style="font:10px var(--font-mono);color:var(--fg-3);margin-top:2px">◀ / ▶ frei wählbar · ★ PRO-STD vs. ✎ EIGENE · Sharecodes (CS... 46C · CSGO-... · Console) einfügen &amp; automatisch dekodieren · [EINFG] = Dashboard-Reset</div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
           <button type="button" class="btn btn-xs btn-outline" onclick="loadCrosshairsBoard();loadSens3Bar()">↻ NEU LADEN</button>
           <button type="button" class="btn btn-xs btn-warning" onclick="resetCrosshairsToV009Defaults()">★ PRO-STANDARD</button>
-          <button type="button" class="btn btn-xs btn-primary" onclick="saveCrosshairsBoard()">✓ ALLE 5 START-CROSSHAIRS SPEICHERN</button>
+          <button type="button" class="btn btn-xs btn-primary" onclick="saveCrosshairsBoard()">✓ ALLE 5+7 CROSSHAIRS SPEICHERN</button>
         </div>
+      </div>
+      <div class="ch-master-off-bar" id="specialAttaxOffBar">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <label class="ch5-on-pill" id="specialAttaxOffLbl" style="padding:3px 8px;font-size:9.5px">
+            <input type="checkbox" id="chkSpecialAttaxOff" onchange="onSpecialAttaxOffToggle(this.checked)">
+            <b>SPEZIAL-CROSSHAIRS &amp; ATTAX AUS</b>
+          </label>
+          <span class="lt-info"><button class="lt-i" data-info-key="ch_special_attax_off">i</button></span>
+          <span style="font:10px var(--font-mono);color:var(--fg-2)">Wenn AN: statisches Crosshair (ATTAX/Post-Shot/SPACE/Messer pausiert) + <b>ALT+↓</b> / <b>ALT+→</b> schalten die <b>7 eigenen User-Crosshairs</b> um.</span>
+        </div>
+        <span class="v11-src-badge rec" id="spAttaxModeBadge">★ 5-ZUSTANDS-ENGINE AN</span>
       </div>
       <div class="v11-guide-strip" id="v11QuickGuideStrip">
         <div class="v11-guide-tile">
@@ -1278,6 +1323,16 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
         </div>
       </div>
       <div class="ch5-grid" id="ch5Grid"></div>
+      <details open class="ch-alt7-fold" id="chAlt7Fold">
+        <summary>
+          <span>▸ // 7 ALTERNATIVE USER-CROSSHAIRS (user_alt_crosshairs.cfg · ALT+↓ ZURÜCK / ALT+→ VOR)</span>
+          <span style="display:inline-flex;align-items:center;gap:6px">
+            <span class="v11-hint" style="color:var(--fg-3)">Paste: CS... (46C) · CSGO-... · cl_crosshair*</span>
+            <span class="lt-info"><button class="lt-i" data-info-key="ch_alt7_board" onclick="event.stopPropagation()">i</button></span>
+          </span>
+        </summary>
+        <div class="ch-alt7-grid" id="chAlt7Grid"></div>
+      </details>
       <div class="sens3-bar" id="sens3Bar">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
@@ -1393,7 +1448,7 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
 <div class="lt-ticker">
   <span class="tag">LEETED LIVE</span>
   <div class="run" id="tickerRun">
-    <span><i>◆</i> AKTUELL: v1.33.7.012[beta] · LOOK+ NUR GRANATEN/C4/MESSER · MOUSE4 180° HOLD · CROSSHAIR/SENS ◀/▶ · SCROLL-FIX</span>
+    <span><i>◆</i> AKTUELL: v1.33.7.013[beta] · SPEZIAL/ATTAX-AUS + 7 ALT USER-CROSSHAIRS (ALT+↓/→) · CS/CSGO SHARECODE-FIX · STARTPARAM HOVER-POPUPS</span>
     <span><i>◆</i> SNEAK+SHOOT FIX (ZERO-MULTI-ACTION) · SCHLEICHEN+SPACE BOMB-IN-SMOKE INFO + RADARZOOM</span>
     <span><i>◆</i> CROSSHAIRS: POST-SHOT HELLNEON-GRUEN #B6FF00 · SPACE 0.405 ROTER KREIS · MESSER T-BALKEN</span>
     <span><i>◆</i> GAME-FEELING BACKUP SUITE: DOKUMENTE\LEETED_BACKUPS · [1]..[9] + MOUSEFIX + NETCODEFIX</span>
@@ -2059,6 +2114,14 @@ const INFO_DOCS = {
   sens3_stages_v011: {
     de: { title: 'Sens-Stufen, Sens Scale & Zoom Sens (◀ / ▶ & Stufenlos)', badge: 'SENS · Y-SCALE · ZOOM', text: 'Stufen (Normal/ATTAX/SPACE/Messer) mit MOUSE4 ±180° Sync. SENS SCALE (sensitivity_y_scale): Schnellwahl 0.5 / 1.0 / 1.5 ★ / 2.0 oder stufenlos frei (0.1..5.0). ZOOM SENS (zoom_sensitivity_ratio): 4:3 Standard 0.8123 ★, 16:9 Standard 1.0 oder stufenlos frei. Ingame: yscale_05/1/15/2 & zsens_43/169. Sync: [F12]/[ROLLEN].', ref: 'user_sens_stages.cfg · /api/sens-profiles' },
     en: { title: 'Sens Stages, Sens Scale & Zoom Sens (◀ / ▶ & Continuous)', badge: 'SENS · Y-SCALE · ZOOM', text: '4 stages synced to MOUSE4 ±180°. SENS SCALE (sensitivity_y_scale): 0.5 / 1.0 / 1.5 ★ / 2.0 or continuous (0.1..5.0). ZOOM SENS (zoom_sensitivity_ratio): 4:3 default 0.8123 ★, 16:9 default 1.0 or continuous custom input. Sync via [F12]/[ROLLEN].', ref: 'user_sens_stages.cfg · /api/sens-profiles' }
+  },
+  ch_special_attax_off: {
+    de: { title: 'Spezial-Crosshairs & ATTAX AUS (Statisch + 7 User-CH)', badge: 'v013 MASTER', text: 'AUS (Standard): Alle 5 Zustands-Crosshairs wechseln dynamisch (NORMAL, ATTAX, Post-Shot #b6ff00, SPACE Rot, Messer T-Balken). AN: ATTAX & Spezial-Crosshairs sind pausiert (statisches Fadenkreuz), und ALT+Pfeil RUNTER / ALT+Pfeil RECHTS schalten im Spiel durch die 7 eigenen alternativen User-Crosshairs (alt_ch1..7).', ref: 'user_alt_crosshairs.cfg · opt_special_attax_off_1/_0' },
+    en: { title: 'Special Crosshairs & ATTAX OFF (Static + 7 User CH)', badge: 'v013 MASTER', text: 'OFF (default): 5-state dynamic crosshair switching. ON: static crosshair (ATTAX/Post-Shot/SPACE/Knife paused) and ALT+Down / ALT+Right cycle through your 7 custom user crosshairs (alt_ch1..7).', ref: 'user_alt_crosshairs.cfg · opt_special_attax_off_1/_0' }
+  },
+  ch_alt7_board: {
+    de: { title: '7 Alternative User-Crosshairs (Einfügen & Dekodieren)', badge: 'ALT 1..7', text: 'Lege hier 7 eigene Favoriten-Crosshairs ab — per Einfüge-Button, Strg+V (CS2 46-Zeichen CS..., CSGO-xxxxx-... oder cl_crosshair*-Konsolenzeile), Presets ◀/▶ oder manuellen Werten. Ingame erreichbar über ALT+↓ (zurück) / ALT+→ (vor) oder Konsole alt_ch1..alt_ch7.', ref: 'user_alt_crosshairs.cfg · /api/crosshairs' },
+    en: { title: '7 Alternative User Crosshairs (Paste & Decode)', badge: 'ALT 1..7', text: 'Store 7 custom crosshairs using Paste button, Ctrl+V (46-char CS2 CS..., legacy CSGO-..., or cl_crosshair* snippet), presets, or sliders. Cycle ingame via ALT+Down / ALT+Right or console alt_ch1..alt_ch7.', ref: 'user_alt_crosshairs.cfg · /api/crosshairs' }
   }
 };
 
@@ -3892,7 +3955,10 @@ function dkzEsc(v) {
     if (!tip || !el) return;
     const title = el.getAttribute('data-tip-title') || el.getAttribute('title') || (el.textContent || '').trim();
     const desc = el.getAttribute('data-tip-desc') || '';
-    const state = el.disabled ? 'STATUS: DEAKTIVIERT' : (el.classList.contains('on') ? 'STATUS: AKTIV' : (el.getAttribute('data-tip-state') || ''));
+    const liveFn = el._dkzTipState;
+    const state = typeof liveFn === 'function'
+      ? liveFn(el)
+      : (el.disabled ? 'STATUS: DEAKTIVIERT' : (el.classList.contains('on') ? 'STATUS: AKTIV' : (el.getAttribute('data-tip-state') || '')));
     tip.innerHTML =
       `<div class="tt-title">${dkzEsc(title)}</div>` +
       (desc ? `<div class="tt-desc">${dkzEsc(desc)}</div>` : '') +
@@ -3907,6 +3973,8 @@ function dkzEsc(v) {
     tip.style.top = `${top}px`;
   }
   function hideTip() { if (tip) tip.style.display = 'none'; }
+  window.dkzShowHoverTip = showTipFor;
+  window.dkzHideHoverTip = hideTip;
 
   function applyStageLabels(host, stage) {
     const isHdr = host.tagName === 'HEADER';
@@ -4065,8 +4133,9 @@ function dkzEsc(v) {
   setTimeout(updateAllBars, 450);
 })();
 
-/* --- 2. 5-Slot Start-Crosshair Board (Live 2D Canvas + Sharecode Decoder + API) --- */
+/* --- 2. 5+7 Crosshair Board (Live 2D Canvas + Multi-Format Sharecode Decoder + API) --- */
 const CH5_KEYS = ['normal', 'attax', 'postshot', 'space', 'knife'];
+const CH_ALT7_KEYS = ['alt1', 'alt2', 'alt3', 'alt4', 'alt5', 'alt6', 'alt7'];
 const CH5_META = {
   normal:   { title: '1. NORMAL (Start-STD)', badge: 'STD', hint: 'Gehen & Zielen · Standard', infoKey: 'ch5_slot_normal', defPreset: 'v009_normal' },
   attax:    { title: '2. ATTAX (Schuss)', badge: 'MOUSE1', hint: 'Solange MOUSE1 gehalten', infoKey: 'ch5_slot_attax', defPreset: 'v009_attax' },
@@ -4080,12 +4149,18 @@ const CH5_PRESETS = {
   v009_postshot: { label: 'NACH ATTAX (Hellneon-Gruen)', style: 1, recoil: 0, dot: 0, t: 0, gap: 4, length: 1, thickness: 1, drawoutline: 2, r: 182, g: 255, b: 0, a: 255, outR: 0, outG: 0, outB: 0, outA: 255, sharecode: 'CSH8zeBWBNJswKDHBkprsDzuiYrYLqixknA83HG2tS724T' },
   v009_space:    { label: 'SPACE 0.405 (Roter Kreis)', style: 1, recoil: 0, dot: 0, t: 0, gap: 4, length: 1, thickness: 1, drawoutline: 2, r: 255, g: 0, b: 0, a: 255, outR: 0, outG: 0, outB: 0, outA: 255, sharecode: 'CSOBVAa3zJrthBE9S3RQCeRrQ7RjoOAoD55HMs9iJUsfLW' },
   v009_knife:    { label: 'MESSER 0.21 (Riesiger T-Balken)', style: 4, recoil: 0, dot: 0, t: 1, gap: -4, length: 255, thickness: 1, drawoutline: 2, r: 255, g: 0, b: 0, a: 200, outR: 255, outG: 255, outB: 255, outA: 180, sharecode: '' },
-  neon_dot:      { label: 'Neon Dot Compact', style: 4, recoil: 0, dot: 1, t: 0, gap: 0, length: 0, thickness: 1.5, drawoutline: 1, r: 182, g: 255, b: 0, a: 255, outR: 0, outG: 0, outB: 0, outA: 255, sharecode: '' },
+  neon_dot:      { label: 'Neon Dot Compact', style: 4, recoil: 0, dot: 1, t: 0, gap: -4, length: 0, thickness: 1.5, drawoutline: 1, r: 182, g: 255, b: 0, a: 255, outR: 0, outG: 0, outB: 0, outA: 255, sharecode: '' },
   pro_t_green:   { label: 'Pro T-Bar Hellgruen', style: 4, recoil: 0, dot: 0, t: 1, gap: 2, length: 3, thickness: 1.5, drawoutline: 2, r: 173, g: 242, b: 76, a: 255, outR: 0, outG: 0, outB: 0, outA: 128, sharecode: '' }
 };
-const CH5_KNOWN_CODES = {
-  'CSH8zeBWBNJswKDHBkprsDzuiYrYLqixknA83HG2tS724T': CH5_PRESETS.v009_postshot,
-  'CSOBVAa3zJrthBE9S3RQCeRrQ7RjoOAoD55HMs9iJUsfLW': CH5_PRESETS.v009_space
+const CS2_BASE57_DICT = 'ABCDEFGHJKLMNOPQRSTUVWXYZabcdefhijkmnopqrstuvwxyz23456789';
+const CH_DEFAULT_ALT7 = {
+  alt1: { label: 'ALT 1 · Weiss S2 Wide', enabled: true, style: 2, recoil: 0, dot: 0, t: 0, gap: 2, length: 3, thickness: 10, drawoutline: 0, r: 255, g: 255, b: 255, a: 255, outR: 0, outG: 0, outB: 0, outA: 255, spreadLimit: 0, splitdist: 0, innermod: 1, outermod: 0.3, splitratio: 0.7, dotScale: 1, sharecode: 'CSaXPtXO7xr3bb2VxtCCzamzKChx8DCYQdbGxzBbDhXwGF' },
+  alt2: { label: 'ALT 2 · Schwarz Block S4', enabled: true, style: 4, recoil: 0, dot: 0, t: 0, gap: 3, length: 1, thickness: 32, drawoutline: 2, r: 0, g: 0, b: 0, a: 255, outR: 127, outG: 127, outB: 127, outA: 64, spreadLimit: 0, splitdist: 2, innermod: 1, outermod: 0.3, splitratio: 0.5, dotScale: 1, sharecode: 'CShAmW8N4t4uFnq3aPPJPchPz7cPqyxhvdSNpy8NB2xOym' },
+  alt3: { label: 'ALT 3 · Schwarz Dyn S3', enabled: true, style: 3, recoil: 0, dot: 0, t: 0, gap: 4, length: 10, thickness: 4, drawoutline: 1, r: 0, g: 0, b: 0, a: 128, outR: 191, outG: 191, outB: 191, outA: 64, spreadLimit: 0, splitdist: 2, innermod: 1, outermod: 0.3, splitratio: 1, dotScale: 1, sharecode: 'CS65OOdvv94f3uKETBQmN6AT2koOPfMVcFOeTZYyhDcCyG' },
+  alt4: { label: 'ALT 4 · Gruen Recoil S6', enabled: true, style: 6, recoil: 1, dot: 0, t: 0, gap: 1, length: 3, thickness: 2, drawoutline: 0, r: 11, g: 255, b: 0, a: 255, outR: 0, outG: 0, outB: 0, outA: 255, spreadLimit: 227, splitdist: 3, innermod: 0, outermod: 1, splitratio: 1, dotScale: 1, sharecode: 'CS6Ka6mzwmqPvMADrBRHP3Kjqph7FWP6kktXMnGBvOn3EN' },
+  alt5: { label: 'ALT 5 · Crimson T-Bar S2', enabled: true, style: 2, recoil: 0, dot: 0, t: 1, gap: 1, length: 100, thickness: 1, drawoutline: 2, r: 251, g: 32, b: 91, a: 249, outR: 0, outG: 0, outB: 0, outA: 192, spreadLimit: 0, splitdist: 0, innermod: 1, outermod: 0.3, splitratio: 0.98, dotScale: 1.5, sharecode: 'CS2bBsoiaRzb5tkWtXGMbPk9YKtjqnGnrzFLVUHrHQYhVP' },
+  alt6: { label: 'ALT 6 · Kleines X Mini-Gap', enabled: true, style: 4, recoil: 0, dot: 0, t: 0, gap: -2, length: 2, thickness: 1, drawoutline: 1, r: 182, g: 255, b: 0, a: 255, outR: 0, outG: 0, outB: 0, outA: 220, spreadLimit: 255, splitdist: 0, innermod: 0, outermod: 0.3, splitratio: 0, dotScale: 1, sharecode: 'CSWmfqqCi99VGpiFPeLnd8j4mdKdRdbe99OuDEMOO8oFQk' },
+  alt7: { label: 'ALT 7 · Micro-X Tight-Gap', enabled: true, style: 4, recoil: 0, dot: 0, t: 0, gap: -3, length: 1, thickness: 1, drawoutline: 2, r: 0, g: 255, b: 255, a: 255, outR: 0, outG: 0, outB: 0, outA: 180, spreadLimit: 255, splitdist: 0, innermod: 0, outermod: 0.3, splitratio: 0, dotScale: 1, sharecode: 'CSAsoUUTWMRE4ZHHVqpGQpT5GwbWKpmo2NtLB5heNGBWWM' }
 };
 let ch5State = {
   normal:   { ...CH5_PRESETS.v009_normal },
@@ -4094,34 +4169,155 @@ let ch5State = {
   space:    { ...CH5_PRESETS.v009_space },
   knife:    { ...CH5_PRESETS.v009_knife }
 };
+let chAlt7State = JSON.parse(JSON.stringify(CH_DEFAULT_ALT7));
+let chSpecialAttaxOff = false;
+
+function encodeCs2Sharecode46(cfg) {
+  try {
+    const b = new Uint8Array(32);
+    b[1] = 1;
+    b[2] = 960 & 0xff; b[3] = (960 >> 8) & 0xff;
+    const style = Math.max(0, Math.min(9, Math.round(Number(cfg.style) || 4)));
+    b[4] = (style & 31) | ((cfg.recoil ? 1 : 0) << 5) | ((cfg.dot ? 1 : 0) << 6) | ((cfg.t ? 1 : 0) << 7);
+    b[5] = Math.max(0, Math.min(255, Math.round(Number(cfg.r) || 0)));
+    b[6] = Math.max(0, Math.min(255, Math.round(Number(cfg.g) || 0)));
+    b[7] = Math.max(0, Math.min(255, Math.round(Number(cfg.b) || 0)));
+    b[8] = Math.max(0, Math.min(255, Math.round(cfg.a === undefined ? 255 : Number(cfg.a))));
+    b[9] = Math.max(0, Math.min(255, Math.round(Number(cfg.outR) || 0)));
+    b[10] = Math.max(0, Math.min(255, Math.round(Number(cfg.outG) || 0)));
+    b[11] = Math.max(0, Math.min(255, Math.round(Number(cfg.outB) || 0)));
+    b[12] = Math.max(0, Math.min(255, Math.round(cfg.outA === undefined ? 255 : Number(cfg.outA))));
+    const thick = Math.max(0, Math.min(32, Math.round(Number(cfg.thickness) || 1)));
+    const out = Math.max(0, Math.min(2, Math.round(Number(cfg.drawoutline) || 0)));
+    b[13] = (thick & 63) | ((out & 3) << 6);
+    const gap = Math.max(-3840, Math.min(3840, Math.round(Number(cfg.gap) || 0)));
+    const gapU = gap < 0 ? gap + 65536 : gap;
+    b[14] = gapU & 0xff; b[15] = (gapU >> 8) & 0xff;
+    b[16] = Math.max(0, Math.min(255, Math.round(Number(cfg.length) || 0)));
+    b[17] = Math.max(0, Math.min(255, Math.round(cfg.spreadLimit === undefined ? 255 : Number(cfg.spreadLimit))));
+    const spI = Math.max(0, Math.min(127, Math.round(Number(cfg.splitdist) || 0)));
+    const inI = Math.max(0, Math.min(100, Math.round((Number(cfg.innermod) || 0) * 100)));
+    const ouI = Math.max(0, Math.min(70, Math.round(((cfg.outermod === undefined ? 0.3 : Number(cfg.outermod)) - 0.3) * 100)));
+    const raI = Math.max(0, Math.min(100, Math.round((Number(cfg.splitratio) || 0) * 100)));
+    const pVal = spI | (inI << 7) | (ouI << 14) | (raI << 21);
+    b[18] = pVal & 0xff; b[19] = (pVal >> 8) & 0xff; b[20] = (pVal >> 16) & 0xff; b[21] = (pVal >> 24) & 0xff;
+    b[22] = Math.max(0, Math.min(190, Math.round(((cfg.dotScale === undefined ? 1 : Number(cfg.dotScale)) - 0.1) * 100)));
+    let sum = 0;
+    for (let i = 1; i < 32; i++) sum += b[i];
+    b[0] = sum & 0xff;
+    let big = 0n;
+    for (let i = 0; i < 32; i++) big = (big << 8n) | BigInt(b[i]);
+    let outStr = '';
+    for (let i = 0; i < 44; i++) {
+      outStr += CS2_BASE57_DICT[Number(big % 57n)];
+      big /= 57n;
+    }
+    return 'CS' + outStr;
+  } catch (_) { return ''; }
+}
 
 function decodeCs2Sharecode(codeRaw) {
-  const code = String(codeRaw || '').trim();
-  if (!code) return null;
-  if (CH5_KNOWN_CODES[code]) return { ...CH5_KNOWN_CODES[code], sharecode: code };
-  const dict = 'ABCDEFGHJKLMNOPQRSTUVWXYZabcdefhijkmnopqrstuvwxyz23456789';
+  const rawStr = String(codeRaw || '').trim();
+  if (!rawStr) return null;
+  // Format 3: Raw Console ConVars (cl_crosshair*)
+  if (/cl_crosshair/i.test(rawStr)) {
+    const numOf = (rx) => { const m = rawStr.match(rx); return m ? Number(m[1]) : null; };
+    const res = { format: 'CONSOLE' };
+    let found = 0;
+    const map = [
+      ['style', /cl_crosshairstyle\s+["']?(-?\d+(?:\.\d+)?)/i],
+      ['recoil', /cl_crosshair_recoil\s+["']?([01])/i],
+      ['dot', /cl_crosshairdot\s+["']?([01])/i],
+      ['t', /cl_crosshair_t\s+["']?([01])/i],
+      ['gap', /cl_crosshair_?gap\s+["']?(-?\d+(?:\.\d+)?)/i],
+      ['length', /cl_crosshair(?:_length|size)\s+["']?(\d+(?:\.\d+)?)/i],
+      ['thickness', /cl_crosshair_?thickness\s+["']?(\d+(?:\.\d+)?)/i],
+      ['drawoutline', /cl_crosshair_drawoutline\s+["']?([012])/i],
+      ['r', /cl_crosshaircolor_r\s+["']?(\d+)/i],
+      ['g', /cl_crosshaircolor_g\s+["']?(\d+)/i],
+      ['b', /cl_crosshaircolor_b\s+["']?(\d+)/i],
+      ['a', /cl_crosshair(?:color_a|alpha)\s+["']?(\d+)/i],
+      ['outR', /cl_crosshairoutline_r\s+["']?(\d+)/i],
+      ['outG', /cl_crosshairoutline_g\s+["']?(\d+)/i],
+      ['outB', /cl_crosshairoutline_b\s+["']?(\d+)/i],
+      ['outA', /cl_crosshairoutline_a\s+["']?(\d+)/i]
+    ];
+    map.forEach(([k, rx]) => { const v = numOf(rx); if (v !== null && Number.isFinite(v)) { res[k] = v; found++; } });
+    if (found < 2) return null;
+    res.sharecode = encodeCs2Sharecode46(Object.assign({ style: 4, recoil: 0, dot: 0, t: 0, gap: 0, length: 2, thickness: 1, drawoutline: 1, r: 0, g: 255, b: 0, a: 255, outR: 0, outG: 0, outB: 0, outA: 255 }, res));
+    return res;
+  }
+  const mTok = rawStr.match(/(CSGO(?:-[A-HJ-NP-Za-km-z2-9]{5}){5}|CS[A-HJ-NP-Za-km-z2-9]{44})/);
+  const code = mTok ? mTok[1] : rawStr.replace(/["'`\s]/g, '');
+  // Format 1: Valve CS2 46-char (32-byte Base57)
+  if (code.length === 46 && code.startsWith('CS')) {
+    try {
+      let big = 0n;
+      for (let i = code.length - 1; i >= 2; i--) {
+        const idx = CS2_BASE57_DICT.indexOf(code[i]);
+        if (idx < 0) return null;
+        big = big * 57n + BigInt(idx);
+      }
+      const b = new Uint8Array(32);
+      for (let i = 31; i >= 0; i--) { b[i] = Number(big & 0xffn); big >>= 8n; }
+      let sum = 0; for (let i = 1; i < 32; i++) sum += b[i];
+      if (b[1] !== 1 || (sum & 0xff) !== b[0]) return null;
+      const gapRaw = b[14] | (b[15] << 8);
+      const gap = Math.max(-3840, Math.min(3840, gapRaw > 32767 ? gapRaw - 65536 : gapRaw));
+      const pVal = (b[18] | (b[19] << 8) | (b[20] << 16) | (b[21] << 24)) >>> 0;
+      return {
+        format: 'CS2-46C',
+        style: Math.min(9, b[4] & 31),
+        recoil: (b[4] & 32) ? 1 : 0,
+        dot: (b[4] & 64) ? 1 : 0,
+        t: (b[4] & 128) ? 1 : 0,
+        r: b[5], g: b[6], b: b[7], a: b[8],
+        outR: b[9], outG: b[10], outB: b[11], outA: b[12],
+        thickness: Math.min(32, b[13] & 63),
+        drawoutline: Math.min(2, b[13] >> 6),
+        gap: gap,
+        length: b[16],
+        spreadLimit: b[17],
+        splitdist: pVal & 127,
+        innermod: Math.min(100, (pVal >> 7) & 127) / 100,
+        outermod: Math.round((Math.min(70, (pVal >> 14) & 127) / 100 + 0.3) * 100) / 100,
+        splitratio: Math.min(100, (pVal >> 21) & 127) / 100,
+        dotScale: Math.round((Math.min(190, b[22]) / 100 + 0.1) * 100) / 100,
+        sharecode: code
+      };
+    } catch (_) { return null; }
+  }
+  // Format 2: Valve Legacy CSGO-xxxxx-xxxxx-xxxxx-xxxxx-xxxxx (18-byte Base57)
   const stripped = code.replace(/^CSGO-/i, '').replace(/-/g, '');
   if (stripped.length !== 25) return null;
   try {
     let big = 0n;
     for (let i = stripped.length - 1; i >= 0; i--) {
-      const idx = dict.indexOf(stripped[i]);
+      const idx = CS2_BASE57_DICT.indexOf(stripped[i]);
       if (idx < 0) return null;
       big = big * 57n + BigInt(idx);
     }
     const bytes = new Uint8Array(18);
     for (let i = 17; i >= 0; i--) { bytes[i] = Number(big & 0xffn); big >>= 8n; }
-    const s8 = (b) => (b > 127 ? b - 256 : b);
+    let sum = 0; for (let i = 1; i < 18; i++) sum += bytes[i];
+    if ((sum & 0xff) !== bytes[0]) return null;
+    const s8 = (v) => (v > 127 ? v - 256 : v);
+    const flags = bytes[14];
+    const outline = bytes[4] / 2;
+    const useAlpha = (flags >> 5) & 1;
     return {
-      gap: Math.round((s8(bytes[2]) / 10) * 10) / 10,
-      drawoutline: (bytes[3] & 0x80) ? 1 : 0,
-      r: bytes[4], g: bytes[5], b: bytes[6], a: bytes[7],
-      style: (bytes[11] >> 1) & 0x07,
-      dot: (bytes[10] & 0x10) ? 1 : 0,
-      t: (bytes[11] & 0x10) ? 1 : 0,
-      thickness: Math.round((bytes[12] / 10) * 10) / 10,
-      length: Math.round((bytes[13] / 10) * 10) / 10,
-      sharecode: code
+      format: 'CSGO-18B',
+      gap: Math.round((s8(bytes[3]) / 10) * 10) / 10,
+      drawoutline: (((flags >> 7) & 1) || outline > 0) ? 1 : 0,
+      r: bytes[5], g: bytes[6], b: bytes[7], a: useAlpha ? bytes[8] : 255,
+      outR: 0, outG: 0, outB: 0, outA: 255,
+      style: (flags >> 1) & 0x07,
+      dot: (flags >> 4) & 1,
+      t: (flags >> 6) & 1,
+      recoil: (bytes[16] >> 4) & 1,
+      thickness: Math.round((bytes[13] / 10) * 10) / 10,
+      length: Math.round((bytes[15] / 10) * 10) / 10,
+      sharecode: code.startsWith('CSGO-') ? code : ('CSGO-' + stripped.match(/.{5}/g).join('-'))
     };
   } catch (_) {
     return null;
@@ -4221,7 +4417,7 @@ function cycleCh5Preset(slot, dir) {
 }
 function cycleCh5Style(slot, dir) {
   if (!ch5State[slot]) return;
-  const styles = [1, 4, 7];
+  const styles = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
   let idx = styles.indexOf(Number(ch5State[slot].style));
   if (idx < 0) idx = 0;
   ch5State[slot].style = styles[(idx + dir + styles.length) % styles.length];
@@ -4236,8 +4432,33 @@ function resetCh5SlotToDefault(slot) {
     playSfx('ok');
   }
 }
+function syncSpecialAttaxOffUI() {
+  const chk = $('chkSpecialAttaxOff');
+  const bar = $('specialAttaxOffBar');
+  const lbl = $('specialAttaxOffLbl');
+  const bdg = $('spAttaxModeBadge');
+  if (chk) chk.checked = Boolean(chSpecialAttaxOff);
+  if (bar) bar.classList.toggle('is-off', Boolean(chSpecialAttaxOff));
+  if (lbl) lbl.classList.toggle('on', Boolean(chSpecialAttaxOff));
+  if (bdg) {
+    bdg.className = 'v11-src-badge ' + (chSpecialAttaxOff ? 'usr' : 'rec');
+    bdg.textContent = chSpecialAttaxOff ? 'STATISCH · ALT+↓/→ = 7 USER-CH' : '★ 5-ZUSTANDS-ENGINE AN';
+  }
+}
+function onSpecialAttaxOffToggle(isOff) {
+  chSpecialAttaxOff = Boolean(isOff);
+  if (chSpecialAttaxOff && $('chAlt7Fold')) $('chAlt7Fold').open = true;
+  renderCrosshairsBoard();
+  playSfx(chSpecialAttaxOff ? 'ok' : 'tick');
+  showToast(
+    chSpecialAttaxOff ? 'SPEZIAL & ATTAX AUS' : '5-ZUSTANDS-ENGINE AN',
+    chSpecialAttaxOff ? 'ALT+↓ / ALT+→ wechseln jetzt deine 7 User-Crosshairs (Speichern nicht vergessen!).' : 'ATTAX, Post-Shot, SPACE & Messer-Crosshairs sind wieder aktiv.',
+    'ok'
+  );
+}
 
 function renderCrosshairsBoard() {
+  syncSpecialAttaxOffUI();
   const host = $('ch5Grid');
   if (!host) return;
   host.innerHTML = CH5_KEYS.map((k) => {
@@ -4245,24 +4466,26 @@ function renderCrosshairsBoard() {
     const s = ch5State[k];
     const hex = '#' + [s.r, s.g, s.b].map((n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')).join('');
     const isOn = s.enabled !== false;
+    const pausedByMaster = chSpecialAttaxOff && k !== 'normal';
     const matchedPk = getCh5MatchedPresetKey(k);
     const isRec = matchedPk === m.defPreset;
     const presetOpts = CH5_PRESET_KEYS.map((pk) => {
       const star = pk === m.defPreset ? '★ ' : '';
       return `<option value="${pk}" ${matchedPk === pk ? 'selected' : ''}>${star}${dkzEsc(CH5_PRESETS[pk].label)}</option>`;
     }).join('');
-    return `<div class="ch5-card ${isOn ? '' : 'off'}" data-slot="${k}">
+    const styleOpts = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((st) => `<option value="${st}" ${Number(s.style) === st ? 'selected' : ''}>${st}</option>`).join('');
+    return `<div class="ch5-card ${isOn ? '' : 'off'} ${pausedByMaster ? 'paused-by-master' : ''}" data-slot="${k}">
       <div class="ch5-card-head">
         <span class="ch5-title">${dkzEsc(m.title)}</span>
         <div style="display:flex;align-items:center;gap:4px">
           <span class="lt-info"><button class="lt-i" data-info-key="${dkzEsc(m.infoKey)}">i</button></span>
           <label class="ch5-on-pill ${isOn ? 'on' : ''}" title="Zustand AN/AUS (aus = bleibt auf Normal-Crosshair)">
-            <input type="checkbox" ${isOn ? 'checked' : ''} onchange="updateCh5Enabled('${k}',this.checked)"> ${isOn ? 'AN' : 'AUS'}
+            <input type="checkbox" ${isOn ? 'checked' : ''} onchange="updateCh5Enabled('${k}',this.checked)"> ${pausedByMaster ? 'PAUSE' : (isOn ? 'AN' : 'AUS')}
           </label>
         </div>
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:4px">
-        <span class="v11-hint">${dkzEsc(m.hint)}</span>
+        <span class="v11-hint">${pausedByMaster ? 'Pausiert (Spezial/ATTAX AUS)' : dkzEsc(m.hint)}</span>
         <div style="display:flex;align-items:center;gap:3px">
           <span class="v11-src-badge ${isRec ? 'rec' : 'usr'}" id="ch5Src_${k}">${isRec ? '★ PRO-STD' : '✎ EIGENE'}</span>
           ${isRec ? '' : `<button type="button" class="v11-cyc-btn" style="height:18px;min-width:20px;font-size:8.5px;padding:0 3px" title="Auf ★ PRO-STD zurücksetzen" onclick="resetCh5SlotToDefault('${k}')">↺★</button>`}
@@ -4277,9 +4500,10 @@ function renderCrosshairsBoard() {
         </select>
         <button type="button" class="v11-cyc-btn" title="Nächstes Preset (vorwärts)" onclick="cycleCh5Preset('${k}', 1)">▶</button>
       </div>
-      <div style="display:flex;gap:4px">
-        <input class="ch5-inp" id="ch5Code_${k}" value="${dkzEsc(s.sharecode || '')}" placeholder="CSGO-... / CS..." style="flex:1">
-        <button type="button" class="btn btn-xs" style="padding:0 6px;font-size:8.5px" onclick="decodeCh5Slot('${k}')">DECODE</button>
+      <div style="display:flex;gap:3px">
+        <input class="ch5-inp" id="ch5Code_${k}" value="${dkzEsc(s.sharecode || '')}" placeholder="CS... / CSGO-... / cl_crosshair*" style="flex:1;min-width:0" onpaste="setTimeout(()=>decodeCh5Slot('${k}',true),15)" onkeydown="if(event.key==='Enter'){event.preventDefault();decodeCh5Slot('${k}');}">
+        <button type="button" class="ch-paste-btn" title="Aus Zwischenablage einfügen &amp; dekodieren" onclick="pasteAndDecodeChSlot('main','${k}')">📋</button>
+        <button type="button" class="btn btn-xs" style="padding:0 5px;font-size:8px" onclick="decodeCh5Slot('${k}')">OK</button>
       </div>
       <div class="ch5-row">
         <label class="ch5-chk"><input type="checkbox" ${s.t ? 'checked' : ''} onchange="updateCh5Field('${k}','t',this.checked?1:0)"> T-Balken (oben ab)</label>
@@ -4290,7 +4514,7 @@ function renderCrosshairsBoard() {
           <span class="ch5-lbl">Style ◀/▶</span>
           <div class="v11-cyc-row">
             <button type="button" class="v11-cyc-btn" style="min-width:18px;padding:0 2px" onclick="cycleCh5Style('${k}',-1)">◀</button>
-            <select class="ch5-sel" style="flex:1;padding:0 2px" onchange="updateCh5Field('${k}','style',Number(this.value))"><option value="1" ${Number(s.style)===1?'selected':''}>1</option><option value="4" ${Number(s.style)===4?'selected':''}>4</option><option value="7" ${Number(s.style)===7?'selected':''}>7</option></select>
+            <select class="ch5-sel" style="flex:1;padding:0 2px" onchange="updateCh5Field('${k}','style',Number(this.value))">${styleOpts}</select>
             <button type="button" class="v11-cyc-btn" style="min-width:18px;padding:0 2px" onclick="cycleCh5Style('${k}',1)">▶</button>
           </div>
         </div>
@@ -4299,14 +4523,101 @@ function renderCrosshairsBoard() {
       </div>
       <div class="ch5-row3">
         <div><span class="ch5-lbl">Farbe</span><input type="color" class="ch5-inp" style="padding:1px" value="${hex}" oninput="updateCh5Hex('${k}',this.value)"></div>
-        <div><span class="ch5-lbl">Dicke</span><input type="number" class="ch5-inp" value="${s.thickness}" min="0" max="10" step="0.5" onchange="updateCh5Field('${k}','thickness',Number(this.value))"></div>
+        <div><span class="ch5-lbl">Dicke</span><input type="number" class="ch5-inp" value="${s.thickness}" min="0" max="32" step="0.5" onchange="updateCh5Field('${k}','thickness',Number(this.value))"></div>
         <div><span class="ch5-lbl">Alpha</span><input type="number" class="ch5-inp" value="${s.a}" min="0" max="255" onchange="updateCh5Field('${k}','a',Number(this.value))"></div>
       </div>
     </div>`;
   }).join('');
   CH5_KEYS.forEach((k) => drawCrosshairCanvas($('ch5Cv_' + k), ch5State[k]));
+  renderAlt7Board();
   syncAllInfoButtons();
   if (window.DkZLeeted && window.DkZLeeted.bindInfo) window.DkZLeeted.bindInfo(host);
+}
+
+function renderAlt7Board() {
+  const host = $('chAlt7Grid');
+  if (!host) return;
+  host.innerHTML = CH_ALT7_KEYS.map((ak, i) => {
+    const s = chAlt7State[ak] || CH_DEFAULT_ALT7[ak];
+    const hex = '#' + [s.r, s.g, s.b].map((n) => Math.max(0, Math.min(255, Math.round(n || 0))).toString(16).padStart(2, '0')).join('');
+    const styleOpts = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((st) => `<option value="${st}" ${Number(s.style) === st ? 'selected' : ''}>S${st}</option>`).join('');
+    return `<div class="ch-alt7-card" data-alt-slot="${ak}">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:4px">
+        <span class="v11-src-badge ${chSpecialAttaxOff ? 'rec' : 'usr'}">ALT ${i + 1}/7</span>
+        <button type="button" class="btn btn-xs" style="font-size:8px;padding:1px 5px" title="In Slot 1 (NORMAL) kopieren" onclick="useAltAsNormal('${ak}')">→ NORMAL</button>
+      </div>
+      <input class="ch-alt7-lbl-inp" value="${dkzEsc(s.label || ('ALT ' + (i + 1)))}" onchange="updateAlt7Field('${ak}','label',this.value)" placeholder="Name">
+      <div class="ch5-preview" style="height:68px"><canvas id="chAltCv_${ak}" style="height:68px"></canvas></div>
+      <div style="display:flex;gap:3px">
+        <input class="ch5-inp" id="chAltCode_${ak}" value="${dkzEsc(s.sharecode || '')}" placeholder="CS... / CSGO-... / cl_*" style="flex:1;min-width:0;font-size:9px" onpaste="setTimeout(()=>decodeAlt7Slot('${ak}',true),15)" onkeydown="if(event.key==='Enter'){event.preventDefault();decodeAlt7Slot('${ak}');}">
+        <button type="button" class="ch-paste-btn" title="Einfügen &amp; dekodieren" onclick="pasteAndDecodeChSlot('alt','${ak}')">📋</button>
+        <button type="button" class="btn btn-xs" style="padding:0 5px;font-size:8px" onclick="decodeAlt7Slot('${ak}')">OK</button>
+      </div>
+      <div class="ch5-row">
+        <label class="ch5-chk"><input type="checkbox" ${s.t ? 'checked' : ''} onchange="updateAlt7Field('${ak}','t',this.checked?1:0)"> T-Bar</label>
+        <label class="ch5-chk"><input type="checkbox" ${s.dot ? 'checked' : ''} onchange="updateAlt7Field('${ak}','dot',this.checked?1:0)"> Dot</label>
+        <select class="ch5-sel" style="width:46px;padding:0 2px" onchange="updateAlt7Field('${ak}','style',Number(this.value))">${styleOpts}</select>
+      </div>
+      <div class="ch5-row3">
+        <div><span class="ch5-lbl">Farbe</span><input type="color" class="ch5-inp" style="padding:1px" value="${hex}" oninput="updateAlt7Hex('${ak}',this.value)"></div>
+        <div><span class="ch5-lbl">Gap</span><input type="number" class="ch5-inp" value="${s.gap}" step="1" onchange="updateAlt7Field('${ak}','gap',Number(this.value))"></div>
+        <div><span class="ch5-lbl">Len</span><input type="number" class="ch5-inp" value="${s.length}" min="0" max="255" onchange="updateAlt7Field('${ak}','length',Number(this.value))"></div>
+      </div>
+    </div>`;
+  }).join('');
+  CH_ALT7_KEYS.forEach((ak) => drawCrosshairCanvas($('chAltCv_' + ak), chAlt7State[ak]));
+}
+
+function updateAlt7Field(ak, key, val) {
+  if (!chAlt7State[ak]) return;
+  chAlt7State[ak][key] = val;
+  if (key !== 'label') chAlt7State[ak].sharecode = '';
+  drawCrosshairCanvas($('chAltCv_' + ak), chAlt7State[ak]);
+}
+function updateAlt7Hex(ak, hex) {
+  if (!chAlt7State[ak] || !/^#[0-9a-f]{6}$/i.test(hex)) return;
+  chAlt7State[ak].r = parseInt(hex.slice(1, 3), 16);
+  chAlt7State[ak].g = parseInt(hex.slice(3, 5), 16);
+  chAlt7State[ak].b = parseInt(hex.slice(5, 7), 16);
+  drawCrosshairCanvas($('chAltCv_' + ak), chAlt7State[ak]);
+}
+function useAltAsNormal(ak) {
+  if (!chAlt7State[ak]) return;
+  ch5State.normal = Object.assign({}, chAlt7State[ak], { label: 'NORMAL (Start STD)', enabled: true });
+  renderCrosshairsBoard();
+  playSfx('ok');
+  showToast('ALT → NORMAL', `${chAlt7State[ak].label} nach Slot 1 (NORMAL) übernommen.`, 'ok');
+}
+async function pasteAndDecodeChSlot(kind, slot) {
+  const inp = $(kind === 'alt' ? ('chAltCode_' + slot) : ('ch5Code_' + slot));
+  if (!inp) return;
+  let txt = '';
+  try {
+    if (navigator.clipboard && navigator.clipboard.readText) txt = await navigator.clipboard.readText();
+  } catch (_) {}
+  if (txt && txt.trim()) {
+    inp.value = txt.trim();
+    if (kind === 'alt') decodeAlt7Slot(slot); else decodeCh5Slot(slot);
+  } else {
+    inp.focus();
+    inp.select();
+    try { document.execCommand('paste'); } catch (_) {}
+    setTimeout(() => { if (kind === 'alt') decodeAlt7Slot(slot); else decodeCh5Slot(slot); }, 25);
+  }
+}
+function decodeAlt7Slot(ak, silent) {
+  const inp = $('chAltCode_' + ak);
+  const raw = (inp && inp.value) || '';
+  const dec = decodeCs2Sharecode(raw);
+  if (!dec) {
+    if (!silent) showToast('SHARECODE', 'Code nicht erkannt — gültigen CS... (46C), CSGO-... oder cl_crosshair*-Befehl einfügen.', 'warn');
+    return false;
+  }
+  chAlt7State[ak] = Object.assign({}, chAlt7State[ak], dec);
+  renderAlt7Board();
+  if (!silent) showToast('SHARECODE DECODIERT', `${chAlt7State[ak].label} (${dec.format}) aktualisiert!`, 'ok');
+  playSfx('ok');
+  return true;
 }
 
 function updateCh5Enabled(slot, isOn) {
@@ -4340,16 +4651,18 @@ function applyCh5Preset(slot, presetId) {
   renderCrosshairsBoard();
   playSfx('tick');
 }
-function decodeCh5Slot(slot) {
+function decodeCh5Slot(slot, silent) {
   const raw = ($('ch5Code_' + slot) || {}).value || '';
   const dec = decodeCs2Sharecode(raw);
   if (!dec) {
-    showToast('SHARECODE', 'Code nicht erkannt — gültigen CSGO-Code oder bekanntes Preset verwenden.', 'warn');
-    return;
+    if (!silent) showToast('SHARECODE', 'Code nicht erkannt — gültigen CS... (46C), CSGO-... oder cl_crosshair*-Befehl einfügen.', 'warn');
+    return false;
   }
   ch5State[slot] = Object.assign({}, ch5State[slot], dec);
   renderCrosshairsBoard();
-  showToast('SHARECODE DECODIERT', `${CH5_META[slot].title} aktualisiert.`, 'ok');
+  if (!silent) showToast('SHARECODE DECODIERT', `${CH5_META[slot].title} (${dec.format}) aktualisiert!`, 'ok');
+  playSfx('ok');
+  return true;
 }
 function resetCrosshairsToV009Defaults() {
   ch5State = {
@@ -4359,6 +4672,7 @@ function resetCrosshairsToV009Defaults() {
     space:    { ...CH5_PRESETS.v009_space },
     knife:    { ...CH5_PRESETS.v009_knife }
   };
+  chSpecialAttaxOff = false;
   renderCrosshairsBoard();
   playSfx('ok');
 }
@@ -4375,21 +4689,34 @@ async function loadCrosshairsBoard() {
       if (j && j.slots) {
         CH5_KEYS.forEach((k) => { if (j.slots[k]) ch5State[k] = Object.assign({}, ch5State[k], j.slots[k]); });
       }
+      if (j && typeof j.specialAttaxOff === 'boolean') chSpecialAttaxOff = j.specialAttaxOff;
+      if (j && j.altSlots) {
+        CH_ALT7_KEYS.forEach((ak) => { if (j.altSlots[ak]) chAlt7State[ak] = Object.assign({}, chAlt7State[ak], j.altSlots[ak]); });
+      }
     }
   } catch (_) {}
   renderCrosshairsBoard();
 }
 async function saveCrosshairsBoard() {
+  // Auto-decode any pasted code that wasn't explicitly clicked with OK yet
+  CH5_KEYS.forEach((k) => {
+    const inp = $('ch5Code_' + k);
+    if (inp && inp.value.trim() && inp.value.trim() !== (ch5State[k].sharecode || '')) decodeCh5Slot(k, true);
+  });
+  CH_ALT7_KEYS.forEach((ak) => {
+    const inp = $('chAltCode_' + ak);
+    if (inp && inp.value.trim() && inp.value.trim() !== (chAlt7State[ak].sharecode || '')) decodeAlt7Slot(ak, true);
+  });
   playSfx('round');
   try {
     const r = await fetch(`${LEETERM_API_BASE}/api/crosshairs`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ slots: ch5State })
+      body: JSON.stringify({ slots: ch5State, altSlots: chAlt7State, specialAttaxOff: chSpecialAttaxOff })
     });
     const j = await r.json();
     if (j && j.ok) {
-      showToast('5-SLOT CROSSHAIRS GESPEICHERT', 'user_start_crosshairs.cfg + R14_DASHBOARD_LOCK.cfg synchronisiert!', 'ok');
-      feed('✓ 5 Start-Crosshairs gespeichert & per host_writeconfig/EINFG verankert.', 'ok');
+      showToast('5+7 CROSSHAIRS GESPEICHERT', 'user_start_crosshairs.cfg + user_alt_crosshairs.cfg + R14_DASHBOARD_LOCK.cfg synchronisiert!', 'ok');
+      feed(`✓ 5+7 Crosshairs gespeichert (Spezial/ATTAX: ${chSpecialAttaxOff ? 'AUS · ALT+↓/→=7 User-CH' : 'AN'}).`, 'ok');
       return;
     }
   } catch (_) {}
@@ -5060,11 +5387,96 @@ function enableSuiteWheelChaining() {
   }, { passive: false });
 }
 
+/* --- v1.33.7.013: Startparameter Hover Info-Popups (#tourLaunchVideo -> #dkzBarTooltip) --- */
+const LAUNCH_PARAM_DOCS = {
+  '-noforcemaccel': { t: '-noforcemaccel · MausFix 1/3', d: 'Ignoriert die Windows-Mausbeschleunigung vollständig. Empfehlung ★: AN für konstantes 1:1 Muskelgedächtnis.' },
+  '-noforcemparms': { t: '-noforcemparms · MausFix 2/3', d: 'Ignoriert Windows-Maustasten- und Schwellenwert-Parameter (Threshold 1 & 2).' },
+  '-noforcemspd':   { t: '-noforcemspd · MausFix 3/3', d: 'Ignoriert den Windows-Mausgeschwindigkeits-Multiplikator — exakter 1:1-Sensorabgriff.' },
+  '+m_rawinput 1':  { t: '+m_rawinput 1 · Raw Input/Output', d: 'Direkter USB-HID-Mausabgriff ohne Windows-Zeigerfilterung. Empfehlung ★: AN zusammen mit 3× MausFix.' },
+  '-nojoy':         { t: '-nojoy · Controller Polling AUS', d: 'Deaktiviert das Joystick-/Gamepad-Subsystem beim Spielstart (spart RAM & reduziert Input-Jitter).' },
+  '-high':          { t: '-high · CPU Priorität Hoch ★', d: 'Startet cs2.exe mit hoher Windows-CPU-Priorität für stabilere Frametimes im Gefecht.' },
+  '-novid':         { t: '-novid · Intro-Video Skip ★', d: 'Überspringt das Valve/CS2 Start-Video und lädt Panorama sofort schneller.' },
+  '-noreflex':      { t: '-noreflex · NVIDIA Reflex AUS', d: 'Erzwingt Reflex OFF auf Engine-Ebene. Optimal im starken CPU-Limit für maximal flache FPS.' },
+  '-console':       { t: '-console · Entwicklerkonsole AN', d: 'Aktiviert die CS2-Konsole bereits beim Spielstart (zusätzlich zu opt_boot_ascii_console_1).' },
+  '-softparticlesdefaultoff': { t: '-softparticlesdefaultoff · Partikel', d: 'Reduziert weiches Smoke-/Partikel-Blending für leicht stabilere FPS in Rauchgranaten.' },
+  '-limitvsconst':  { t: '-limitvsconst · Vertex-Shader Limit', d: 'Begrenzt Hardware-Vertex-Shader-Konstanten auf 256 (Kompatibilitäts-/Frametime-Flag).' },
+  '+cl_forcepreload 1': { t: '+cl_forcepreload 1 · Asset Preload', d: 'Lädt Map- und Modell-Daten vor Rundenbeginn in RAM/VRAM vor (vermeidet Nachlade-Ruckler).' },
+  '+engine_low_latency_sleep_after_client_tick 1': { t: '+low_latency_sleep 1 · Sub-Tick Pacing', d: 'Synchronisiert den Render-Sleep direkt nach dem Client-Tick für gleichmäßigere Eingabelatenz.' },
+  '-fullscreen':    { t: '-fullscreen · Exklusives Vollbild ★', d: 'Niedrigste Display-Latenz ohne Desktop-Compositor-Overhead (DWM Bypass).' },
+  '-noborder':      { t: '-noborder · Randloses Fenster', d: 'Schnelles Alt-Tab ohne Monitor-Resync; minimal höhere Compositor-Latenz als Vollbild.' },
+  '-d3d9ex':        { t: '-d3d9ex · Legacy Alt-Tab Flag', d: 'Beschleunigt Alt-Tab-Wechsel in älteren DirectX-Kontexten (optional).' },
+  '-vulkan':        { t: '-vulkan · Vulkan Render-API', d: 'Nutzt Vulkan statt DirectX 11 (empfohlen bei Shader-Problemen oder bestimmten GPU-Treibern).' },
+  '-nohltv':        { t: '-nohltv · SourceTV AUS', d: 'Deaktiviert das HLTV-/SourceTV-Client-Subsystem (spart Speicher).' },
+  '-sdlaudiodriver wasapi': { t: '-sdlaudiodriver wasapi · Low-Latency Audio', d: 'Zwingt SDL direkt auf Windows WASAPI für geringere Audio-Latenz.' },
+  '-allow_third_party_software': { t: '-allow_third_party_software · Overlays', d: 'Erlaubt OBS Game-Capture / RTSS (Hinweis: kann den CS2 Trust-Factor senken!).' }
+};
+
+function initLaunchHoverTooltips() {
+  const box = $('tourLaunchVideo');
+  if (!box || box.dataset.hoverBound === '1') return;
+  box.dataset.hoverBound = '1';
+  const bindTip = (el, title, desc, stateFn) => {
+    if (!el || el.dataset.tipBound === '1') return;
+    el.dataset.tipBound = '1';
+    el.setAttribute('data-tip-title', title);
+    el.setAttribute('data-tip-desc', desc);
+    el.removeAttribute('title');
+    if (typeof stateFn === 'function') el._dkzTipState = stateFn;
+    el.addEventListener('mouseenter', () => { if (window.dkzShowHoverTip) window.dkzShowHoverTip(el); });
+    el.addEventListener('focus', () => { if (window.dkzShowHoverTip) window.dkzShowHoverTip(el); });
+    el.addEventListener('mouseleave', () => { if (window.dkzHideHoverTip) window.dkzHideHoverTip(); });
+    el.addEventListener('blur', () => { if (window.dkzHideHoverTip) window.dkzHideHoverTip(); });
+  };
+  box.querySelectorAll('.lv-mask-chk').forEach((lbl) => {
+    const inp = lbl.querySelector('input[data-hflag]');
+    const flag = inp ? inp.getAttribute('data-hflag') : '';
+    const doc = LAUNCH_PARAM_DOCS[flag] || { t: flag || 'Startparameter', d: lbl.getAttribute('title') || 'CS2 Startparameter (2-Wege-Sync mit Steam App 730).' };
+    bindTip(lbl, doc.t, doc.d, () => `STATUS: ${inp && inp.checked ? 'AKTIV IN STARTOPTIONEN' : 'AUS'}`);
+  });
+  bindTip($('lvLaunchInput'), 'STEAM STARTOPTIONEN (APP 730)', 'Direkte Eingabezeile mit 2-Wege-Sync zum Baukasten. +exec valve.rc bleibt automatisch am Ende verankert.', (el) => `AKTUELL: ${(el.value || '').trim().slice(0, 54)}`);
+  bindTip($('btnMouseFixPack'), '3× MOUSEFIX + RAWINPUT PACK', 'Schaltet -noforcemaccel, -noforcemparms, -noforcemspd und +m_rawinput 1 mit einem Klick zusammen AN oder AUS.');
+  bindTip($('lvThreadsSelect'), '-threads · CPU-Worker-Threads', 'Legt die CS2-Engine-Worker-Threads fest (empfohlen: physische + logische Kerne, z. B. 12 beim i7-8700K).', (el) => `GEWÄHLT: -threads ${el.value}`);
+  bindTip($('flagFreq'), '-freq · Monitor-Bildwiederholrate', 'Schaltet die -freq Refresh-Rate in den Startoptionen um (Standard: -freq 999 oder -freq 143).');
+  bindTip($('flagNovid'), '-novid · Intro-Video Skip', 'Überspringt das Valve/CS2 Start-Video für schnelleren Spielstart.');
+  bindTip($('chipMouseFix3'), '3× MOUSEFIX (-noforcem*)', 'Aktiviert alle 3 Windows-Mausbeschleunigungs-Sperren plus +m_rawinput 1 gemeinsam.');
+  bindTip($('chipRawInput'), '+m_rawinput 1 · Raw Input 1:1', 'Direkter USB-HID Maus-Input ohne Windows-Skalierung.');
+  bindTip($('chipReflex'), 'NVIDIA Reflex Schnellwahl', 'Schaltet zyklisch zwischen 0=AUS (-noreflex), 1=EIN und 2=EIN+BOOST.');
+  bindTip($('chipContrast'), 'Spielerkontrast (r_player_visibility_mode)', 'Toggle für verstärkte Spielermodell-Konturen in dunklen Ecken (0=LAN-Pro AUS, 1=ULTIMATE AN).');
+  bindTip($('lvFpsSelect'), 'HZ & FPS MAX PRESET', 'Setzt -freq (Monitor-Hz) und +fps_max (Frame-Cap) synchron in cs2_video.txt & Startoptionen.', (el) => `AUSWAHL: ${el.value.replace('_', ' Hz / ')} FPS`);
+  bindTip($('lvExecSelect'), '+exec Start-Config', 'Wählt zwischen R14 PRO (valve.rc — empfohlen ★) und klassischer autoexec.cfg.', (el) => `CFG: ${el.value}`);
+  bindTip($('lvResSelect'), 'Auflösung (4:3 / 16:9)', 'Setzt die Zielauflösung in cs2_video.txt (1280×960 4:3 Stretched Standard).', (el) => `AUFLÖSUNG: ${el.value}`);
+  bindTip($('lvVideoPresetSelect'), 'Video-Qualitäts-Preset', 'Wendet komplette CS2-Video-Einstellungen (Schatten, AA, AO, HDR, Filter) atomar auf cs2_video.txt an.', (el) => `PRESET: ${el.value}`);
+  bindTip($('lvReflexSelect'), 'NVIDIA Reflex Modus', '0=AUS (-noreflex, max FPS im CPU-Limit), 1=EIN (empfohlen), 2=EIN+BOOST (max GPU-Takt, 0.00ms Sleep).', (el) => `MODUS: ${el.value}`);
+  bindTip($('lvContrastSelect'), 'Spielerkontrast (Boost Player Contrast)', '0=AUS (schärfere Fern-Kanten), 1=EIN (bessere Trennung in dunklen Winkeln).', (el) => `STATUS: ${el.value === '1' ? 'EIN' : 'AUS'}`);
+  box.querySelectorAll('#lvDispBox button').forEach((b) => {
+    const dm = b.getAttribute('data-dm');
+    const txt = dm === 'FULL' ? 'Exklusives Vollbild — niedrigste Eingabelatenz (empfohlen ★).' : (dm === 'FULLWIN' ? 'Randloses Fenster-Vollbild — schnelles Alt-Tab.' : 'Fenstermodus — zum Debuggen & Streamen.');
+    bindTip(b, `DARSTELLUNG · ${b.textContent.trim()}`, txt);
+  });
+  box.querySelectorAll('.lv-chip.locked').forEach((c) => {
+    bindTip(c, c.textContent.trim(), c.getAttribute('title') || 'Fest verankerter Kernel-/Treiber-Schutz.');
+  });
+  box.querySelectorAll('#tickSeg button').forEach((b) => {
+    const tk = b.getAttribute('data-tk');
+    const d = tk === '0' ? '0 Extra-Ticks (direkt / LAN): niedrigste Latenz ohne Jitter-Puffer.' : (tk === '1' ? '1 Extra-Tick (NEU-STD ★): optimaler Jitter-Schutz + paralleler Windows-Netcode-Sync.' : '2 Extra-Ticks: maximaler Schutz bei Paketverlust / instabiler Leitung.');
+    bindTip(b, `CS2 EXTRA TICK · ${tk}`, d);
+  });
+  box.querySelectorAll('#ragdollSeg button').forEach((b) => {
+    const rg = b.getAttribute('data-rg');
+    bindTip(b, `KILL-RAGDOLLS · ${rg}`, rg === '1' ? 'Client-Prediction AN (sofortiges Kill-Feedback ohne Server-Verzögerung).' : 'AUS (Server-autoritativ).');
+  });
+  box.querySelectorAll('#r12OptionalTweaksBox label').forEach((l) => {
+    bindTip(l, `R12 OPTION · ${l.textContent.trim()}`, 'Optionaler Legacy-/System-Tweak aus R12 — wird nur bei Aktivierung auf Windows angewendet.');
+  });
+}
+
 window.addEventListener('resize', () => {
   CH5_KEYS.forEach((k) => drawCrosshairCanvas($('ch5Cv_' + k), ch5State[k]));
+  CH_ALT7_KEYS.forEach((ak) => drawCrosshairCanvas($('chAltCv_' + ak), chAlt7State[ak]));
 });
 applySidebarState();
 enableSuiteWheelChaining();
+initLaunchHoverTooltips();
 syncAllInfoButtons();
 renderTabletQrDynamic();
 syncHubLaunchMaskFromInput();

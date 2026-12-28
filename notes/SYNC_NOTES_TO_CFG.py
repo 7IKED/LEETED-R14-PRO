@@ -106,24 +106,27 @@ def decode_cs2_sharecode(code: str) -> dict | None:
         raw = num.to_bytes(32, "big", signed=False)
     except (ValueError, OverflowError):
         return None
-    if raw[0] != (sum(raw[1:]) & 0xFF):
+    if raw[1] != 1 or raw[0] != (sum(raw[1:]) & 0xFF):
         return None
-    gap = _sbyte(raw[4])
+    p = int.from_bytes(raw[18:22], "little")
+    style = min(9, raw[4] & 31)
+    recoil = int(bool(raw[4] & 32))
+    dot = int(bool(raw[4] & 64))
+    t_style = int(bool(raw[4] & 128))
     r, g, b, a = raw[5], raw[6], raw[7], raw[8]
     out_r, out_g, out_b, out_a = raw[9], raw[10], raw[11], raw[12]
-    thickness = raw[13] & 0x3F
-    draw_outline = (raw[13] >> 6) & 0x03
-    recoil = (raw[14] >> 4) & 0x01
-    style_hint = raw[14] & 0x07
+    thickness = min(32, raw[13] & 63)
+    draw_outline = min(2, (raw[13] >> 6) & 0x03)
+    gap = max(-3840, min(3840, int.from_bytes(raw[14:16], "little", signed=True)))
     length = raw[16]
     return {
         "format": "cs2-v1-46C",
-        "style": style_hint if style_hint in (0, 1, 2, 3, 4, 5) else 4,
+        "style": style,
         "gap": gap,
         "length": length,
-        "thickness": max(1, thickness) if thickness else 1,
-        "dot": 0,
-        "t": 0,
+        "thickness": thickness,
+        "dot": dot,
+        "t": t_style,
         "recoil": recoil,
         "drawoutline": draw_outline,
         "r": r,
@@ -134,6 +137,7 @@ def decode_cs2_sharecode(code: str) -> dict | None:
         "out_g": out_g,
         "out_b": out_b,
         "out_a": out_a,
+        "splitdist": p & 127,
     }
 
 
