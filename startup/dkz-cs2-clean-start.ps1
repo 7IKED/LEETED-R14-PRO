@@ -104,7 +104,7 @@ $savedRateVal = if ($regNetPreset.RateValue) { [int]$regNetPreset.RateValue } el
 
 $cfgDir = "C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\csgo\cfg"
 $userOptPath = Join-Path $cfgDir "user\user_options.cfg"
-$optTick = "0"; $optRagdoll = "false"; $optContrast = "1"; $optAo = "1"; $optReflex = "2"; $optSleepTick = "false"; $optHdr = "3"; $optVidPreset = "ULTIMATE"
+$optTick = "0"; $optRagdoll = "false"; $optContrast = "1"; $optAo = "0"; $optReflex = "2"; $optSleepTick = "false"; $optHdr = "0"; $optVidPreset = "ULTIMATE"
 if ($regNetPreset -and $regNetPreset.LockedVideoPreset) { $optVidPreset = $regNetPreset.LockedVideoPreset }
 if ($regNetPreset -and $null -ne $regNetPreset.PlayerContrast) { $optContrast = [string]$regNetPreset.PlayerContrast }
 if ($regNetPreset -and $null -ne $regNetPreset.ReflexMode) { $optReflex = [string]$regNetPreset.ReflexMode }
@@ -155,29 +155,29 @@ if (Test-Path $vidPath) {
         $v = $v -replace '"setting\.r_low_latency"\s+"[0-9\-]+"', "`"setting.r_low_latency`"		`"$(if($optReflex -in @('0','1','2')){$optReflex}else{'2'})`""
         $v = $v -replace '"setting\.msaa_samples"\s+"[0-9\-]+"', '"setting.msaa_samples"		"0"'
         $v = $v -replace '"setting\.r_csgo_cmaa_enable"\s+"[0-9\-]+"', '"setting.r_csgo_cmaa_enable"		"1"'
-        $v = $v -replace '"setting\.videocfg_shadow_quality"\s+"[0-9\-]+"', '"setting.videocfg_shadow_quality"		"3"'
+        $v = $v -replace '"setting\.videocfg_shadow_quality"\s+"[0-9\-]+"', '"setting.videocfg_shadow_quality"		"2"'
         $v = $v -replace '"setting\.videocfg_dynamic_shadows"\s+"[0-9\-]+"', '"setting.videocfg_dynamic_shadows"		"1"'
         $v = $v -replace '"setting\.videocfg_texture_detail"\s+"[0-9\-]+"', '"setting.videocfg_texture_detail"		"2"'
         $v = $v -replace '"setting\.r_texturefilteringquality"\s+"[0-9\-]+"', '"setting.r_texturefilteringquality"		"2"'
         $v = $v -replace '"setting\.shaderquality"\s+"[0-9\-]+"', '"setting.shaderquality"		"0"'
         $v = $v -replace '"setting\.videocfg_particle_detail"\s+"[0-9\-]+"', '"setting.videocfg_particle_detail"		"0"'
-        $v = $v -replace '"setting\.videocfg_ao_detail"\s+"[0-9\-]+"', '"setting.videocfg_ao_detail"		"1"'
+        $v = $v -replace '"setting\.videocfg_ao_detail"\s+"[0-9\-]+"', '"setting.videocfg_ao_detail"		"0"'
         $v = $v -replace '"setting\.videocfg_parallax_detail"\s+"[0-9\-]+"', '"setting.videocfg_parallax_detail"		"1"'
-        $v = $v -replace '"setting\.videocfg_hdr_detail"\s+"[0-9\-]+"', '"setting.videocfg_hdr_detail"		"3"'
+        $v = $v -replace '"setting\.videocfg_hdr_detail"\s+"[0-9\-]+"', '"setting.videocfg_hdr_detail"		"0"'
         $v = $v -replace '"setting\.videocfg_fsr_detail"\s+"[0-9\-]+"', '"setting.videocfg_fsr_detail"		"0"'
         $v = $v -replace '"setting\.mat_vsync"\s+"[0-9\-]+"', '"setting.mat_vsync"		"0"'
     } elseif ($optVidPreset -eq "LEETED") {
         $v = $v -replace '"setting\.msaa_samples"\s+"[0-9\-]+"', '"setting.msaa_samples"		"0"'
         $v = $v -replace '"setting\.r_csgo_cmaa_enable"\s+"[0-9\-]+"', '"setting.r_csgo_cmaa_enable"		"1"'
-        $v = $v -replace '"setting\.videocfg_shadow_quality"\s+"[0-9\-]+"', '"setting.videocfg_shadow_quality"		"3"'
+        $v = $v -replace '"setting\.videocfg_shadow_quality"\s+"[0-9\-]+"', '"setting.videocfg_shadow_quality"		"2"'
         $v = $v -replace '"setting\.videocfg_dynamic_shadows"\s+"[0-9\-]+"', '"setting.videocfg_dynamic_shadows"		"1"'
         $v = $v -replace '"setting\.videocfg_texture_detail"\s+"[0-9\-]+"', '"setting.videocfg_texture_detail"		"2"'
         $v = $v -replace '"setting\.r_texturefilteringquality"\s+"[0-9\-]+"', '"setting.r_texturefilteringquality"		"1"'
         $v = $v -replace '"setting\.shaderquality"\s+"[0-9\-]+"', '"setting.shaderquality"		"0"'
         $v = $v -replace '"setting\.videocfg_particle_detail"\s+"[0-9\-]+"', '"setting.videocfg_particle_detail"		"0"'
-        $v = $v -replace '"setting\.videocfg_ao_detail"\s+"[0-9\-]+"', '"setting.videocfg_ao_detail"		"1"'
+        $v = $v -replace '"setting\.videocfg_ao_detail"\s+"[0-9\-]+"', '"setting.videocfg_ao_detail"		"0"'
         $v = $v -replace '"setting\.videocfg_parallax_detail"\s+"[0-9\-]+"', '"setting.videocfg_parallax_detail"		"1"'
-        $v = $v -replace '"setting\.videocfg_hdr_detail"\s+"[0-9\-]+"', '"setting.videocfg_hdr_detail"		"3"'
+        $v = $v -replace '"setting\.videocfg_hdr_detail"\s+"[0-9\-]+"', '"setting.videocfg_hdr_detail"		"0"'
         $v = $v -replace '"setting\.videocfg_fsr_detail"\s+"[0-9\-]+"', '"setting.videocfg_fsr_detail"		"0"'
     } elseif ($optVidPreset -eq "BOOST") {
         $v = $v -replace '"setting\.videocfg_ao_detail"\s+"[0-9\-]+"', '"setting.videocfg_ao_detail"		"0"'
@@ -190,7 +190,7 @@ if (Test-Path $vidPath) {
     } else {
         $v = $v -replace '"setting\.videocfg_ao_detail"\s+"[0-9\-]+"', "`"setting.videocfg_ao_detail`"		`"$optAo`""
         $v = $v -replace '"setting\.videocfg_hdr_detail"\s+"[0-9\-]+"', "`"setting.videocfg_hdr_detail`"		`"$optHdr`""
-        $v = $v -replace '"setting\.videocfg_shadow_quality"\s+"[0-9\-]+"', '"setting.videocfg_shadow_quality"		"3"'
+        $v = $v -replace '"setting\.videocfg_shadow_quality"\s+"[0-9\-]+"', '"setting.videocfg_shadow_quality"		"2"'
         $v = $v -replace '"setting\.videocfg_dynamic_shadows"\s+"[0-9\-]+"', '"setting.videocfg_dynamic_shadows"		"1"'
         $v = $v -replace '"setting\.videocfg_texture_detail"\s+"[0-9\-]+"', '"setting.videocfg_texture_detail"		"2"'
         $v = $v -replace '"setting\.r_texturefilteringquality"\s+"[0-9\-]+"', '"setting.r_texturefilteringquality"		"1"'
@@ -210,7 +210,7 @@ foreach ($cfName in @("valve.rc", "leeted\R11_final.cfg", "leeted\R13_STATE.cfg"
 
 # 3b. Source 2 -novid Panorama Intro-Video Bypass (intro*.webm -> intro*.webm.bak_leeted)
 $regNet = Get-ItemProperty "HKCU:\Software\LEETED\Netcode" -ErrorAction SilentlyContinue
-$curLo = if ($regNet -and $regNet.LockedLaunchOptions) { $regNet.LockedLaunchOptions } else { "-high -threads 12 -novid -freq 999 +fps_max 999 +exec valve.rc" }
+$curLo = if ($regNet -and $regNet.LockedLaunchOptions) { $regNet.LockedLaunchOptions } else { "-high -nojoy -console -fullscreen -threads 7 -freq 999 +fps_max 999 +exec valve.rc" }
 $panoVidDir = "C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\csgo\panorama\videos"
 if ((Test-Path $panoVidDir) -and ($curLo -match '(?:^|\s)-novid(?:\s|$)')) {
     foreach ($iv in @("intro.webm", "intro720p.webm", "intro-perfectworld.webm", "intro-perfectworld720p.webm")) {
@@ -346,19 +346,33 @@ if ((Test-Path $npiExe) -and (Test-Path $npiNip)) {
 
 # 6. CS2 verifiziert starten (App 730) VOR Explorer-Kill durch Game Mode (verhindert UIPI-Block)
 Write-Host "[...] Starte CS2 verifiziert ueber Steam (AppID 730)..." -ForegroundColor Cyan
-if (Get-Process -Name "explorer" -ErrorAction SilentlyContinue) {
-    Start-Process explorer.exe -ArgumentList "steam://rungameid/730"
-} else {
-    $steamExe = "C:\Program Files (x86)\Steam\steam.exe"
-    if (Test-Path $steamExe) {
+$steamExe = "C:\Program Files (x86)\Steam\steam.exe"
+$steamRunning = [bool](Get-Process -Name "steam" -ErrorAction SilentlyContinue)
+$explorerRunning = [bool](Get-Process -Name "explorer" -ErrorAction SilentlyContinue)
+if (-not $steamRunning) {
+    if ($explorerRunning -and (Test-Path $steamExe)) {
+        Write-Host "[...] Steam laeuft nicht -> starte Steam non-elevated ueber Explorer..." -ForegroundColor Yellow
+        Start-Process explorer.exe -ArgumentList "`"$steamExe`""
+    } elseif (Test-Path $steamExe) {
         Start-Process $steamExe -ArgumentList "-applaunch 730"
-    } else {
-        Start-Process "steam://rungameid/730"
     }
+    for ($sw = 0; $sw -lt 8; $sw++) {
+        if (Get-Process -Name "steam" -ErrorAction SilentlyContinue) { break }
+        Start-Sleep -Seconds 1
+    }
+    Start-Sleep -Milliseconds 1500
+}
+if ($explorerRunning) {
+    Start-Process explorer.exe -ArgumentList "steam://rungameid/730"
+} elseif (Test-Path $steamExe) {
+    Start-Process $steamExe -ArgumentList "-applaunch 730"
+} else {
+    Start-Process "steam://rungameid/730"
 }
 if ($GameMode) {
     Start-Sleep -Milliseconds 2500
     $engPath = @(
+        "C:\Program Files\leeted\wxr.on1\resources\app\scripts\LEETED_Engine.ps1",
         "C:\DEVKiTZ\01_PROJECTS\LEETED_R14_STAGING\app\scripts\LEETED_Engine.ps1",
         "C:\DEVKiTZ\01_PROJECTS\leeted-setup-v1.33.7.77\scripts\LEETED_Engine.ps1",
         "C:\Users\BAZE²\Desktop\LEETED_Setup_v1.33.7.77\resources\app\scripts\LEETED_Engine.ps1"

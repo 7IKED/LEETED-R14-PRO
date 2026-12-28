@@ -40,9 +40,11 @@ const BACKUP_PS1 = [
 ].find((p) => fs.existsSync(p)) || 'C:\\DEVKiTZ\\01_PROJECTS\\LEETED_R14_STAGING\\app\\scripts\\LEETED_Backup.ps1';
 const BACKUPS_ROOT_DIR = path.join(os.homedir(), 'Documents', 'LEETED_BACKUPS');
 const CLEAN_START_PS1 = [
+  path.join(__dirname, 'dkz-cs2-clean-start.ps1'),
+  'C:\\Program Files\\leeted\\wxr.on1\\scripts\\dkz-cs2-clean-start.ps1',
   'C:\\DEVKiTZ\\04_SYSTEM\\startup\\dkz-cs2-clean-start.ps1',
   'C:\\DEVKiTZ\\01_PROJECTS\\LEETED_R14_STAGING\\startup\\dkz-cs2-clean-start.ps1'
-].find((p) => fs.existsSync(p)) || 'C:\\DEVKiTZ\\04_SYSTEM\\startup\\dkz-cs2-clean-start.ps1';
+].find((p) => fs.existsSync(p)) || 'C:\\Program Files\\leeted\\wxr.on1\\scripts\\dkz-cs2-clean-start.ps1';
 const STRESS_TEST_PS1 = 'C:\\DEVKiTZ\\01_PROJECTS\\LEETED_R14_STAGING\\STRESS_TEST_R14_CFG.ps1';
 const SERVER_PICKER_EXE = [
   'C:\\Program Files\\leeted\\wxr.on1\\tools\\leeted-v1.01.1_18\\LEETED-ServerPicker-Smart-v1.01.1_18.exe',

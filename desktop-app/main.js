@@ -304,18 +304,55 @@ const DIRECT_TARGETS = {
   backup_bat: path.join(os.homedir(), 'Documents', 'LEETED_BACKUPS', 'GameFeeling_Backup_Restore.bat')
 };
 
+function resolveStartupScript(fileName) {
+  const cands = [
+    path.join(__dirname, 'scripts', fileName),
+    path.join('C:\\Program Files\\leeted\\wxr.on1\\scripts', fileName),
+    path.join('C:\\DEVKiTZ\\04_SYSTEM\\startup', fileName),
+    path.join('C:\\DEVKiTZ\\01_PROJECTS\\LEETED_R14_STAGING\\startup', fileName)
+  ];
+  return cands.find(p => fs.existsSync(p)) || null;
+}
+
+function resolveCleanStartPs1() {
+  return resolveStartupScript('dkz-cs2-clean-start.ps1');
+}
+
 function openDirectTarget(key) {
   if (key === 'backups_dir' && !fs.existsSync(DIRECT_TARGETS.backups_dir)) {
     try { fs.mkdirSync(DIRECT_TARGETS.backups_dir, { recursive: true }); } catch (_) {}
+  }
+  if (key === 'clean_start_cs2') {
+    const ps1 = resolveCleanStartPs1();
+    if (ps1) {
+      spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ps1], { detached: true, windowsHide: false }).unref();
+      sendToUI({ type: 'raw', text: (currentLang === 'en' ? '[CLEAN + CS2] Launched: ' : '[CLEAN + CS2] Gestartet: ') + ps1 });
+    } else {
+      sendToUI({ type: 'warn', text: '[CLEAN + CS2 FEHLT] dkz-cs2-clean-start.ps1 wurde nicht gefunden!' });
+    }
+    return;
+  }
+  if (key === 'pro_reboot') {
+    const bat = resolveStartupScript('dkz-cs2-pro-reboot-button.bat');
+    if (bat) {
+      shell.openPath(bat);
+      sendToUI({ type: 'raw', text: '[PRO-REBOOT] Gestartet: ' + bat });
+    } else {
+      sendToUI({ type: 'warn', text: '[PRO-REBOOT FEHLT] dkz-cs2-pro-reboot-button.bat wurde nicht gefunden!' });
+    }
+    return;
   }
   const t = DIRECT_TARGETS[key] || key;
   if (!t) return;
   if (t.startsWith('http://') || t.startsWith('https://')) {
     shell.openExternal(t);
+    sendToUI({ type: 'raw', text: (currentLang === 'en' ? '[DIRECT LINK] Opened: ' : '[DIREKTVERWEIS] Geöffnet: ') + t });
   } else if (fs.existsSync(t)) {
     shell.openPath(t);
+    sendToUI({ type: 'raw', text: (currentLang === 'en' ? '[DIRECT LINK] Opened: ' : '[DIREKTVERWEIS] Geöffnet: ') + t });
+  } else {
+    sendToUI({ type: 'warn', text: (currentLang === 'en' ? '[DIRECT LINK MISSING] ' : '[DIREKTVERWEIS FEHLT] ') + t });
   }
-  sendToUI({ type: 'raw', text: (currentLang === 'en' ? '[DIRECT LINK] Opened: ' : '[DIREKTVERWEIS] Geöffnet: ') + t });
 }
 
 // Katalog der empfohlenen Programme & Tools (zweisprachig DE/EN + live Existenz-Check)
@@ -867,8 +904,8 @@ function handleGameModeToggle(enable, withCs2) {
   if (enable) {
     gameModeAllowClose = false;
     if (withCs2) {
-      const psClean = 'C:\\DEVKiTZ\\04_SYSTEM\\startup\\dkz-cs2-clean-start.ps1';
-      if (fs.existsSync(psClean)) {
+      const psClean = resolveCleanStartPs1();
+      if (psClean) {
         spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', psClean, '-GameMode'], { windowsHide: true, detached: true }).unref();
       } else {
         runEngine('gamemode_on', '', currentRate);
