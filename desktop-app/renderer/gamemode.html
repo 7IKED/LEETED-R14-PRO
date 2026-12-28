@@ -635,6 +635,7 @@ input, textarea, select { user-select: text !important; -webkit-user-select: tex
         <button type="button" class="btn" id="btnGmTaktik">Taktik-Board</button>
         <button type="button" class="btn ok" id="btnGmNotes">Notes (F2)</button>
         <button type="button" class="btn" id="btnGmWeb">Landingpage (:1337)</button>
+        <button type="button" class="btn" id="btnGmHandbook">Handbuch (_19)</button>
         <button type="button" class="btn" id="btnGmMinimize">Minimieren</button>
       </div>
       <div class="gs-resize" title="Breite ziehen"></div>
@@ -1219,6 +1220,10 @@ input, textarea, select { user-select: text !important; -webkit-user-select: tex
     if (window.leeted && window.leeted.openLeetermWeb) { window.leeted.openLeetermWeb('/'); logEl.textContent = 'LEETERM[WEB]™* (:1337) geoeffnet.'; }
     else window.location.href = './index.html';
   });
+  document.getElementById('btnGmHandbook').addEventListener('click', () => {
+    if (window.leeted && window.leeted.openLeetermWeb) { window.leeted.openLeetermWeb('/handbooks/LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf'); logEl.textContent = 'Handbuch v1.01.1_19 (65 S.) geoeffnet.'; }
+    else window.open(`${API_BASE}/handbooks/LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf`, '_blank');
+  });
 
   document.getElementById('btnStartGameMode').addEventListener('click', async () => {
     const gmRt = curSettings.gameModeRatePreset || 'LOW';
@@ -1353,11 +1358,24 @@ input, textarea, select { user-select: text !important; -webkit-user-select: tex
       }
       ctx.beginPath(); ctx.moveTo(rx, ry); ctx.arc(rx, ry, rmax, t * 0.9, t * 0.9 + 0.55); ctx.closePath();
       ctx.fillStyle = acc + '0.11)'; ctx.fill();
-      if (!reduce) requestAnimationFrame(frame);
+      if (!reduce && !document.hidden) {
+        rafId = requestAnimationFrame(frame);
+      } else {
+        rafId = 0;
+      }
     }
+    let rafId = 0;
     resize();
     window.addEventListener('resize', resize);
-    requestAnimationFrame(frame);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      } else if (!document.hidden && !reduce && !rafId) {
+        rafId = requestAnimationFrame(frame);
+      }
+    });
+    if (!document.hidden) rafId = requestAnimationFrame(frame);
   })();
 
   loadStatus();

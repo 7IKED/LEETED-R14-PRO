@@ -659,6 +659,64 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
 .v11-hint { font: 9px/1.28 var(--font-mono); color: var(--fg-3); }
 .v11-sens-meta { display: flex; align-items: center; justify-content: space-between; gap: 4px; font: 9px var(--font-mono); color: var(--fg-3); }
 .v11-sens-yaw { color: var(--info); font-weight: 700; }
+/* ---------- v1.33.7.013 wxr.on1: IN-SUITE HANDBUCH VIEWER MODAL ---------- */
+#handbookModal {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 6, 8, .82);
+  padding: 18px;
+}
+#handbookModal.open { display: flex; }
+.hb-shell {
+  width: min(1240px, 96vw);
+  height: min(860px, 92vh);
+  background: var(--surface-1);
+  box-shadow: inset 0 0 0 1px var(--border-2), 0 18px 60px rgba(0, 0, 0, .65);
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.hb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border-1);
+  flex-wrap: wrap;
+}
+.hb-title-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 240px; }
+.hb-title { font-family: var(--font-disp); font-weight: 800; font-size: 13.5px; letter-spacing: .04em; color: var(--fg-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb-badge { font-family: var(--font-mono); font-size: 9.5px; padding: 2px 7px; background: rgba(var(--acc-rgb), .16); color: var(--accent-ink); border: 1px solid var(--border-2); white-space: nowrap; }
+.hb-tabs { display: flex; align-items: center; gap: 6px; padding: 7px 14px; background: var(--surface-1); border-bottom: 1px solid var(--border-1); flex-wrap: wrap; }
+.hb-tab { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; padding: 5px 11px; border: 1px solid var(--border-1); background: var(--surface-2); color: var(--fg-2); cursor: pointer; }
+.hb-tab.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.hb-tab:disabled { opacity: .38; cursor: not-allowed; }
+.hb-body { position: relative; flex: 1 1 auto; min-height: 0; background: var(--bg); overflow: hidden; }
+#hbFrame { width: 100%; height: 100%; border: 0; background: #fff; }
+#hbMdView { width: 100%; height: 100%; overflow-y: auto; padding: 20px 26px; font-size: 13px; line-height: 1.6; color: var(--fg-1); user-select: text !important; -webkit-user-select: text !important; }
+#hbMdView h1, #hbMdView h2, #hbMdView h3 { font-family: var(--font-disp); margin: 14px 0 8px; color: var(--accent-ink); }
+#hbMdView h1 { font-size: 20px; border-bottom: 1px solid var(--border-2); padding-bottom: 5px; }
+#hbMdView h2 { font-size: 15px; }
+#hbMdView code { font-family: var(--font-mono); background: var(--surface-2); padding: 1px 5px; font-size: 11.5px; border: 1px solid var(--border-1); }
+#hbMdView pre { font-family: var(--font-mono); background: var(--surface-1); border: 1px solid var(--border-1); padding: 10px 12px; overflow-x: auto; font-size: 11.5px; }
+#hbMdView table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 12px; }
+#hbMdView th, #hbMdView td { border: 1px solid var(--border-1); padding: 6px 8px; text-align: left; }
+#hbMdView th { background: var(--surface-2); color: var(--accent-ink); }
+#hbVideoWrap { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px; gap: 10px; }
+#hbVideo { max-width: 100%; max-height: calc(100% - 34px); background: #000; border: 1px solid var(--border-2); }
+.hb-foot { font-family: var(--font-mono); font-size: 10px; color: var(--fg-3); }
+.tool-btn-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.tool-ch-badge { display: inline-block; padding: 1px 6px; font-family: var(--font-mono); font-size: 9px; border: 1px solid var(--border-2); color: var(--fg-2); background: var(--surface-2); margin-right: 4px; }
+#toolsContainer.lt-tiles.m { grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); }
+#toolsContainer .lt-tile { align-items: flex-start; }
+#toolsContainer .lt-tile .tx b { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.28; display: block; }
 </style>
 </head>
 <body class="lt">
@@ -812,7 +870,7 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
 <div class="subbar">
   <div class="navtabs" id="tourTabs">
     <button class="navtab on" id="tabChecks" onclick="switchTab('checks')" data-i18n="tabChecks">// CHECKS &amp; TWEAKS (28)</button>
-    <button class="navtab" id="tabTools" onclick="switchTab('tools')" data-i18n="tabTools">// PROGRAMME &amp; TOOLS (15)</button>
+    <button class="navtab" id="tabTools" onclick="switchTab('tools')" data-i18n="tabTools">// PROGRAMME &amp; TOOLS (24)</button>
     <button class="navtab" id="tabDirect" onclick="switchTab('direct')" data-i18n="tabDirect">// DIREKTVERWEISE &amp; VAULTS (21)</button>
     <button class="navtab" id="tabR12" onclick="switchTab('r12')" data-i18n="tabR12">// R14 PRO CFG &amp; GIT-JOURNAL</button>
   </div>
@@ -903,8 +961,13 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
 
     <!-- ANSICHT 2: PROGRAMME & TOOLS -->
     <div id="viewTools" style="display:none;">
-      <div class="sec-hdr">
-        <span class="lt-eyebrow" data-i18n="hTools">// PROGRAMME &amp; TOOLS · AKTIV ODER AUSGEGRAUT (1-KLICK CLIENT-INSTALL)</span>
+      <div class="sec-hdr" style="flex-wrap:wrap;gap:8px">
+        <span class="lt-eyebrow" data-i18n="hTools">// PROGRAMME &amp; TOOLS · NEUESTE v1.01.1_18/_19 &amp; BESTAND · DIREKT IN SUITE LESBAR</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="lt-btn pri" style="height:26px;padding:0 10px;font-size:10px" onclick="openHandbookDoc('LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf', 1, 'chapters/01-ueberblick.md', 'videos/01-erster-start.mp4', 'LEETED Handbuch v1.01.1_19 (65 S.)', 'KAP. 01–18')">HANDBUCH v1.01.1_19</button>
+          <button class="lt-btn" style="height:26px;padding:0 10px;font-size:10px" onclick="openHandbookDoc('LEETED_R14_MASTER_PRESENTATION_v1.33.7.013.html', 1, '', '', 'R14 PRO Master Presentation (16 Frames)', 'v1.33.7.013', true)">R14 PRESENTATION (16F)</button>
+          <button class="lt-btn" style="height:26px;padding:0 10px;font-size:10px" onclick="openHandbookDoc('LEETED_R14_PRO_BINDS_KOMBOS_HANDBUCH_v1.33.7.013.pdf', 1, '', '', 'R14 PRO Binds & Kombos Handbuch', 'v1.33.7.013')">R14 BINDS PDF</button>
+        </div>
       </div>
       <div class="lt-tiles m" id="toolsContainer"></div>
     </div>
@@ -1022,7 +1085,7 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
       </div>
 
       <span class="ctrl-lbl" style="display:block;margin-bottom:4px" data-i18n="lblSteamLo">STEAM STARTOPTIONEN (APP 730):</span>
-      <input type="text" class="lv-input" id="lvLaunchInput" value="-high -threads 12 -novid -freq 999 +fps_max 999 +exec valve.rc" oninput="syncHubLaunchMaskFromInput()" />
+      <input type="text" class="lv-input" id="lvLaunchInput" value="-high -nojoy -console -fullscreen -threads 7 -freq 999 +fps_max 999 +exec valve.rc" oninput="syncHubLaunchMaskFromInput()" />
 
       <div class="lv-mask-box" id="lvMaskBox">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
@@ -1030,8 +1093,8 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
           <div style="display:flex;align-items:center;gap:5px">
             <button type="button" class="lt-btn" id="btnMouseFixPack" style="padding:2px 6px;font-size:8.5px" onclick="toggleMouseFixPack()" title="Schaltet alle 3 MausFix-Flags (-noforcemaccel -noforcemparms -noforcemspd) + RawInput (+m_rawinput 1) zusammen AN/AUS">🖱 3× MOUSEFIX + RAW</button>
             <select class="lv-sel" id="lvThreadsSelect" style="width:auto;padding:2px 6px;font-size:9.5px" onchange="assembleHubLaunchFromMask()">
-              <option value="4">-threads 4</option><option value="6">-threads 6</option><option value="8">-threads 8</option>
-              <option value="12" selected>-threads 12</option><option value="16">-threads 16</option><option value="24">-threads 24</option>
+              <option value="4">-threads 4</option><option value="6">-threads 6</option><option value="7" selected>-threads 7 ★ (i7-8700K)</option><option value="8">-threads 8</option>
+              <option value="12">-threads 12 (WARNUNG: 100% Last auf 6C/12T!)</option><option value="16">-threads 16</option><option value="24">-threads 24</option>
             </select>
           </div>
         </div>
@@ -1049,22 +1112,22 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
           <span class="lv-mask-glbl">Performance, Engine &amp; Latenz</span>
           <div class="lv-mask-flags">
             <label class="lv-mask-chk" title="CPU-Prozesspriorität Hoch ★"><input type="checkbox" data-hflag="-high" checked onchange="assembleHubLaunchFromMask()"> -high</label>
-            <label class="lv-mask-chk" title="Intro-Video Skip + Panorama Bypass ★"><input type="checkbox" data-hflag="-novid" checked onchange="assembleHubLaunchFromMask()"> -novid</label>
-            <label class="lv-mask-chk" title="NVIDIA Reflex Engine-Level AUS für max. konstante FPS im CPU-Limit"><input type="checkbox" data-hflag="-noreflex" onchange="assembleHubLaunchFromMask()"> -noreflex</label>
-            <label class="lv-mask-chk" title="Entwicklerkonsole beim Spielstart aktivieren"><input type="checkbox" data-hflag="-console" onchange="assembleHubLaunchFromMask()"> -console</label>
+            <label class="lv-mask-chk" title="Intro-Video Skip + Panorama Bypass ★"><input type="checkbox" data-hflag="-novid" onchange="assembleHubLaunchFromMask()"> -novid</label>
+            <label class="lv-mask-chk" title="WARNUNG: Schaltet NVIDIA Reflex AUS (kollidiert mit r_low_latency 2 in cs2_video.txt!)"><input type="checkbox" data-hflag="-noreflex" onchange="assembleHubLaunchFromMask()"> -noreflex (!)</label>
+            <label class="lv-mask-chk" title="Entwicklerkonsole beim Spielstart aktivieren"><input type="checkbox" data-hflag="-console" checked onchange="assembleHubLaunchFromMask()"> -console</label>
             <label class="lv-mask-chk" title="Weiche Partikel / Smoke-Blending reduzieren"><input type="checkbox" data-hflag="-softparticlesdefaultoff" onchange="assembleHubLaunchFromMask()"> -softparticlesdefaultoff</label>
-            <label class="lv-mask-chk" title="Hardware Vertex-Shader Konstanten auf 256 limitieren"><input type="checkbox" data-hflag="-limitvsconst" onchange="assembleHubLaunchFromMask()"> -limitvsconst</label>
-            <label class="lv-mask-chk" title="Map- &amp; Modell-Assets beim Laden vorab cachen"><input type="checkbox" data-hflag="+cl_forcepreload 1" onchange="assembleHubLaunchFromMask()"> +cl_forcepreload 1</label>
+            <label class="lv-mask-chk" title="WARNUNG: Veraltetes Source-1-Flag (Vertex-Shader-Limit auf 256, kann FPS bremsen!)"><input type="checkbox" data-hflag="-limitvsconst" onchange="assembleHubLaunchFromMask()"> -limitvsconst (!)</label>
+            <label class="lv-mask-chk" title="WARNUNG: Veraltetes CS:GO-Flag — in CS2 wirkungslos oder Stutter-Risiko"><input type="checkbox" data-hflag="+cl_forcepreload 1" onchange="assembleHubLaunchFromMask()"> +cl_forcepreload 1 (!)</label>
             <label class="lv-mask-chk" title="Sub-Tick Frame-Pacing Sleep Sync"><input type="checkbox" data-hflag="+engine_low_latency_sleep_after_client_tick 1" onchange="assembleHubLaunchFromMask()"> +low_latency_sleep 1</label>
           </div>
         </div>
         <div class="lv-mask-group">
           <span class="lv-mask-glbl">Render-API, Fenster, Audio &amp; Streaming</span>
           <div class="lv-mask-flags">
-            <label class="lv-mask-chk" title="Exklusives Vollbild erzwingen"><input type="checkbox" data-hflag="-fullscreen" onchange="assembleHubLaunchFromMask()"> -fullscreen</label>
-            <label class="lv-mask-chk" title="Randloser Fenstermodus"><input type="checkbox" data-hflag="-noborder" onchange="assembleHubLaunchFromMask()"> -noborder</label>
+            <label class="lv-mask-chk" title="Exklusives Vollbild erzwingen ★ (beste FPS, niemals zusammen mit -noborder!)"><input type="checkbox" data-hflag="-fullscreen" checked onchange="assembleHubLaunchFromMask()"> -fullscreen ★</label>
+            <label class="lv-mask-chk" title="WARNUNG: Rahmenloses Fenster erzwingt Windows DWM-Compositor (−10 bis −25 FPS, nicht mit -fullscreen mischen!)"><input type="checkbox" data-hflag="-noborder" onchange="assembleHubLaunchFromMask()"> -noborder (!)</label>
             <label class="lv-mask-chk" title="Schneller Alt-Tab / DirectX Device-Reset Optimierung"><input type="checkbox" data-hflag="-d3d9ex" onchange="assembleHubLaunchFromMask()"> -d3d9ex</label>
-            <label class="lv-mask-chk" title="Vulkan Render-API statt DirectX 11"><input type="checkbox" data-hflag="-vulkan" onchange="assembleHubLaunchFromMask()"> -vulkan</label>
+            <label class="lv-mask-chk" title="FPS-WARNUNG: -vulkan verliert auf RTX 2060 SUPER unter Windows oft 30–50% FPS! Standard DX11 nutzen."><input type="checkbox" data-hflag="-vulkan" onchange="assembleHubLaunchFromMask()"> -vulkan (FPS!)</label>
             <label class="lv-mask-chk" title="SourceTV / HLTV Client-Subsystem deaktivieren"><input type="checkbox" data-hflag="-nohltv" onchange="assembleHubLaunchFromMask()"> -nohltv</label>
             <label class="lv-mask-chk" title="Direkter Windows WASAPI Low-Latency Audio-Output"><input type="checkbox" data-hflag="-sdlaudiodriver wasapi" onchange="assembleHubLaunchFromMask()"> -sdlaudiodriver wasapi</label>
             <label class="lv-mask-chk" title="OBS Game-Capture / RTSS / Overlays erlauben"><input type="checkbox" data-hflag="-allow_third_party_software" onchange="assembleHubLaunchFromMask()"> -allow_3rd</label>
@@ -1683,6 +1746,35 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
   </div>
 </div>
 
+<!-- IN-SUITE HANDBUCH VIEWER MODAL (v1.33.7.013 wxr.on1) -->
+<div id="handbookModal" role="dialog" aria-modal="true" aria-labelledby="hbTitle">
+  <div class="hb-shell">
+    <div class="hb-head">
+      <div class="hb-title-wrap">
+        <span class="hb-badge" id="hbBadge">KAP. 01</span>
+        <span class="hb-title" id="hbTitle">LEETED Handbuch v1.01.1_19</span>
+      </div>
+      <select id="hbChapterSelect" class="lv-sel" style="width:auto;max-width:290px;padding:4px 8px;font-size:10.5px" onchange="onHbChapterPick(this.value)"></select>
+      <button type="button" class="lt-btn" style="height:28px;padding:0 10px;font-size:10px" onclick="openHbExternal()">EXTERN ÖFFNEN ↗</button>
+      <button type="button" class="lt-btn pri" style="height:28px;padding:0 11px;font-size:10px" onclick="closeHandbookModal()">✕ SCHLIESSEN</button>
+    </div>
+    <div class="hb-tabs">
+      <button type="button" class="hb-tab on" id="hbTabPdf" onclick="setHbTab('pdf')">PDF / ANSICHT</button>
+      <button type="button" class="hb-tab" id="hbTabMd" onclick="setHbTab('md')">KAPITEL-TEXT</button>
+      <button type="button" class="hb-tab" id="hbTabVideo" onclick="setHbTab('video')">VIDEO-GUIDE (.MP4)</button>
+      <span class="hb-foot" id="hbSourceInfo" style="margin-left:auto">http://127.0.0.1:1337/handbooks/</span>
+    </div>
+    <div class="hb-body">
+      <iframe id="hbFrame" src="about:blank" title="LEETED Handbuch PDF/HTML"></iframe>
+      <div id="hbMdView" style="display:none"></div>
+      <div id="hbVideoWrap" style="display:none">
+        <video id="hbVideo" controls preload="metadata"></video>
+        <div class="hb-foot" id="hbVideoLabel">Kapitel-Video bereit</div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script src="components/bundle.js"></script>
 <script src="vendor/gridstack/dkz-gridstack.js"></script>
 <script src="dkz-feature-toggles.js"></script>
@@ -1691,6 +1783,7 @@ if (!window.leeted) {
   window.leeted = {
     run: () => {}, win: () => {}, openDirect: () => {}, displaySwitch: () => {},
     getTools: async () => [], launchTool: () => {}, installTool: () => {},
+    readHandbookMd: async () => ({ ok: false, text: '' }), openHandbookExternal: () => {},
     vaultAction: () => {}, syncUIState: () => {}, trayAction: () => {},
     openDiscordPiP: () => {}, teamSpeakAction: () => {}, openServerPicker: () => {},
     gameMode: () => {}, minimizeGameMode: () => {}, openLeetermWeb: () => {},
@@ -1828,7 +1921,7 @@ const I = {
     lblMode: '// MODUS:', lblBw: '// BANDBREITE:', lblTtlBar: '// SERVER-TTL:', lblTiles: '// KACHELN:',
     btnCalib: 'KALIBRIEREN',
     tabChecks: '// CHECKS & TWEAKS (24)',
-    tabTools: '// PROGRAMME & TOOLS (15)',
+    tabTools: '// PROGRAMME & TOOLS (24)',
     tabDirect: '// DIREKTVERWEISE & OVERLAYS (16)',
     tabR12: '// R14 PRO CFG & SKRIPT-BUILDER',
     btnBenq: 'NUR BENQ 143HZ', btnDual: 'BEIDE MONITORE', btnTaktik: 'TAKTIK-BOARD',
@@ -1871,7 +1964,7 @@ const I = {
     lblMode: '// MODE:', lblBw: '// BANDWIDTH:', lblTtlBar: '// SERVER TTL:', lblTiles: '// TILES:',
     btnCalib: 'CALIBRATE',
     tabChecks: '// CHECKS & TWEAKS (24)',
-    tabTools: '// PROGRAMS & TOOLS (15)',
+    tabTools: '// PROGRAMS & TOOLS (24)',
     tabDirect: '// DIRECT LINKS & OVERLAYS (16)',
     tabR12: '// R14 PRO CFG & SCRIPT BUILDER',
     btnBenq: 'BENQ 143HZ ONLY', btnDual: 'DUAL MONITORS', btnTaktik: 'TACTICAL BOARD',
@@ -2669,27 +2762,203 @@ async function loadTools() {
   renderTools(lastToolsList);
 }
 function renderTools(list) {
-  $('toolsContainer').innerHTML = list.map(t => {
+  const safeList = Array.isArray(list) ? list : [];
+  const tabBtn = $('tabTools');
+  if (tabBtn) tabBtn.textContent = (L === 'en' ? '// PROGRAMS & TOOLS (' : '// PROGRAMME & TOOLS (') + safeList.length + ')';
+  $('toolsContainer').innerHTML = safeList.map(t => {
     const ledCls = t.installed ? 'lt-led' : 'lt-led off';
     const stTxt  = t.installed
       ? (L === 'en' ? '✓ INSTALLED' : '✓ INSTALLIERT')
       : (L === 'en' ? 'NOT INSTALLED' : 'NICHT INSTALLIERT');
     const nm  = (L === 'en' && t.nameEn) ? t.nameEn : t.name;
     const dsc = (L === 'en' && t.descEn) ? t.descEn : t.desc;
-    const btnHtml = t.installed
-      ? `<button class="lt-btn pri" style="height:26px;padding:0 10px;font-size:10px;margin-top:6px" onclick="playSfx('ok');window.leeted.launchTool('${esc(t.id)}')">${L === 'en' ? 'LAUNCH →' : 'STARTEN →'}</button>`
-      : `<button class="lt-btn" style="height:26px;padding:0 10px;font-size:10px;margin-top:6px" onclick="installToolNow('${esc(t.id)}', this)">${L === 'en' ? 'INSTALL' : 'INSTALLIEREN'} (${esc(t.installVia)})</button>`;
+    const chBadge = (t.handbook && t.handbook.chapterLabel)
+      ? `<span class="tool-ch-badge">${esc(t.handbook.chapterLabel)}</span>`
+      : '';
+    const mainBtn = t.installed
+      ? `<button class="lt-btn pri" style="height:26px;padding:0 10px;font-size:10px" onclick="playSfx('ok');window.leeted.launchTool('${esc(t.id)}')">${L === 'en' ? 'LAUNCH →' : 'STARTEN →'}</button>`
+      : `<button class="lt-btn" style="height:26px;padding:0 10px;font-size:10px" onclick="installToolNow('${esc(t.id)}', this)">${L === 'en' ? 'INSTALL' : 'INSTALLIEREN'} (${esc(t.installVia)})</button>`;
+    const hbBtn = t.handbook
+      ? `<button class="lt-btn" style="height:26px;padding:0 10px;font-size:10px" onclick="openHandbookInSuite('${esc(t.id)}')">${L === 'en' ? 'HANDBOOK IN SUITE' : 'HANDBUCH IN SUITE'}</button>`
+      : '';
     return `<div class="lt-tile" style="${t.installed ? '' : 'opacity:.62'}">
       <div class="ic"><i class="${ledCls}"></i></div>
       <div class="tx">
         <b>${esc(nm)}</b>
-        <small style="color:var(--accent-ink);font-family:var(--font-mono);font-size:10px">${esc(t.cat)} · ${esc(stTxt)}</small>
+        <small style="color:var(--accent-ink);font-family:var(--font-mono);font-size:10px">${chBadge}${esc(t.cat)} · ${esc(stTxt)}</small>
         <small>${esc(dsc)}</small>
-        ${btnHtml}
+        <div class="tool-btn-row">${mainBtn}${hbBtn}</div>
       </div>
     </div>`;
   }).join('');
 }
+
+const HB_API_BASE = (window.location && /^https?:$/i.test(window.location.protocol)) ? '' : 'http://127.0.0.1:1337';
+const HB_CHAPTERS = [
+  { id: 'v19_01', label: 'Kap. 01 · Überblick & erster Start (S. 3)', pdf: 'LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf', page: 3, md: 'chapters/01-ueberblick.md', video: 'videos/01-erster-start.mp4' },
+  { id: 'v19_02', label: 'Kap. 02 · Installation (S. 5)', pdf: 'LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf', page: 5, md: 'chapters/02-installation.md', video: 'videos/02-installation.mp4' },
+  { id: 'v19_03', label: 'Kap. 03 · Dashboard & Live-Übersicht (S. 7)', pdf: 'LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf', page: 7, md: 'chapters/03-dashboard.md', video: 'videos/03-dashboard.mp4' },
+  { id: 'v19_04', label: 'Kap. 04 · Engine R14 & R13 PRO (S. 9)', pdf: 'LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf', page: 9, md: 'chapters/04-leeted-mode.md', video: 'videos/04-leeted-mode.mp4' },
+  { id: 'v19_05', label: 'Kap. 05 · Konten, Studio & Editor (S. 19)', pdf: 'LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf', page: 19, md: 'chapters/05-konten.md', video: 'videos/05-konten.mp4' },
+  { id: 'v19_06', label: 'Kap. 06 · Skript-Builder (S. 23)', pdf: 'LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf', page: 23, md: 'chapters/06-skript-builder.md', video: 'videos/06-skript-builder.mp4' },
+  { id: 'v19_07', label: 'Kap. 07 · Notizen, Versionen & Werkzeuge (S. 25)', pdf: 'LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf', page: 25, md: 'chapters/07-werkzeuge.md', video: 'videos/07-werkzeuge.mp4' },
+  { id: 'v19_08', label: 'Kap. 08 · Steam & PC, DB & Notepad++ (S. 26)', pdf: 'LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf', page: 26, md: 'chapters/08-desktop.md', video: 'videos/08-desktop.mp4' },
+  { id: 'v19_09', label: 'Kap. 09 · LEETED Pad (S. 28)', pdf: 'LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf', page: 28, md: 'chapters/09-leeted-pad.md', video: 'videos/09-leeted-pad.mp4' },
+  { id: 'v19_10', label: 'Kap. 10 · Spiel-Werkstatt & Regel-Prüfung (S. 31)', pdf: 'LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf', page: 31, md: 'chapters/10-spiel-werkstatt.md', video: 'videos/10-spiel-werkstatt.mp4' },
+  { id: 'v19_11', label: 'Kap. 11 · Gadgets MouseFix & Netcode (S. 34)', pdf: 'LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf', page: 34, md: 'chapters/11-mousefix-netcode.md', video: 'videos/11-mousefix-netcode.mp4' },
+  { id: 'v19_12', label: 'Kap. 12 · Gadgets ServerPicker & Smart (S. 37)', pdf: 'LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf', page: 37, md: 'chapters/12-serverpicker.md', video: 'videos/12-serverpicker-smart.mp4' },
+  { id: 'v19_13', label: 'Kap. 13 · Vorschlagsmodus & Hilfe (S. 39)', pdf: 'LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf', page: 39, md: 'chapters/13-sicherheit.md', video: 'videos/13-sicherheit.mp4' },
+  { id: 'v19_14', label: 'Kap. 14 · ComfyUI, Dashy & leeted-check (S. 43)', pdf: 'LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf', page: 43, md: 'chapters/14-zusatz.md', video: 'videos/14-zusatz.mp4' },
+  { id: 'v19_15', label: 'Kap. 15 · Tasten-Editor (S. 48)', pdf: 'LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf', page: 48, md: 'chapters/15-tasten-editor.md', video: 'videos/15-tasten-editor.mp4' },
+  { id: 'v19_16', label: 'Kap. 16 · Versionen, Bundle & Sicherung (S. 52)', pdf: 'LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf', page: 52, md: 'chapters/16-daten.md', video: 'videos/16-daten.mp4' },
+  { id: 'v19_17', label: 'Kap. 17 · Fehlerbehebung (S. 54)', pdf: 'LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf', page: 54, md: 'chapters/17-fehler.md', video: 'videos/17-fehler.mp4' },
+  { id: 'v19_18', label: 'Kap. 18 · Offen / Status (S. 56)', pdf: 'LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf', page: 56, md: 'chapters/18-offen.md', video: 'videos/18-offen.mp4' },
+  { id: 'r14_pres', label: 'R14 PRO · Master Presentation (16 Frames)', html: 'LEETED_R14_MASTER_PRESENTATION_v1.33.7.013.html', pdf: 'LEETED_R14_MASTER_PRESENTATION_v1.33.7.013.pdf', page: 1 },
+  { id: 'r14_binds', label: 'R14 PRO · Binds & Kombos PDF', pdf: 'LEETED_R14_PRO_BINDS_KOMBOS_HANDBUCH_v1.33.7.013.pdf', page: 1 }
+];
+let _hbCurrent = null;
+
+function _ensureHbSelect() {
+  const sel = $('hbChapterSelect');
+  if (!sel || sel.options.length > 0) return;
+  sel.innerHTML = HB_CHAPTERS.map(c => `<option value="${esc(c.id)}">${esc(c.label)}</option>`).join('');
+}
+
+function renderHbMarkdown(raw) {
+  const lines = String(raw || '').replace(/\r/g, '').split('\n');
+  const out = [];
+  let inCode = false;
+  let inTable = false;
+  for (const ln of lines) {
+    if (/^```/.test(ln)) {
+      if (inTable) { out.push('</tbody></table>'); inTable = false; }
+      out.push(inCode ? '</pre>' : '<pre>');
+      inCode = !inCode;
+      continue;
+    }
+    if (inCode) { out.push(esc(ln) + '\n'); continue; }
+    const fmt = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+    if (/^\|.*\|$/.test(ln.trim())) {
+      if (/^\|[\s:\-\|]+\|$/.test(ln.trim())) continue;
+      const cells = ln.trim().slice(1, -1).split('|').map(c => c.trim());
+      if (!inTable) {
+        out.push('<table><thead><tr>' + cells.map(c => '<th>' + fmt(c) + '</th>').join('') + '</tr></thead><tbody>');
+        inTable = true;
+      } else {
+        out.push('<tr>' + cells.map(c => '<td>' + fmt(c) + '</td>').join('') + '</tr>');
+      }
+      continue;
+    } else if (inTable) {
+      out.push('</tbody></table>');
+      inTable = false;
+    }
+    const imgM = ln.trim().match(/^!\[([^\]]*)\]\([^)]+\)$/);
+    if (imgM) {
+      out.push('<div style="margin:6px 0;padding:5px 9px;border:1px dashed var(--border-2);font-family:var(--font-mono);font-size:10px;color:var(--fg-3)">[Abbildung: ' + esc(imgM[1] || 'Diagramm') + ' — vollständig im Reiter PDF / ANSICHT sichtbar]</div>');
+      continue;
+    }
+    if (/^###\s+/.test(ln)) out.push('<h3>' + fmt(ln.replace(/^###\s+/, '')) + '</h3>');
+    else if (/^##\s+/.test(ln)) out.push('<h2>' + fmt(ln.replace(/^##\s+/, '')) + '</h2>');
+    else if (/^#\s+/.test(ln)) out.push('<h1>' + fmt(ln.replace(/^#\s+/, '')) + '</h1>');
+    else if (/^[-*]\s+/.test(ln)) out.push('<div style="padding-left:14px">• ' + fmt(ln.replace(/^[-*]\s+/, '')) + '</div>');
+    else if (ln.trim() === '') out.push('<div style="height:6px"></div>');
+    else out.push('<p style="margin:4px 0">' + fmt(ln) + '</p>');
+  }
+  if (inCode) out.push('</pre>');
+  if (inTable) out.push('</tbody></table>');
+  return out.join('');
+}
+
+function openHandbookInSuite(toolId) {
+  const t = (lastToolsList || []).find(x => x.id === toolId);
+  if (!t || !t.handbook) return;
+  const h = t.handbook;
+  openHandbookDoc(h.html || h.pdf, h.page || 1, h.md || '', h.video || '', h.title || t.name, h.chapterLabel || 'HANDBUCH', Boolean(h.html));
+}
+
+function openHandbookDoc(docFile, page, mdRel, vidRel, title, badge, isHtml) {
+  _ensureHbSelect();
+  const docTarget = docFile || 'LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf';
+  _hbCurrent = { doc: docTarget, page: Number(page) || 1, md: mdRel || '', video: vidRel || '', title: title || docTarget, badge: badge || 'HANDBUCH', isHtml: Boolean(isHtml || /\.html$/i.test(docTarget)) };
+  $('hbTitle').textContent = _hbCurrent.title;
+  $('hbBadge').textContent = _hbCurrent.badge;
+  $('hbTabMd').disabled = !_hbCurrent.md;
+  $('hbTabVideo').disabled = !_hbCurrent.video;
+  const match = HB_CHAPTERS.find(c => (c.md && c.md === _hbCurrent.md) || (c.html && c.html === _hbCurrent.doc) || (c.pdf === _hbCurrent.doc && c.page === _hbCurrent.page));
+  if (match) $('hbChapterSelect').value = match.id;
+  $('handbookModal').classList.add('open');
+  playSfx('ok');
+  setHbTab('pdf');
+}
+
+function onHbChapterPick(chId) {
+  const c = HB_CHAPTERS.find(x => x.id === chId);
+  if (!c) return;
+  openHandbookDoc(c.html || c.pdf, c.page || 1, c.md || '', c.video || '', c.label, c.id.toUpperCase(), Boolean(c.html));
+}
+
+async function setHbTab(mode) {
+  if (!_hbCurrent) return;
+  const vid = $('hbVideo');
+  if (mode !== 'video' && vid) { try { vid.pause(); } catch (_) {} }
+  $('hbTabPdf').classList.toggle('on', mode === 'pdf');
+  $('hbTabMd').classList.toggle('on', mode === 'md');
+  $('hbTabVideo').classList.toggle('on', mode === 'video');
+  $('hbFrame').style.display = mode === 'pdf' ? 'block' : 'none';
+  $('hbMdView').style.display = mode === 'md' ? 'block' : 'none';
+  $('hbVideoWrap').style.display = mode === 'video' ? 'flex' : 'none';
+
+  if (mode === 'pdf') {
+    const hash = _hbCurrent.isHtml ? '' : ('#page=' + _hbCurrent.page);
+    const url = HB_API_BASE + '/handbooks/' + encodeURIComponent(_hbCurrent.doc) + hash;
+    $('hbSourceInfo').textContent = url;
+    if ($('hbFrame').getAttribute('src') !== url) $('hbFrame').setAttribute('src', url);
+  } else if (mode === 'md' && _hbCurrent.md) {
+    $('hbMdView').innerHTML = '<div style="color:var(--fg-3)">Lade Kapitel-Text ...</div>';
+    $('hbSourceInfo').textContent = _hbCurrent.md;
+    let txt = '';
+    try {
+      if (window.leeted && window.leeted.readHandbookMd) {
+        const res = await window.leeted.readHandbookMd(_hbCurrent.md);
+        if (res && res.ok) txt = res.text || '';
+      }
+      if (!txt) {
+        const r = await fetch(HB_API_BASE + '/handbooks/' + _hbCurrent.md.split('/').map(encodeURIComponent).join('/'));
+        if (r.ok) txt = await r.text();
+      }
+    } catch (_) {}
+    $('hbMdView').innerHTML = txt ? renderHbMarkdown(txt) : '<p style="color:var(--err)">Kapitel konnte nicht geladen werden.</p>';
+  } else if (mode === 'video' && _hbCurrent.video) {
+    const vUrl = HB_API_BASE + '/handbooks/' + _hbCurrent.video.split('/').map(encodeURIComponent).join('/');
+    $('hbSourceInfo').textContent = vUrl;
+    $('hbVideoLabel').textContent = _hbCurrent.video;
+    if (vid.getAttribute('src') !== vUrl) vid.setAttribute('src', vUrl);
+  }
+}
+
+function openHbExternal() {
+  if (!_hbCurrent) return;
+  if (window.leeted && window.leeted.openHandbookExternal) {
+    window.leeted.openHandbookExternal(_hbCurrent.doc);
+  } else {
+    window.open(HB_API_BASE + '/handbooks/' + encodeURIComponent(_hbCurrent.doc), '_blank');
+  }
+}
+
+function closeHandbookModal() {
+  const m = $('handbookModal');
+  if (m) m.classList.remove('open');
+  const vid = $('hbVideo');
+  if (vid) { try { vid.pause(); } catch (_) {} }
+}
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && $('handbookModal') && $('handbookModal').classList.contains('open')) {
+    e.preventDefault();
+    e.stopPropagation();
+    closeHandbookModal();
+  }
+}, true);
 function installToolNow(id, btn) {
   if (btn) { btn.disabled = true; btn.textContent = L === 'en' ? 'INSTALLING...' : 'INSTALLIERE...'; }
   playSfx('ask');

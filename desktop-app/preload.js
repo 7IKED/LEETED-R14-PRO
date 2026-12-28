@@ -14,6 +14,8 @@ contextBridge.exposeInMainWorld('leeted', {
   getTools: () => ipcRenderer.invoke('get-tools'),
   launchTool: (id) => ipcRenderer.send('launch-tool', id),
   installTool: (id) => ipcRenderer.send('install-tool', id),
+  readHandbookMd: (rel) => ipcRenderer.invoke('read-handbook-md', rel),
+  openHandbookExternal: (rel) => ipcRenderer.send('open-handbook-external', rel),
   vaultAction: (action, extra) => ipcRenderer.send('vault-action', { action, ...(extra || {}) }),
   syncUIState: (state) => ipcRenderer.send('sync-ui-state', state),
   trayAction: (action, payload) => ipcRenderer.send('tray-action', { action, ...(payload || {}) }),

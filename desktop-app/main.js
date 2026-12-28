@@ -16,6 +16,9 @@ const path = require('path');
 const fs = require('fs');
 const os = require('os');
 
+// Zero-GPU / 0 MB VRAM für die Desktop-Suite (volle RTX 2060 SUPER Leistung für CS2!)
+app.disableHardwareAcceleration();
+
 // ============================================================================
 // AUTO-ADMIN ELEVATION ("Als Admin starten wenn nötig")
 // Prüft beim Start, ob der Prozess Administrator-Rechte besitzt (net session).
@@ -34,8 +37,12 @@ function ensureAdminOrRelaunch() {
   if (process.env.LEETED_NO_ELEVATE === '1') return true;
   if (isRunningAsAdmin()) return true;
   try {
-    // 1. Versuch: Über den registrierten Highest-RunLevel Scheduled Task (startet sofort als Admin OHNE UAC-Popup!)
-    execSync('schtasks /run /tn "DEVKiTZ_LEETED_v1_33_7_77_Admin_Boot"', { stdio: 'ignore', windowsHide: true });
+    // 1. Versuch: Über den registrierten Highest-RunLevel Scheduled Task (wxr.on1 zuerst, dann Fallback)
+    try {
+      execSync('schtasks /run /tn "DEVKiTZ_LEETED_wxr_on1_Admin_Boot"', { stdio: 'ignore', windowsHide: true });
+    } catch {
+      execSync('schtasks /run /tn "DEVKiTZ_LEETED_v1_33_7_77_Admin_Boot"', { stdio: 'ignore', windowsHide: true });
+    }
     app.exit(0);
     return false;
   } catch {
@@ -64,7 +71,7 @@ let tray = null;
 let trayWin = null;
 let currentRate = 'LOW';
 let currentTTL = 58;
-let currentThreads = 12;
+let currentThreads = 7;
 let isPinFixed = true;
 let isAlwaysOnTop = false;
 let currentTheme = 'dark';
@@ -316,8 +323,99 @@ function getToolsCatalog() {
   const baseOpt = 'C:\\Users\\BAZE²\\Desktop\\CS2-ProGaming-Optimizer';
   const baseV1337 = 'C:\\Users\\BAZE²\\Desktop\\LEETED_Setup_v1.33.7.77';
   const cs2Tools = 'C:\\DEVKiTZ\\01_PROJECTS\\cs2-tools';
+  const wxrTools = 'C:\\Program Files\\leeted\\wxr.on1\\tools\\leeted-v1.01.1_18';
+  const wxrHb = 'C:\\Program Files\\leeted\\wxr.on1\\handbooks';
+  const dlDir = 'C:\\Users\\BAZE²\\Downloads';
 
   const items = [
+    {
+      id: 'leeted_config_manager_18',
+      name: 'LEETED Config Manager Portable v1.01.1_18',
+      nameEn: 'LEETED Config Manager Portable v1.01.1_18',
+      cat: 'LEETED v1.01.1_18',
+      desc: 'Neueste portable Desktop-Suite (<24h): R14/R13 Engine-Prüfung, Tasten-Editor, LEETED Pad, Skript-Builder & Konten.',
+      descEn: 'Newest portable desktop suite (<24h): R14/R13 engine audit, key editor, LEETED Pad, script builder & accounts.',
+      checkPaths: [path.join(wxrTools, 'LEETED-Config-Manager-Portable-v1.01.1_18.exe'), path.join(dlDir, 'LEETED-Config-Manager-Portable-v1.01.1_18.exe')],
+      installVia: 'LEETED wxr.on1 Bundle',
+      handbook: { pdf: 'LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf', page: 3, md: 'chapters/01-ueberblick.md', video: 'videos/01-erster-start.mp4', chapterLabel: 'KAP. 01–18 · S. 3', title: 'LEETED Config Manager Handbuch v1.01.1_19 (65 S.)' }
+    },
+    {
+      id: 'leeted_serverpicker_smart_18',
+      name: 'LEETED ServerPicker Smart v1.01.1_18 (Top 5 → 1–3 Frei)',
+      nameEn: 'LEETED ServerPicker Smart v1.01.1_18 (Top 5 → 1–3 Open)',
+      cat: 'LEETED GADGET _18',
+      desc: 'Neuestes Firewall-Gadget (<24h): Misst alle Valve-Relays, erlaubt 1–3 Best-Ping-Standorte & erkennt Ingame-Server im Tray.',
+      descEn: 'Newest firewall gadget (<24h): Measures Valve relays, allows 1–3 lowest-ping hubs & detects live server in tray.',
+      checkPaths: [path.join(wxrTools, 'LEETED-ServerPicker-Smart-v1.01.1_18.exe'), path.join(dlDir, 'LEETED-ServerPicker-Smart-v1.01.1_18.exe')],
+      installVia: 'LEETED Gadget _18',
+      handbook: { pdf: 'LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf', page: 37, md: 'chapters/12-serverpicker.md', video: 'videos/12-serverpicker-smart.mp4', chapterLabel: 'KAP. 12 · S. 37', title: 'Gadget: ServerPicker Smart (Kap. 12)' }
+    },
+    {
+      id: 'leeted_serverpicker_18',
+      name: 'LEETED ServerPicker Classic v1.01.1_18 (Karten-Filter)',
+      nameEn: 'LEETED ServerPicker Classic v1.01.1_18 (Map Filter)',
+      cat: 'LEETED GADGET _18',
+      desc: 'Neueste Classic-Fassung (<24h): Valve SDR Regionen einzeln per Karte und Vorlagen blockieren (LEETED_SP_ Regeln).',
+      descEn: 'Newest classic edition (<24h): Block individual Valve SDR regions by map and presets (LEETED_SP_ rules).',
+      checkPaths: [path.join(wxrTools, 'LEETED-ServerPicker-v1.01.1_18.exe'), path.join(dlDir, 'LEETED-ServerPicker-v1.01.1_18.exe')],
+      installVia: 'LEETED Gadget _18',
+      handbook: { pdf: 'LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf', page: 37, md: 'chapters/12-serverpicker.md', video: 'videos/12-serverpicker-smart.mp4', chapterLabel: 'KAP. 12 · S. 37', title: 'Gadget: ServerPicker Classic (Kap. 12)' }
+    },
+    {
+      id: 'leeted_netcode_18',
+      name: 'LEETED Netcode Gadget v1.01.1_18 (MTU / TCP / .spg)',
+      nameEn: 'LEETED Netcode Gadget v1.01.1_18 (MTU / TCP / .spg)',
+      cat: 'LEETED GADGET _18',
+      desc: 'Neuestes Netcode-Gadget (<24h): Path-MTU Messung, netsh TCP-Global, Registry, .spg Import/Export & Restore-.bat.',
+      descEn: 'Newest netcode gadget (<24h): Path-MTU probe, netsh TCP global, registry tweaks, .spg import/export & restore .bat.',
+      checkPaths: [path.join(wxrTools, 'LEETED-Netcode-v1.01.1_18.exe'), path.join(dlDir, 'LEETED-Netcode-v1.01.1_18.exe')],
+      installVia: 'LEETED Gadget _18',
+      handbook: { pdf: 'LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf', page: 35, md: 'chapters/11-mousefix-netcode.md', video: 'videos/11-mousefix-netcode.mp4', chapterLabel: 'KAP. 11 · S. 35', title: 'Gadget: Netcode & MTU (Kap. 11)' }
+    },
+    {
+      id: 'leeted_mousefix_18',
+      name: 'LEETED MouseFix Gadget v1.01.1_18 (1:1 Kurve & Puffer)',
+      nameEn: 'LEETED MouseFix Gadget v1.01.1_18 (1:1 Curve & Queue)',
+      cat: 'LEETED GADGET _18',
+      desc: 'Frisch aus dem <24h Go-Quellcode kompiliert: MarkC/LEETED PRO 1:1 Linear-Kurve, MouseDataQueueSize 32, Feel-Tester & .bat.',
+      descEn: 'Compiled fresh from <24h Go source: MarkC/LEETED PRO 1:1 linear curve, MouseDataQueueSize 32, feel tester & .bat.',
+      checkPaths: [path.join(wxrTools, 'LEETED-MouseFix-v1.01.1_18.exe'), path.join(wxrTools, 'LEETED-MouseFix-v1.01.1_13.exe'), path.join(dlDir, '_', 'LEETED-MouseFix-v1.01.1_13.exe')],
+      installVia: 'Go Build v1.01.1_18',
+      handbook: { pdf: 'LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf', page: 34, md: 'chapters/11-mousefix-netcode.md', video: 'videos/11-mousefix-netcode.mp4', chapterLabel: 'KAP. 11 · S. 34', title: 'Gadget: MouseFix 1:1 (Kap. 11)' }
+    },
+    {
+      id: 'leeted_check_18',
+      name: 'LEETED Check v1.01.1_18 (Terminal CFG-Prüfer)',
+      nameEn: 'LEETED Check v1.01.1_18 (Terminal CFG Auditor)',
+      cat: 'LEETED CLI _18',
+      desc: 'Neuester Read-Only Terminal-Prüfer (<24h): Prüft deinen cfg-Ordner interaktiv gegen R14 PRO & R13 PRO ohne Änderungen.',
+      descEn: 'Newest read-only terminal auditor (<24h): Checks your cfg folder interactively against R14 PRO & R13 PRO.',
+      checkPaths: [path.join(wxrTools, 'LEETED-Check-v1.01.1_18.exe'), path.join(dlDir, 'LEETED-Check-v1.01.1_18.exe')],
+      installVia: 'LEETED CLI _18',
+      handbook: { pdf: 'LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf', page: 44, md: 'chapters/14-zusatz.md', video: 'videos/14-zusatz.mp4', chapterLabel: 'KAP. 14 · S. 44', title: 'Terminal leeted-check & Zusatzpakete (Kap. 14)' }
+    },
+    {
+      id: 'leeted_bundle_18',
+      name: 'LEETED Update-Bundle & Quellcode (v1.01.1_17 → _18)',
+      nameEn: 'LEETED Update Bundle & Source (v1.01.1_17 → _18)',
+      cat: 'LEETED BUNDLE _18',
+      desc: 'Git-Bundle + vollständiges Quellcode-ZIP (<24h) inkl. 18 Kapitel-Texte, Gadgets-Source & Tasten-Editor.',
+      descEn: 'Git bundle + complete source archive (<24h) incl. 18 chapter texts, gadget source & key editor.',
+      checkPaths: [path.join(wxrTools, 'bundle'), path.join(wxrTools, 'bundle', 'LEETED-Config-Manager-UPDATE-v1.01.1_17-bis-v1.01.1_18.bundle'), path.join(dlDir, 'LEETED-Config-Manager-UPDATE-v1.01.1_17-bis-v1.01.1_18.bundle')],
+      installVia: 'LEETED Bundle _18',
+      handbook: { pdf: 'LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf', page: 52, md: 'chapters/16-daten.md', video: 'videos/16-daten.mp4', chapterLabel: 'KAP. 16 · S. 52', title: 'Bundle, Git-Quellcode & Sicherung (Kap. 16)' }
+    },
+    {
+      id: 'r14_master_presentation',
+      name: 'R14 PRO Master Presentation & Binds-Handbuch (v1.33.7.013)',
+      nameEn: 'R14 PRO Master Presentation & Binds Manual (v1.33.7.013)',
+      cat: 'R14 PRO DOCS',
+      desc: '16-Frame Hyperframe-Präsentation (Dunkel/Hell/Matrix, animierter Canvas) + komplettes R14-Binds-PDF inkl. ALT 1..7.',
+      descEn: '16-frame presentation (Dark/Light/Matrix, animated canvas) + complete R14 binds PDF incl. ALT 1..7.',
+      checkPaths: [path.join(wxrHb, 'LEETED_R14_MASTER_PRESENTATION_v1.33.7.013.html'), 'C:\\DEVKiTZ\\01_PROJECTS\\LEETED_R14_STAGING\\docs\\LEETED_R14_MASTER_PRESENTATION_v1.33.7.013.html'],
+      installVia: 'R14 Docs v013',
+      handbook: { html: 'LEETED_R14_MASTER_PRESENTATION_v1.33.7.013.html', pdf: 'LEETED_R14_PRO_BINDS_KOMBOS_HANDBUCH_v1.33.7.013.pdf', page: 1, chapterLabel: '16 FRAMES + PDF', title: 'R14 PRO v1.33.7.013 Master Presentation & Binds' }
+    },
     {
       id: 'server_picker',
       name: 'CS2 Server Picker (EU/Frankfurt Ping Filter)',
@@ -326,7 +424,8 @@ function getToolsCatalog() {
       desc: 'Blockiert High-Ping Valve SDR Relays per Firewall und erzwingt Best-Ping EU-Server.',
       descEn: 'Blocks high-ping Valve SDR relays via firewall and forces lowest-ping EU servers.',
       checkPaths: [path.join(baseV1337, 'assets', 'CS2ServerPicker.exe'), path.join(baseOpt, 'assets', 'CS2ServerPicker.exe')],
-      installVia: 'LEETED Core'
+      installVia: 'LEETED Core',
+      handbook: { pdf: 'LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf', page: 37, md: 'chapters/12-serverpicker.md', video: 'videos/12-serverpicker-smart.mp4', chapterLabel: 'KAP. 12 · S. 37', title: 'ServerPicker Handbuch (Kap. 12)' }
     },
     {
       id: 'msi_util',
@@ -336,7 +435,8 @@ function getToolsCatalog() {
       desc: 'Schaltet RTX 2060 SUPER & PCIe-Controller auf Message Signaled Interrupts (MSI High).',
       descEn: 'Switches RTX 2060 SUPER & PCIe controllers to Message Signaled Interrupts (MSI High).',
       checkPaths: [path.join(baseV1337, 'MSI_util_v3.exe'), path.join(baseOpt, 'MSI_util_v3.exe')],
-      installVia: 'LEETED Core'
+      installVia: 'LEETED Core',
+      handbook: { pdf: 'LEETED_R14_PRO_BINDS_KOMBOS_HANDBUCH_v1.33.7.013.pdf', page: 1, chapterLabel: 'R14 SYSTEM', title: 'R14 PRO System & Binds Handbuch' }
     },
     {
       id: 'multimonitor',
@@ -386,7 +486,8 @@ function getToolsCatalog() {
       desc: 'Single-File HTML Taktik-Matrix (0 FPS-Verlust, anpinnbar mit 50% Opazität via Shift+Tab).',
       descEn: 'Single-file HTML tactical matrix (0 FPS cost, pinnable at 50% opacity via Shift+Tab).',
       checkPaths: ['C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\taktik.html'],
-      installVia: 'NotebookLM Blueprint'
+      installVia: 'NotebookLM Blueprint',
+      handbook: { pdf: 'LEETED_R14_PRO_BINDS_KOMBOS_HANDBUCH_v1.33.7.013.pdf', page: 1, chapterLabel: 'R14 TAKTIK', title: 'R14 PRO Binds & Taktik Handbuch' }
     },
     {
       id: 'sync_3d_guides',
@@ -396,7 +497,8 @@ function getToolsCatalog() {
       desc: 'Synchronisiert & verifiziert alle 18 3D-Annotation-Guides nach game\\csgo\\annotations\\local\\ (SHA256 + access_level 2).',
       descEn: 'Syncs and verifies all 18 3D annotation guides into game\\csgo\\annotations\\local\\ (SHA256 + access_level 2).',
       checkPaths: ['C:\\DEVKiTZ\\01_PROJECTS\\LEETED_R14_STAGING\\SYNC_CSAFAP_3D_GUIDES.bat'],
-      installVia: 'PowerShell Sync-Engine'
+      installVia: 'PowerShell Sync-Engine',
+      handbook: { pdf: 'LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf', page: 31, md: 'chapters/10-spiel-werkstatt.md', video: 'videos/10-spiel-werkstatt.mp4', chapterLabel: 'KAP. 10 · S. 31', title: 'Spiel-Werkstatt & Lineups (Kap. 10)' }
     },
     {
       id: 'npi',
@@ -406,7 +508,8 @@ function getToolsCatalog() {
       desc: 'Low-Level NVIDIA Treiber-Profile (BIG Clan se0rFPS, Turing/RTX-Tune, Threaded Opt, 999 FPS Uncapped).',
       descEn: 'Low-level NVIDIA driver profiles (BIG Clan se0rFPS, GPU auto-tune, Threaded Opt, 999 FPS Uncapped).',
       checkPaths: [path.join(baseV1337, 'tools', 'NvidiaProfileInspector', 'nvidiaProfileInspector.exe'), path.join(baseV1337, 'tools', 'NvidiaProfileInspector', 'leeted-bigclan-cs2.nip')],
-      installVia: 'GitHub Release (Orbmu2k/nvidiaProfileInspector)'
+      installVia: 'GitHub Release (Orbmu2k/nvidiaProfileInspector)',
+      handbook: { pdf: 'LEETED_R14_PRO_BINDS_KOMBOS_HANDBUCH_v1.33.7.013.pdf', page: 1, chapterLabel: 'R14 GPU', title: 'R14 PRO System & NVIDIA Tuning' }
     },
     {
       id: 'quickcpu',
@@ -436,7 +539,8 @@ function getToolsCatalog() {
       desc: 'Dekodiert und generiert moderne cs2-v1 Fadenkreuz-Sharecodes für das Warmup-Lab.',
       descEn: 'Decodes and generates modern cs2-v1 crosshair sharecodes for the warmup lab.',
       checkPaths: [path.join(cs2Tools, 'csgo-sharecode', 'node_modules', 'csgo-sharecode', 'package.json'), path.join(cs2Tools, 'csgo-sharecode', 'START_SHARECODE.bat')],
-      installVia: 'npm install csgo-sharecode'
+      installVia: 'npm install csgo-sharecode',
+      handbook: { pdf: 'LEETED-Config-Manager-Handbuch-v1.01.1_19.pdf', page: 31, md: 'chapters/10-spiel-werkstatt.md', video: 'videos/10-spiel-werkstatt.mp4', chapterLabel: 'KAP. 10 · S. 31', title: 'Crosshair Sharecode Codec (Kap. 10)' }
     },
     {
       id: 'cs_script_sdk',
@@ -491,7 +595,8 @@ function getToolsCatalog() {
       descEn: it.descEn,
       installed: Boolean(foundPath),
       path: foundPath,
-      installVia: it.installVia
+      installVia: it.installVia,
+      handbook: it.handbook || null
     };
   });
 }
@@ -686,6 +791,9 @@ function openDiscordPiP() {
 
 function openServerPicker() {
   const candidates = [
+    'C:\\Program Files\\leeted\\wxr.on1\\tools\\leeted-v1.01.1_18\\LEETED-ServerPicker-Smart-v1.01.1_18.exe',
+    'C:\\Program Files\\leeted\\wxr.on1\\tools\\leeted-v1.01.1_18\\LEETED-ServerPicker-v1.01.1_18.exe',
+    'C:\\Users\\BAZE²\\Downloads\\LEETED-ServerPicker-Smart-v1.01.1_18.exe',
     path.join('C:\\Users\\BAZE²\\Desktop\\LEETED_Setup_v1.33.7.77\\assets', 'CS2ServerPicker.exe'),
     path.join('C:\\Users\\BAZE²\\Desktop\\CS2-ProGaming-Optimizer\\assets', 'CS2ServerPicker.exe'),
     path.join('C:\\Users\\BAZE²\\Desktop\\server-picker-x-main', 'CS2ServerPicker.exe'),
@@ -749,6 +857,7 @@ function startCs2AutoMinimizeWatch() {
         if (gameModeWin && !gameModeWin.isDestroyed() && !gameModeWin.isMinimized()) {
           gameModeWin.minimize();
         }
+        stopCs2AutoMinimizeWatch();
       }
     });
   }, 2000);
@@ -834,7 +943,7 @@ app.whenReady().then(() => {
     frame: false,
     show: false,
     backgroundColor: '#060608',
-    title: 'LEETED R14 PRO [1.33.007.77*_testphase-001[ALPHA] · Release Jan 2027: 1.33.007.77*] — LEETED™ | Eine DkZ™ Entwicklung.',
+    title: 'LEETED R14 PRO wxr.on1 [v1.33.7.013[beta]] — LEETED™ | Eine DkZ™ Entwicklung.',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -900,10 +1009,15 @@ app.whenReady().then(() => {
     runEngine('analyze', '', currentRate);
   }, 800);
 
-  // 4-Sekunden Kernel Mouse 1:1 Watchdog (verhindert 100%, dass Mausbeschleunigung je wieder angeht!)
-  setInterval(() => {
-    runEngine('mouse_watchdog', '', currentRate);
-  }, 4000);
+  // Zero-Storm Kernel Mouse 1:1 Watchdog: 1x beim Boot, danach nur alle 60s & NIEMALS waehrend cs2.exe laeuft!
+  function runWatchdogIfNotInGame() {
+    exec('tasklist /FI "IMAGENAME eq cs2.exe" /NH', { windowsHide: true }, (err, stdout) => {
+      if (!err && stdout && String(stdout).toLowerCase().includes('cs2.exe')) return;
+      runEngine('mouse_watchdog', '', currentRate);
+    });
+  }
+  setTimeout(() => runWatchdogIfNotInGame(), 1500);
+  setInterval(runWatchdogIfNotInGame, 60000);
 });
 
 ipcMain.on('vault-action', (_, payload) => {
@@ -1008,6 +1122,39 @@ ipcMain.on('win', (_, payload) => {
 ipcMain.on('open-direct', (_, target) => openDirectTarget(target));
 ipcMain.on('display-switch', (_, mode) => triggerDisplaySwitch(mode));
 ipcMain.handle('get-tools', async () => getToolsCatalog());
+function resolveHandbookFile(rawRel) {
+  const cleanRel = String(rawRel || '').replace(/\\/g, '/').replace(/^\/+/, '');
+  if (!cleanRel || cleanRel.includes('..') || cleanRel.includes('\0')) return null;
+  const bases = [
+    'C:\\Program Files\\leeted\\wxr.on1\\handbooks',
+    path.join(__dirname, 'handbooks'),
+    'C:\\DEVKiTZ\\01_PROJECTS\\LEETED_R14_STAGING\\docs'
+  ];
+  for (const base of bases) {
+    if (!fs.existsSync(base)) continue;
+    const rb = path.resolve(base);
+    const full = path.resolve(path.join(rb, cleanRel));
+    if (!full.startsWith(rb + path.sep) && full !== rb) continue;
+    if (fs.existsSync(full) && fs.statSync(full).isFile()) return full;
+  }
+  return null;
+}
+
+ipcMain.handle('read-handbook-md', async (_, relPath) => {
+  const fp = resolveHandbookFile(relPath);
+  if (!fp) return { ok: false, text: '', error: 'Handbuch-Datei nicht gefunden.' };
+  try {
+    return { ok: true, file: fp, text: fs.readFileSync(fp, 'utf8') };
+  } catch (e) {
+    return { ok: false, text: '', error: e.message };
+  }
+});
+
+ipcMain.on('open-handbook-external', (_, relPath) => {
+  const fp = resolveHandbookFile(relPath);
+  if (fp) shell.openPath(fp);
+});
+
 ipcMain.on('launch-tool', (_, id) => {
   if (id === 'npi') {
     runEngine('npi_open', '', currentRate);
@@ -1017,7 +1164,11 @@ ipcMain.on('launch-tool', (_, id) => {
   const list = getToolsCatalog();
   const found = list.find(x => x.id === id);
   if (found && found.installed && found.path) {
-    shell.openPath(found.path);
+    if (id === 'leeted_check_18' && found.path.toLowerCase().endsWith('.exe')) {
+      spawn('cmd.exe', ['/c', 'start', 'LEETED Check v1.01.1_18', found.path], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+    } else {
+      shell.openPath(found.path);
+    }
     sendToUI({ type: 'raw', text: (currentLang === 'en' ? '[PROGRAMS] Launched: ' : '[PROGRAMME] Gestartet: ') + found.name + ' (' + found.path + ')' });
   }
 });

@@ -44,7 +44,17 @@ const CLEAN_START_PS1 = [
   'C:\\DEVKiTZ\\01_PROJECTS\\LEETED_R14_STAGING\\startup\\dkz-cs2-clean-start.ps1'
 ].find((p) => fs.existsSync(p)) || 'C:\\DEVKiTZ\\04_SYSTEM\\startup\\dkz-cs2-clean-start.ps1';
 const STRESS_TEST_PS1 = 'C:\\DEVKiTZ\\01_PROJECTS\\LEETED_R14_STAGING\\STRESS_TEST_R14_CFG.ps1';
-const SERVER_PICKER_EXE = 'C:\\Users\\BAZE²\\Desktop\\CS2-ProGaming-Optimizer\\assets\\CS2ServerPicker.exe';
+const SERVER_PICKER_EXE = [
+  'C:\\Program Files\\leeted\\wxr.on1\\tools\\leeted-v1.01.1_18\\LEETED-ServerPicker-Smart-v1.01.1_18.exe',
+  'C:\\Program Files\\leeted\\wxr.on1\\tools\\leeted-v1.01.1_18\\LEETED-ServerPicker-v1.01.1_18.exe',
+  'C:\\Users\\BAZE²\\Downloads\\LEETED-ServerPicker-Smart-v1.01.1_18.exe',
+  'C:\\Users\\BAZE²\\Desktop\\CS2-ProGaming-Optimizer\\assets\\CS2ServerPicker.exe'
+].find((p) => fs.existsSync(p)) || 'C:\\Users\\BAZE²\\Desktop\\CS2-ProGaming-Optimizer\\assets\\CS2ServerPicker.exe';
+const HANDBOOKS_DIRS = [
+  'C:\\Program Files\\leeted\\wxr.on1\\handbooks',
+  path.join(__dirname, '..', 'handbooks'),
+  'C:\\DEVKiTZ\\01_PROJECTS\\LEETED_R14_STAGING\\docs'
+];
 const USER_VAULT_DIR = 'C:\\DEVKiTZ\\04_SYSTEM\\LEETED_USER_VAULTS';
 const PROFILES_JSON = path.join(USER_VAULT_DIR, 'SETUP_PROFILES.json');
 const CRASH_STATE_JSON = path.join(USER_VAULT_DIR, 'CRASH_SAFE_SESSION_STATE.json');
@@ -1790,9 +1800,66 @@ function mimeFor(filePath) {
   if (ext === '.js') return 'application/javascript; charset=utf-8';
   if (ext === '.css') return 'text/css; charset=utf-8';
   if (ext === '.json') return 'application/json; charset=utf-8';
+  if (ext === '.md' || ext === '.txt') return 'text/plain; charset=utf-8';
+  if (ext === '.pdf') return 'application/pdf';
+  if (ext === '.mp4') return 'video/mp4';
+  if (ext === '.webp') return 'image/webp';
   if (ext === '.svg') return 'image/svg+xml';
   if (ext === '.png') return 'image/png';
   return 'application/octet-stream';
+}
+
+function resolveHandbookFile(rawRel) {
+  let cleanRel = '';
+  try { cleanRel = decodeURIComponent(String(rawRel || '')); } catch (_) { return null; }
+  cleanRel = cleanRel.replace(/\\/g, '/').replace(/^\/+/, '');
+  if (!cleanRel || cleanRel.includes('..') || cleanRel.includes('\0')) return null;
+  for (const base of HANDBOOKS_DIRS) {
+    if (!fs.existsSync(base)) continue;
+    const resolvedBase = path.resolve(base);
+    const full = path.resolve(path.join(resolvedBase, cleanRel));
+    if (!full.startsWith(resolvedBase + path.sep) && full !== resolvedBase) continue;
+    if (fs.existsSync(full) && fs.statSync(full).isFile()) return full;
+  }
+  return null;
+}
+
+function listHandbooksCatalog() {
+  const seenPdfs = new Set();
+  const seenCh = new Set();
+  const seenVid = new Set();
+  const pdfs = [];
+  const chapters = [];
+  const videos = [];
+  for (const base of HANDBOOKS_DIRS) {
+    if (!fs.existsSync(base)) continue;
+    for (const f of fs.readdirSync(base)) {
+      const fp = path.join(base, f);
+      if (fs.statSync(fp).isFile() && /\.(pdf|html)$/i.test(f) && !seenPdfs.has(f)) {
+        seenPdfs.add(f);
+        pdfs.push({ file: f, url: `/handbooks/${encodeURIComponent(f)}`, sizeBytes: fs.statSync(fp).size });
+      }
+    }
+    const chDir = path.join(base, 'chapters');
+    if (fs.existsSync(chDir)) {
+      for (const f of fs.readdirSync(chDir).sort()) {
+        if (/\.md$/i.test(f) && !seenCh.has(f)) {
+          seenCh.add(f);
+          chapters.push({ file: `chapters/${f}`, name: f, url: `/handbooks/chapters/${encodeURIComponent(f)}` });
+        }
+      }
+    }
+    const vDir = path.join(base, 'videos');
+    if (fs.existsSync(vDir)) {
+      for (const f of fs.readdirSync(vDir).sort()) {
+        if (/\.mp4$/i.test(f) && !seenVid.has(f)) {
+          seenVid.add(f);
+          videos.push({ file: `videos/${f}`, name: f, url: `/handbooks/videos/${encodeURIComponent(f)}` });
+        }
+      }
+    }
+  }
+  return { ok: true, dirs: HANDBOOKS_DIRS.filter((d) => fs.existsSync(d)), docs: pdfs, chapters, videos };
 }
 
 function resolveStaticFile(webRoot, pathname) {
@@ -2207,6 +2274,52 @@ function startServer(opts = {}) {
         }
         const st = readCfgOptionsMap();
         return sendJson(res, 200, { ok: true, writeResult: wRes, ...st });
+      }
+
+      if (pathname === '/api/handbooks' && req.method === 'GET') {
+        return sendJson(res, 200, listHandbooksCatalog());
+      }
+
+      if (pathname.startsWith('/handbooks/') && (req.method === 'GET' || req.method === 'HEAD')) {
+        const hbFile = resolveHandbookFile(pathname.slice('/handbooks/'.length));
+        if (!hbFile) {
+          res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+          return res.end(`${BRAND_LOGO} · Handbook file not found`);
+        }
+        const st = fs.statSync(hbFile);
+        const total = st.size;
+        const mime = mimeFor(hbFile);
+        const range = req.headers && req.headers.range;
+        if (range && /^bytes=/i.test(range)) {
+          const m = range.match(/bytes=(\d*)-(\d*)/i);
+          let start = m && m[1] ? parseInt(m[1], 10) : 0;
+          let end = m && m[2] ? parseInt(m[2], 10) : Math.min(total - 1, start + 1024 * 1024 * 4 - 1);
+          if (!Number.isFinite(start) || start < 0) start = 0;
+          if (!Number.isFinite(end) || end >= total) end = total - 1;
+          if (start > end || start >= total) {
+            res.writeHead(416, { 'Content-Range': `bytes */${total}` });
+            return res.end();
+          }
+          res.writeHead(206, {
+            'Content-Type': mime,
+            'Content-Range': `bytes ${start}-${end}/${total}`,
+            'Accept-Ranges': 'bytes',
+            'Content-Length': (end - start) + 1,
+            'Access-Control-Allow-Origin': '*',
+            'Cache-Control': 'no-cache'
+          });
+          if (req.method === 'HEAD') return res.end();
+          return fs.createReadStream(hbFile, { start, end }).pipe(res);
+        }
+        res.writeHead(200, {
+          'Content-Type': mime,
+          'Content-Length': total,
+          'Accept-Ranges': 'bytes',
+          'Access-Control-Allow-Origin': '*',
+          'Cache-Control': 'no-cache'
+        });
+        if (req.method === 'HEAD') return res.end();
+        return fs.createReadStream(hbFile).pipe(res);
       }
 
       if (pathname === '/favicon.ico' && req.method === 'GET') {
