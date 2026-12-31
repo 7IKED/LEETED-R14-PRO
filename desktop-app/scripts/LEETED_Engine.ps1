@@ -28,6 +28,103 @@ param(
   [switch]$ReadOnlyGuard
 )
 $ErrorActionPreference = "SilentlyContinue"
+
+# --- LEETED Dynamic Steam / CS2 / Account / Vault Discovery (Multi-PC & Reinstall-Safe) ---
+function Get-LeetedDynamicEnv {
+    $steamRoot = $null
+    try {
+        $sp = (Get-ItemProperty "HKCU:\Software\Valve\Steam" -Name "SteamPath" -ErrorAction SilentlyContinue).SteamPath
+        if ($sp) {
+            $spNorm = ($sp -replace '/', '\').TrimEnd('\')
+            if (Test-Path $spNorm) { $steamRoot = $spNorm }
+        }
+    } catch {}
+    if (-not $steamRoot) {
+        $steamRoot = @("C:\Program Files (x86)\Steam", "C:\Program Files\Steam", "D:\Steam", "E:\Steam") | Where-Object { Test-Path $_ } | Select-Object -First 1
+    }
+    if (-not $steamRoot) { $steamRoot = "C:\Program Files (x86)\Steam" }
+
+    $libs = New-Object System.Collections.Generic.List[string]
+    $libs.Add($steamRoot)
+    $libVdf = Join-Path $steamRoot "steamapps\libraryfolders.vdf"
+    if (Test-Path $libVdf) {
+        try {
+            $rawLib = Get-Content $libVdf -Raw -Encoding UTF8
+            foreach ($m in [regex]::Matches($rawLib, '"path"\s+"([^"]+)"')) {
+                $lp = ($m.Groups[1].Value -replace '\\\\', '\').TrimEnd('\')
+                if ($lp -and -not ($libs | Where-Object { $_ -ieq $lp })) { $libs.Add($lp) }
+            }
+        } catch {}
+    }
+
+    $cs2Root = $null
+    foreach ($lib in $libs) {
+        $cand = Join-Path $lib "steamapps\common\Counter-Strike Global Offensive"
+        if ((Test-Path (Join-Path $cand "game\csgo\cfg")) -or (Test-Path (Join-Path $cand "game\bin\win64\cs2.exe"))) {
+            $cs2Root = $cand; break
+        }
+    }
+    if (-not $cs2Root) { $cs2Root = Join-Path $steamRoot "steamapps\common\Counter-Strike Global Offensive" }
+
+    $udDir = Join-Path $steamRoot "userdata"
+    $allIds = @()
+    if (Test-Path $udDir) {
+        $allIds = @(Get-ChildItem $udDir -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^\d+$' } | Sort-Object LastWriteTime -Descending | ForEach-Object { $_.Name })
+    }
+    $accId = $null
+    try {
+        $actU = (Get-ItemProperty "HKCU:\Software\Valve\Steam\ActiveProcess" -Name "ActiveUser" -ErrorAction SilentlyContinue).ActiveUser
+        if ($actU -and [int]$actU -gt 0 -and (Test-Path (Join-Path $udDir ([string][int]$actU)))) {
+            $accId = [string][int]$actU
+        }
+    } catch {}
+    if (-not $accId -and (Test-Path (Join-Path $udDir "52645"))) { $accId = "52645" }
+    if (-not $accId) {
+        foreach ($id in $allIds) {
+            if (Test-Path (Join-Path $udDir "$id\730\local\cfg")) { $accId = $id; break }
+        }
+    }
+    if (-not $accId -and $allIds.Count -gt 0) { $accId = $allIds[0] }
+    if (-not $accId) { $accId = "52645" }
+
+    $vaultDir = if ((Test-Path "C:\DEVKiTZ\04_SYSTEM\LEETED_USER_VAULTS") -or (Test-Path "C:\DEVKiTZ\04_SYSTEM")) {
+        "C:\DEVKiTZ\04_SYSTEM\LEETED_USER_VAULTS"
+    } else {
+        Join-Path $env:LOCALAPPDATA "LEETED\USER_VAULTS"
+    }
+    if (-not (Test-Path $vaultDir)) { New-Item -ItemType Directory -Path $vaultDir -Force -ErrorAction SilentlyContinue | Out-Null }
+
+    $wxrRoot = if (Test-Path "C:\Program Files\leeted\wxr.on1") { "C:\Program Files\leeted\wxr.on1" } else { Split-Path -Parent (Split-Path -Parent $PSScriptRoot) }
+    $npiExe = @(
+        (Join-Path $wxrRoot "tools\NvidiaProfileInspector\nvidiaProfileInspector.exe"),
+        (Join-Path $env:USERPROFILE "Desktop\LEETED_Setup_v1.33.7.77\tools\NvidiaProfileInspector\nvidiaProfileInspector.exe")
+    ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+    $npiNip = @(
+        (Join-Path $wxrRoot "tools\NvidiaProfileInspector\leeted-bigclan-cs2.nip"),
+        (Join-Path $env:USERPROFILE "Desktop\LEETED_Setup_v1.33.7.77\tools\NvidiaProfileInspector\leeted-bigclan-cs2.nip")
+    ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+
+    return @{
+        SteamRoot   = $steamRoot
+        SteamExe    = Join-Path $steamRoot "steam.exe"
+        Cs2Root     = $cs2Root
+        CsgoCfgDir  = Join-Path $cs2Root "game\csgo\cfg"
+        Cs2ExePath  = Join-Path $cs2Root "game\bin\win64\cs2.exe"
+        PanoVidDir  = Join-Path $cs2Root "game\csgo\panorama\videos"
+        UserDataDir = $udDir
+        AllIds      = $allIds
+        AccId       = $accId
+        Cfg730Dir   = Join-Path $udDir "$accId\730\local\cfg"
+        VdfPath     = Join-Path $udDir "$accId\config\localconfig.vdf"
+        VaultDir    = $vaultDir
+        WxrRoot     = $wxrRoot
+        NpiExe      = $npiExe
+        NpiNip      = $npiNip
+    }
+}
+$DkZEnv = Get-LeetedDynamicEnv
+# ----------------------------------------------------------------------------------------
+
 function Emit($o) { $o | ConvertTo-Json -Compress -Depth 5 | Write-Output }
 function Write-Utf8NoBom([string]$Path, [string]$Text) {
   [System.IO.File]::WriteAllText($Path, $Text, (New-Object System.Text.UTF8Encoding($false)))
@@ -180,7 +277,7 @@ public class DkZNtHybridOpt {
   }
   Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management" -Name "DisablePagingExecutive" -Value 1 -Type DWord -Force -ErrorAction SilentlyContinue
   Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\kernel" -Name "GlobalTimerResolutionRequests" -Value 1 -Type DWord -Force -ErrorAction SilentlyContinue
-  $cs2ExePath = "C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\bin\win64\cs2.exe"
+  $cs2ExePath = $DkZEnv.Cs2ExePath
   $hkcuLayers = "HKCU:\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers"
   if (-not (Test-Path $hkcuLayers)) { New-Item -Path $hkcuLayers -Force | Out-Null }
   Set-ItemProperty -Path $hkcuLayers -Name $cs2ExePath -Value "~ DISABLEDXMAXIMIZEDWINDOWEDMODE" -Force -ErrorAction SilentlyContinue
@@ -449,7 +546,7 @@ function Set-WindowsNetProfileForTick {
 
 function Sync-UserOptionsTickRagdoll {
   param([int]$Tick = 1, [int]$Ragdoll = 1)
-  $liveUserOpt = "C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\csgo\cfg\user\user_options.cfg"
+  $liveUserOpt = (Join-Path $DkZEnv.CsgoCfgDir "user\user_options.cfg")
   if (Test-Path $liveUserOpt) {
     $txt = Get-Content $liveUserOpt -Raw -Encoding UTF8
     $txtNew = $txt -replace '(?m)^opt_extra_tick_[012]\s*$', "opt_extra_tick_$Tick"
@@ -539,7 +636,7 @@ function Sync-Cs2RateAndProConvars([int]$rateVal, [string]$rateName) {
       Set-ItemProperty -Path $mmKey -Name "NetworkThrottlingIndex" -Value $throttlingUse -Type DWord -Force -ErrorAction Stop
     }
   } catch {}
-  $cfgDir = "C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\csgo\cfg"
+  $cfgDir = $DkZEnv.CsgoCfgDir
   $userOptPath = Join-Path $cfgDir "user\user_options.cfg"
   $rootProps = Get-ItemProperty $leetedRoot -ErrorAction SilentlyContinue
   $optTick = if ($rootProps -and $null -ne $rootProps.Cs2ExtraTick) { [string]$rootProps.Cs2ExtraTick } else { "1" }
@@ -582,7 +679,7 @@ function Sync-Cs2RateAndProConvars([int]$rateVal, [string]$rateName) {
   }
   # VProf LowLatencySleep=false IMMER beibehalten (eliminiert 2.31ms Engine-Sleep selbst bei Reflex 2 Boost!)
   $optSleepTick = "false"
-  $mconvPath = "C:\Program Files (x86)\Steam\userdata\52645\730\local\cfg\cs2_machine_convars.vcfg"
+  $mconvPath = (Join-Path $DkZEnv.Cfg730Dir "cs2_machine_convars.vcfg")
   if (Test-Path $mconvPath) {
     $m = Get-Content $mconvPath -Raw -Encoding UTF8
     # Audiogeraet merken: Beim ersten Mal Standard, sobald ausgewaehlt in Registry merken & vor Reset schuetzen!
@@ -619,7 +716,7 @@ function Sync-Cs2RateAndProConvars([int]$rateVal, [string]$rateName) {
     $m = $m -replace '"cl_radar_square_with_scoreboard"\s+"false"', '"cl_radar_square_with_scoreboard"		"true"'
     Write-Utf8NoBom $mconvPath $m
   }
-  $uconvPath = "C:\Program Files (x86)\Steam\userdata\52645\730\local\cfg\cs2_user_convars_0_slot0.vcfg"
+  $uconvPath = (Join-Path $DkZEnv.Cfg730Dir "cs2_user_convars_0_slot0.vcfg")
   if (Test-Path $uconvPath) {
     $ucv = Get-Content $uconvPath -Raw -Encoding UTF8
     $ucvNew = $ucv -replace '"r_player_visibility_mode"\s+"[0-9]+"', "`"r_player_visibility_mode`"		`"$optContrast`""
@@ -629,7 +726,7 @@ function Sync-Cs2RateAndProConvars([int]$rateVal, [string]$rateName) {
     $ucvNew = $ucvNew -replace '"snd_mute_losefocus"\s+"(true|false)"', '"snd_mute_losefocus"		"false"'
     if ($ucvNew -ne $ucv) { Write-Utf8NoBom $uconvPath $ucvNew }
   }
-  $vidPath = "C:\Program Files (x86)\Steam\userdata\52645\730\local\cfg\cs2_video.txt"
+  $vidPath = (Join-Path $DkZEnv.Cfg730Dir "cs2_video.txt")
   if (Test-Path $vidPath) {
     $v = Get-Content $vidPath -Raw -Encoding UTF8
     $v = $v -replace '"setting\.r_low_latency"\s+"[0-9\-]+"', "`"setting.r_low_latency`"		`"$optReflex`""
@@ -723,11 +820,11 @@ function Invoke-LeetedNvidiaInspector([switch]$OpenGui) {
   $vramGb = if ($vramBytes -gt 0) { [math]::Round($vramBytes / 1GB, 1) } else { 8 }
   $isModernArch = ($gpuName -match 'RTX\s*(30|40|50)\d\d')
   $npiExe = @(
-    "C:\Users\BAZE²\Desktop\LEETED_Setup_v1.33.7.77\tools\NvidiaProfileInspector\nvidiaProfileInspector.exe",
+    $DkZEnv.NpiExe,
     "C:\DEVKiTZ\04_SYSTEM\tools\NvidiaProfileInspector\nvidiaProfileInspector.exe"
   ) | Where-Object { Test-Path $_ } | Select-Object -First 1
   $nipBase = @(
-    "C:\Users\BAZE²\Desktop\LEETED_Setup_v1.33.7.77\tools\NvidiaProfileInspector\leeted-bigclan-cs2.nip",
+    $DkZEnv.NpiNip,
     "C:\DEVKiTZ\04_SYSTEM\tools\NvidiaProfileInspector\leeted-bigclan-cs2.nip"
   ) | Where-Object { Test-Path $_ } | Select-Object -First 1
   if (-not $npiExe -or -not $nipBase) {
@@ -784,9 +881,9 @@ if ($Mode -eq "pure_clean") {
 
   # 3. Steam Cache reinigen (httpcache, htmlcache, appcache, shadercache 730)
   $steamCaches = @(
-    "C:\Program Files (x86)\Steam\appcache\httpcache",
+    (Join-Path $DkZEnv.SteamRoot "appcache\httpcache"),
     "$env:LOCALAPPDATA\Steam\htmlcache",
-    "C:\Program Files (x86)\Steam\steamapps\shadercache\730",
+    (Join-Path (Split-Path -Parent (Split-Path -Parent $DkZEnv.Cs2Root)) "shadercache\730"),
     "C:\Program Files (x86)\Steam\depotcache"
   )
   $scCount = 0
@@ -961,8 +1058,8 @@ if ($Mode -eq "tick_ragdoll_set") {
 
   $ragBool = if ($useRag -eq 1) { "true" } else { "false" }
   foreach ($vcfg in @(
-    "C:\Program Files (x86)\Steam\userdata\52645\730\local\cfg\cs2_user_convars_0_slot0.vcfg",
-    "C:\Program Files (x86)\Steam\userdata\52645\730\local\cfg\cs2_machine_convars.vcfg"
+    (Join-Path $DkZEnv.Cfg730Dir "cs2_user_convars_0_slot0.vcfg"),
+    (Join-Path $DkZEnv.Cfg730Dir "cs2_machine_convars.vcfg")
   )) {
     if (Test-Path $vcfg) {
       $vcTxt = Get-Content $vcfg -Raw -Encoding UTF8
@@ -991,7 +1088,7 @@ if ($Mode -eq "ttl_set" -and $CustomTTL -gt 0) {
 
 if ($Mode -eq "threads_set" -and $Threads -gt 0) {
   Set-ItemProperty -Path $leetedReg -Name "LaunchThreads" -Value $Threads -Type DWord -Force
-  $vdfPath = "C:\Program Files (x86)\Steam\userdata\52645\config\localconfig.vdf"
+  $vdfPath = $DkZEnv.VdfPath
   if (Test-Path $vdfPath) {
     $vdf = Get-Content $vdfPath -Raw -Encoding UTF8
     $vdf = $vdf -replace '-threads\s+[0-9]+', "-threads $Threads"
@@ -1036,7 +1133,7 @@ function Sync-Cs2NoVidAndLaunchOptions([string]$launchOpts) {
   $csgoDir = "C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\csgo"
   $cfgDir  = Join-Path $csgoDir "cfg"
   $vidDir  = Join-Path $csgoDir "panorama\videos"
-  $mconvPath = "C:\Program Files (x86)\Steam\userdata\52645\730\local\cfg\cs2_machine_convars.vcfg"
+  $mconvPath = (Join-Path $DkZEnv.Cfg730Dir "cs2_machine_convars.vcfg")
 
   # 1. Source 2 -novid Fix: Da CS2.exe das alte -novid Flag ignoriert und intro*.webm abspielt,
   #    benennen wir bei aktivem -novid automatisch intro*.webm -> intro*.webm.bak_leeted um!
@@ -1075,7 +1172,7 @@ function Sync-Cs2NoVidAndLaunchOptions([string]$launchOpts) {
   Write-Utf8NoBom $autoPath $bridgeContent
 
   # 4. In Steam localconfig.vdf unter App 730 verankern (auch wenn vorher kein autoexec/valve.rc drin stand!)
-  $vdfPath = "C:\Program Files (x86)\Steam\userdata\52645\config\localconfig.vdf"
+  $vdfPath = $DkZEnv.VdfPath
   if (Test-Path $vdfPath) {
     $vdf = Get-Content $vdfPath -Raw -Encoding UTF8
     if ($vdf -match '"LaunchOptions"\s+"[^"]*"') {
@@ -1111,7 +1208,7 @@ if ($Mode -eq "video_launch_set") {
     Sync-Cs2NoVidAndLaunchOptions -launchOpts $LaunchOptions
   }
 
-  $uOptFile = "C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\csgo\cfg\user\user_options.cfg"
+  $uOptFile = (Join-Path $DkZEnv.CsgoCfgDir "user\user_options.cfg")
   if (Test-Path $uOptFile) {
     $uc = Get-Content $uOptFile -Raw -Encoding UTF8
     $targetOptCmd = if ($vpUse -eq "ULTIMATE") { "opt_video_preset_3" } elseif ($vpUse -eq "LEETED") { "opt_video_preset_2" } elseif ($vpUse -eq "BOOST") { "opt_video_preset_1" } else { "opt_video_preset_0" }
@@ -1126,7 +1223,7 @@ if ($Mode -eq "video_launch_set") {
   if ($Resolution -or $DisplayMode -or $VideoPreset -or ($PlayerContrast -in @(0,1)) -or ($ReflexMode -in @(0,1,2)) -or ($TargetFreq -in @(999,143))) {
     Set-ItemProperty -Path $leetedReg -Name "LockedResolution" -Value $resUse -Force
     Set-ItemProperty -Path $leetedReg -Name "LockedDisplayMode" -Value $dmUse -Force
-    $vidPath = "C:\Program Files (x86)\Steam\userdata\52645\730\local\cfg\cs2_video.txt"
+    $vidPath = (Join-Path $DkZEnv.Cfg730Dir "cs2_video.txt")
     if (Test-Path $vidPath) {
       $parts = $resUse -split 'x'
       $rw = if ($parts.Count -eq 2) { $parts[0] } else { "1280" }
@@ -1532,7 +1629,7 @@ if ($Mode -eq "gamemode_on") {
     Set-ItemProperty -Path $leetedReg -Name "GmPrevResH" -Value ([int]$dsp.prevH) -Type DWord -Force
     Set-ItemProperty -Path $leetedReg -Name "GmPrevHz"   -Value ([int]$dsp.prevHz) -Type DWord -Force
   }
-  $mcPath = "C:\Program Files (x86)\Steam\userdata\52645\730\local\cfg\cs2_machine_convars.vcfg"
+  $mcPath = (Join-Path $DkZEnv.Cfg730Dir "cs2_machine_convars.vcfg")
   if (Test-Path $mcPath) {
     try {
       (Get-Item $mcPath).IsReadOnly = $false
@@ -1860,7 +1957,7 @@ if ($Mode -notin @("analyze","sysinfo")) {
 }
 $curRes = if ($regProps.LockedResolution) { $regProps.LockedResolution } else { "1280x960" }
 $curDisp = if ($regProps.LockedDisplayMode) { $regProps.LockedDisplayMode } else { "FULL" }
-$vidPathRead = "C:\Program Files (x86)\Steam\userdata\52645\730\local\cfg\cs2_video.txt"
+$vidPathRead = (Join-Path $DkZEnv.Cfg730Dir "cs2_video.txt")
 if (Test-Path $vidPathRead) {
   $vr = Get-Content $vidPathRead -Raw -Encoding UTF8
   if ($vr -match '"setting\.defaultres"\s+"([0-9]+)"' -and $vr -match '"setting\.defaultresheight"\s+"([0-9]+)"') {
@@ -2061,7 +2158,7 @@ $Checks = @(
      Detail={ "$Rate ($targetRateVal · AFD=$targetWinBuf · Kontrast=$savedPlayerContrast)" }
      Test={
        $afd = Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\AFD\Parameters" -ErrorAction SilentlyContinue
-       $mconvPath = "C:\Program Files (x86)\Steam\userdata\52645\730\local\cfg\cs2_machine_convars.vcfg"
+       $mconvPath = (Join-Path $DkZEnv.Cfg730Dir "cs2_machine_convars.vcfg")
        $mOk = $true
        if (Test-Path $mconvPath) {
          $mc = Get-Content $mconvPath -Raw -Encoding UTF8
@@ -2303,7 +2400,7 @@ $Checks = @(
   @{ Id="r14_lowlatsleep"; Cat="GPU"; De="CS2 VProf LowLatencySleep=false (Eliminiert 2.31ms Engine-Sleep -> +60..80 FPS)"; En="CS2 VProf LowLatencySleep=false (Eliminates 2.31ms Engine Sleep -> +60..80 FPS)"; Win="all"; Vendor="all"; Tier="fix"; Suitable=$true
      Detail={ "0.00ms Sleep · 999 Hz / fps_max 999 · Panorama -novid" }
      Test={
-       $mconvPath = "C:\Program Files (x86)\Steam\userdata\52645\730\local\cfg\cs2_machine_convars.vcfg"
+       $mconvPath = (Join-Path $DkZEnv.Cfg730Dir "cs2_machine_convars.vcfg")
        (-not (Test-Path $mconvPath)) -or ((Get-Content $mconvPath -Raw -Encoding UTF8) -notmatch '"engine_low_latency_sleep_after_client_tick"\s+"true"')
      }
      Fix={
@@ -2313,7 +2410,7 @@ $Checks = @(
   @{ Id="r14_vidpreset"; Cat="GPU"; De="CS2 Video-Preset Synchronisation (ULTIMATE [999Hz/Reflex 2] / LEETED / STANDARD / FPS BOOST)"; En="CS2 Video Preset Sync (ULTIMATE [999Hz/Reflex 2] / LEETED / STANDARD / FPS BOOST)"; Win="all"; Vendor="all"; Tier="fix"; Suitable=$true
      Detail={ "Preset=$curVidPreset · ${savedTargetFreq}Hz · $curRes ($curDisp)" }
      Test={
-       Test-Path "C:\Program Files (x86)\Steam\userdata\52645\730\local\cfg\cs2_video.txt"
+       Test-Path (Join-Path $DkZEnv.Cfg730Dir "cs2_video.txt")
      }
      Fix={
        Sync-Cs2RateAndProConvars -rateVal $targetRateVal -rateName $Rate

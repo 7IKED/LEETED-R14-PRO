@@ -16,6 +16,13 @@ const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const http = require('http');
+const leetedPaths = require('./scripts/leeted-paths');
+const HOME_DIR = os.homedir();
+const STEAM_ROOT = leetedPaths.resolveSteamRoot();
+const CSGO_CFG_DIR = leetedPaths.resolveCsgoCfgDir(STEAM_ROOT);
+const STEAM_ACC_ID = leetedPaths.resolveSteamUserId(STEAM_ROOT);
+const USER_VAULT_DIR = leetedPaths.resolveUserVaultDir();
+const WXR_ROOT_DIR = leetedPaths.resolveWxrRoot();
 
 // Zero-GPU / 0 MB VRAM für die Desktop-Suite (volle RTX 2060 SUPER Leistung für CS2!)
 app.disableHardwareAcceleration();
@@ -402,24 +409,24 @@ function runEngine(mode, include, rate, extra = {}) {
 
 // Direktverweise Map (Ordner, Configs, User-Ordner, leeted-Ordner, Dashboards, Cloud-Vaults)
 const DIRECT_TARGETS = {
-  cs2_cfg: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg',
-  leeted_dir: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\leeted',
-  user_dir: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\user',
-  user_options: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\user\\user_options.cfg',
-  user_crosshairs: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\user\\user_crosshairs.cfg',
-  user_moddleview: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\user\\moddleview\\user_modelview.cfg',
-  autoexec: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\valve.rc',
-  valve_rc: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\valve.rc',
-  leeted_r14: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\leeted\\R14_STATE.cfg',
-  leeted_r14_help: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\leeted\\R14_HELP.cfg',
-  leeted_r13: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\leeted\\R14_STATE.cfg',
-  leeted_r12: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\leeted\\R14_STATE.cfg',
-  infoconsole: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\leeted\\infoconsole.cfg',
-  practice: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\leeted\\practice.cfg',
-  taktik_html: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\taktik.html',
+  cs2_cfg: CSGO_CFG_DIR,
+  leeted_dir: path.join(CSGO_CFG_DIR, 'leeted'),
+  user_dir: path.join(CSGO_CFG_DIR, 'user'),
+  user_options: path.join(CSGO_CFG_DIR, 'user', 'user_options.cfg'),
+  user_crosshairs: path.join(CSGO_CFG_DIR, 'user', 'user_crosshairs.cfg'),
+  user_moddleview: path.join(CSGO_CFG_DIR, 'user', 'moddleview', 'user_modelview.cfg'),
+  autoexec: path.join(CSGO_CFG_DIR, 'valve.rc'),
+  valve_rc: path.join(CSGO_CFG_DIR, 'valve.rc'),
+  leeted_r14: path.join(CSGO_CFG_DIR, 'leeted', 'R14_STATE.cfg'),
+  leeted_r14_help: path.join(CSGO_CFG_DIR, 'leeted', 'R14_HELP.cfg'),
+  leeted_r13: path.join(CSGO_CFG_DIR, 'leeted', 'R14_STATE.cfg'),
+  leeted_r12: path.join(CSGO_CFG_DIR, 'leeted', 'R14_STATE.cfg'),
+  infoconsole: path.join(CSGO_CFG_DIR, 'leeted', 'infoconsole.cfg'),
+  practice: path.join(CSGO_CFG_DIR, 'leeted', 'practice.cfg'),
+  taktik_html: path.join(CSGO_CFG_DIR, 'taktik.html'),
   leeterm_web: 'http://127.0.0.1:1337',
-  userdata_cfg: 'C:\\Program Files (x86)\\Steam\\userdata\\52645\\730\\local\\cfg',
-  localconfig_vdf: 'C:\\Program Files (x86)\\Steam\\userdata\\52645\\config',
+  userdata_cfg: path.join(STEAM_ROOT, 'userdata', STEAM_ACC_ID, '730', 'local', 'cfg'),
+  localconfig_vdf: path.join(STEAM_ROOT, 'userdata', STEAM_ACC_ID, 'config'),
   notebooklm_cs2: 'https://notebooklm.link.google/GA3g6H3I86qK',
   scopegg: 'https://app.scope.gg',
   stratbook: 'https://stratbook.pro',
@@ -428,20 +435,23 @@ const DIRECT_TARGETS = {
   nlm_master_30x: 'C:\\DEVKiTZ\\01_PROJECTS\\DkZ_NLM_Master_30x_V2\\index.html',
   deepkeep_zipblock: 'C:\\DEVKiTZ\\[DEEPKEEP]\\[ZIPBLOCK]',
   gdrive_sync: 'C:\\DEVKiTZ\\04_SYSTEM\\GDRIVE_SYNC_ROOT',
-  user_vaults: 'C:\\DEVKiTZ\\04_SYSTEM\\LEETED_USER_VAULTS',
-  acc_52645_vault: 'C:\\DEVKiTZ\\04_SYSTEM\\LEETED_USER_VAULTS\\steam_acc_52645',
-  acc_52645_pack: 'C:\\DEVKiTZ\\04_SYSTEM\\LEETED_USER_VAULTS\\LEETED_ACCOUNT_52645_PORTABLE_PACK.zip',
-  clean_start_cs2: 'C:\\DEVKiTZ\\04_SYSTEM\\startup\\dkz-cs2-clean-start.bat',
-  pro_reboot: 'C:\\DEVKiTZ\\04_SYSTEM\\startup\\dkz-cs2-pro-reboot-button.bat',
-  nvidia_inspector: 'C:\\Users\\BAZE²\\Desktop\\LEETED_Setup_v1.33.7.77\\tools\\NvidiaProfileInspector\\nvidiaProfileInspector.exe',
-  backups_dir: path.join(os.homedir(), 'Documents', 'LEETED_BACKUPS'),
-  backup_bat: path.join(os.homedir(), 'Documents', 'LEETED_BACKUPS', 'GameFeeling_Backup_Restore.bat')
+  user_vaults: USER_VAULT_DIR,
+  acc_52645_vault: path.join(USER_VAULT_DIR, `steam_acc_${STEAM_ACC_ID}`),
+  acc_52645_pack: path.join(USER_VAULT_DIR, `LEETED_ACCOUNT_${STEAM_ACC_ID}_PORTABLE_PACK.zip`),
+  clean_start_cs2: path.join(WXR_ROOT_DIR, 'scripts', 'dkz-cs2-clean-start.bat'),
+  pro_reboot: path.join(WXR_ROOT_DIR, 'scripts', 'dkz-cs2-pro-reboot-button.bat'),
+  nvidia_inspector: [
+    path.join(WXR_ROOT_DIR, 'tools', 'NvidiaProfileInspector', 'nvidiaProfileInspector.exe'),
+    path.join(HOME_DIR, 'Desktop', 'LEETED_Setup_v1.33.7.77', 'tools', 'NvidiaProfileInspector', 'nvidiaProfileInspector.exe')
+  ].find(p => fs.existsSync(p)) || path.join(WXR_ROOT_DIR, 'tools', 'NvidiaProfileInspector', 'nvidiaProfileInspector.exe'),
+  backups_dir: path.join(HOME_DIR, 'Documents', 'LEETED_BACKUPS'),
+  backup_bat: path.join(HOME_DIR, 'Documents', 'LEETED_BACKUPS', 'GameFeeling_Backup_Restore.bat')
 };
 
 function resolveStartupScript(fileName) {
   const cands = [
     path.join(__dirname, 'scripts', fileName),
-    path.join('C:\\Program Files\\leeted\\wxr.on1\\scripts', fileName),
+    path.join(WXR_ROOT_DIR, 'scripts', fileName),
     path.join('C:\\DEVKiTZ\\04_SYSTEM\\startup', fileName),
     path.join('C:\\DEVKiTZ\\01_PROJECTS\\LEETED_R14_STAGING\\startup', fileName)
   ];
@@ -485,12 +495,12 @@ function openDirectTarget(key) {
 
 // Katalog der empfohlenen Programme & Tools (zweisprachig DE/EN + live Existenz-Check)
 function getToolsCatalog() {
-  const baseOpt = 'C:\\Users\\BAZE²\\Desktop\\CS2-ProGaming-Optimizer';
-  const baseV1337 = 'C:\\Users\\BAZE²\\Desktop\\LEETED_Setup_v1.33.7.77';
+  const baseOpt = path.join(HOME_DIR, 'Desktop', 'CS2-ProGaming-Optimizer');
+  const baseV1337 = path.join(HOME_DIR, 'Desktop', 'LEETED_Setup_v1.33.7.77');
   const cs2Tools = 'C:\\DEVKiTZ\\01_PROJECTS\\cs2-tools';
-  const wxrTools = 'C:\\Program Files\\leeted\\wxr.on1\\tools\\leeted-v1.01.1_18';
-  const wxrHb = 'C:\\Program Files\\leeted\\wxr.on1\\handbooks';
-  const dlDir = 'C:\\Users\\BAZE²\\Downloads';
+  const wxrTools = path.join(WXR_ROOT_DIR, 'tools', 'leeted-v1.01.1_18');
+  const wxrHb = path.join(WXR_ROOT_DIR, 'handbooks');
+  const dlDir = path.join(HOME_DIR, 'Downloads');
 
   const items = [
     {
@@ -650,7 +660,7 @@ function getToolsCatalog() {
       cat: 'NLM BLUEPRINT',
       desc: 'Single-File HTML Taktik-Matrix (0 FPS-Verlust, anpinnbar mit 50% Opazität via Shift+Tab).',
       descEn: 'Single-file HTML tactical matrix (0 FPS cost, pinnable at 50% opacity via Shift+Tab).',
-      checkPaths: ['C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg\\taktik.html'],
+      checkPaths: [path.join(CSGO_CFG_DIR, 'taktik.html')],
       installVia: 'NotebookLM Blueprint',
       handbook: { pdf: 'LEETED_R14_PRO_BINDS_KOMBOS_HANDBUCH_v1.33.7.013.pdf', page: 1, chapterLabel: 'R14 TAKTIK', title: 'R14 PRO Binds & Taktik Handbuch' }
     },
@@ -965,13 +975,13 @@ function openDiscordPiP() {
 
 function openServerPicker() {
   const candidates = [
-    'C:\\Program Files\\leeted\\wxr.on1\\tools\\leeted-v1.01.1_18\\LEETED-ServerPicker-Smart-v1.01.1_18.exe',
-    'C:\\Program Files\\leeted\\wxr.on1\\tools\\leeted-v1.01.1_18\\LEETED-ServerPicker-v1.01.1_18.exe',
-    'C:\\Users\\BAZE²\\Downloads\\LEETED-ServerPicker-Smart-v1.01.1_18.exe',
-    path.join('C:\\Users\\BAZE²\\Desktop\\LEETED_Setup_v1.33.7.77\\assets', 'CS2ServerPicker.exe'),
-    path.join('C:\\Users\\BAZE²\\Desktop\\CS2-ProGaming-Optimizer\\assets', 'CS2ServerPicker.exe'),
-    path.join('C:\\Users\\BAZE²\\Desktop\\server-picker-x-main', 'CS2ServerPicker.exe'),
-    'C:\\Users\\BAZE²\\Desktop\\server-picker-x-main'
+    path.join(WXR_ROOT_DIR, 'tools', 'leeted-v1.01.1_18', 'LEETED-ServerPicker-Smart-v1.01.1_18.exe'),
+    path.join(WXR_ROOT_DIR, 'tools', 'leeted-v1.01.1_18', 'LEETED-ServerPicker-v1.01.1_18.exe'),
+    path.join(HOME_DIR, 'Downloads', 'LEETED-ServerPicker-Smart-v1.01.1_18.exe'),
+    path.join(HOME_DIR, 'Desktop', 'LEETED_Setup_v1.33.7.77', 'assets', 'CS2ServerPicker.exe'),
+    path.join(HOME_DIR, 'Desktop', 'CS2-ProGaming-Optimizer', 'assets', 'CS2ServerPicker.exe'),
+    path.join(HOME_DIR, 'Desktop', 'server-picker-x-main', 'CS2ServerPicker.exe'),
+    path.join(HOME_DIR, 'Desktop', 'server-picker-x-main')
   ];
   const found = candidates.find(p => fs.existsSync(p));
   if (found) {
@@ -1175,6 +1185,17 @@ app.whenReady().then(() => {
   });
   broadcastTrayState();
 
+  // Auto-Bootstrap Self-Healing (idempotent: heilt fehlende CS2-CFGs nach Neuinstallation, Tasks, Shortcuts & Firewall)
+  setTimeout(() => {
+    const bs = resolveStartupScript('BOOTSTRAP_LEETED.ps1');
+    if (bs) {
+      spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', bs, '-Silent'], {
+        windowsHide: true,
+        stdio: 'ignore'
+      });
+    }
+  }, 1200);
+
   // Starte automatische System-Analyse & Crash-Safe Git-Vault Resume beim Start
   setTimeout(() => {
     runGitVault('status');
@@ -1302,7 +1323,7 @@ function resolveHandbookFile(rawRel) {
   const cleanRel = String(rawRel || '').replace(/\\/g, '/').replace(/^\/+/, '');
   if (!cleanRel || cleanRel.includes('..') || cleanRel.includes('\0')) return null;
   const bases = [
-    'C:\\Program Files\\leeted\\wxr.on1\\handbooks',
+    path.join(WXR_ROOT_DIR, 'handbooks'),
     path.join(__dirname, 'handbooks'),
     'C:\\DEVKiTZ\\01_PROJECTS\\LEETED_R14_STAGING\\docs'
   ];

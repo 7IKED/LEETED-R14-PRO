@@ -5,6 +5,103 @@
 # ==============================================================================
 param([switch]$GameMode, [switch]$ResetDefaults)
 $ErrorActionPreference = "SilentlyContinue"
+
+# --- LEETED Dynamic Steam / CS2 / Account / Vault Discovery (Multi-PC & Reinstall-Safe) ---
+function Get-LeetedDynamicEnv {
+    $steamRoot = $null
+    try {
+        $sp = (Get-ItemProperty "HKCU:\Software\Valve\Steam" -Name "SteamPath" -ErrorAction SilentlyContinue).SteamPath
+        if ($sp) {
+            $spNorm = ($sp -replace '/', '\').TrimEnd('\')
+            if (Test-Path $spNorm) { $steamRoot = $spNorm }
+        }
+    } catch {}
+    if (-not $steamRoot) {
+        $steamRoot = @("C:\Program Files (x86)\Steam", "C:\Program Files\Steam", "D:\Steam", "E:\Steam") | Where-Object { Test-Path $_ } | Select-Object -First 1
+    }
+    if (-not $steamRoot) { $steamRoot = "C:\Program Files (x86)\Steam" }
+
+    $libs = New-Object System.Collections.Generic.List[string]
+    $libs.Add($steamRoot)
+    $libVdf = Join-Path $steamRoot "steamapps\libraryfolders.vdf"
+    if (Test-Path $libVdf) {
+        try {
+            $rawLib = Get-Content $libVdf -Raw -Encoding UTF8
+            foreach ($m in [regex]::Matches($rawLib, '"path"\s+"([^"]+)"')) {
+                $lp = ($m.Groups[1].Value -replace '\\\\', '\').TrimEnd('\')
+                if ($lp -and -not ($libs | Where-Object { $_ -ieq $lp })) { $libs.Add($lp) }
+            }
+        } catch {}
+    }
+
+    $cs2Root = $null
+    foreach ($lib in $libs) {
+        $cand = Join-Path $lib "steamapps\common\Counter-Strike Global Offensive"
+        if ((Test-Path (Join-Path $cand "game\csgo\cfg")) -or (Test-Path (Join-Path $cand "game\bin\win64\cs2.exe"))) {
+            $cs2Root = $cand; break
+        }
+    }
+    if (-not $cs2Root) { $cs2Root = Join-Path $steamRoot "steamapps\common\Counter-Strike Global Offensive" }
+
+    $udDir = Join-Path $steamRoot "userdata"
+    $allIds = @()
+    if (Test-Path $udDir) {
+        $allIds = @(Get-ChildItem $udDir -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^\d+$' } | Sort-Object LastWriteTime -Descending | ForEach-Object { $_.Name })
+    }
+    $accId = $null
+    try {
+        $actU = (Get-ItemProperty "HKCU:\Software\Valve\Steam\ActiveProcess" -Name "ActiveUser" -ErrorAction SilentlyContinue).ActiveUser
+        if ($actU -and [int]$actU -gt 0 -and (Test-Path (Join-Path $udDir ([string][int]$actU)))) {
+            $accId = [string][int]$actU
+        }
+    } catch {}
+    if (-not $accId -and (Test-Path (Join-Path $udDir "52645"))) { $accId = "52645" }
+    if (-not $accId) {
+        foreach ($id in $allIds) {
+            if (Test-Path (Join-Path $udDir "$id\730\local\cfg")) { $accId = $id; break }
+        }
+    }
+    if (-not $accId -and $allIds.Count -gt 0) { $accId = $allIds[0] }
+    if (-not $accId) { $accId = "52645" }
+
+    $vaultDir = if ((Test-Path "C:\DEVKiTZ\04_SYSTEM\LEETED_USER_VAULTS") -or (Test-Path "C:\DEVKiTZ\04_SYSTEM")) {
+        "C:\DEVKiTZ\04_SYSTEM\LEETED_USER_VAULTS"
+    } else {
+        Join-Path $env:LOCALAPPDATA "LEETED\USER_VAULTS"
+    }
+    if (-not (Test-Path $vaultDir)) { New-Item -ItemType Directory -Path $vaultDir -Force -ErrorAction SilentlyContinue | Out-Null }
+
+    $wxrRoot = if (Test-Path "C:\Program Files\leeted\wxr.on1") { "C:\Program Files\leeted\wxr.on1" } else { Split-Path -Parent (Split-Path -Parent $PSScriptRoot) }
+    $npiExe = @(
+        (Join-Path $wxrRoot "tools\NvidiaProfileInspector\nvidiaProfileInspector.exe"),
+        (Join-Path $env:USERPROFILE "Desktop\LEETED_Setup_v1.33.7.77\tools\NvidiaProfileInspector\nvidiaProfileInspector.exe")
+    ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+    $npiNip = @(
+        (Join-Path $wxrRoot "tools\NvidiaProfileInspector\leeted-bigclan-cs2.nip"),
+        (Join-Path $env:USERPROFILE "Desktop\LEETED_Setup_v1.33.7.77\tools\NvidiaProfileInspector\leeted-bigclan-cs2.nip")
+    ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+
+    return @{
+        SteamRoot   = $steamRoot
+        SteamExe    = Join-Path $steamRoot "steam.exe"
+        Cs2Root     = $cs2Root
+        CsgoCfgDir  = Join-Path $cs2Root "game\csgo\cfg"
+        Cs2ExePath  = Join-Path $cs2Root "game\bin\win64\cs2.exe"
+        PanoVidDir  = Join-Path $cs2Root "game\csgo\panorama\videos"
+        UserDataDir = $udDir
+        AllIds      = $allIds
+        AccId       = $accId
+        Cfg730Dir   = Join-Path $udDir "$accId\730\local\cfg"
+        VdfPath     = Join-Path $udDir "$accId\config\localconfig.vdf"
+        VaultDir    = $vaultDir
+        WxrRoot     = $wxrRoot
+        NpiExe      = $npiExe
+        NpiNip      = $npiNip
+    }
+}
+$DkZEnv = Get-LeetedDynamicEnv
+# ----------------------------------------------------------------------------------------
+
 function Write-Utf8NoBom([string]$Path, [string]$Text) {
     if (Test-Path $Path) { try { (Get-Item $Path -Force).IsReadOnly = $false } catch {} }
     [System.IO.File]::WriteAllText($Path, $Text, (New-Object System.Text.UTF8Encoding($false)))
@@ -43,7 +140,7 @@ foreach ($lp in $layerPaths) {
 Write-Host "[OK] AppCompatFlags\Layers geprueft (kein RUNASADMIN auf Steam/CS2)" -ForegroundColor Green
 
 # 1b. Per-Exe Fullscreen Optimizations Disable fuer cs2.exe (~ DISABLEDXMAXIMIZEDWINDOWEDMODE, eco1kd/cs2-hybrid-optimizer)
-$cs2ExePath = "C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\bin\win64\cs2.exe"
+$cs2ExePath = $DkZEnv.Cs2ExePath
 $hkcuLayers = "HKCU:\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers"
 if (-not (Test-Path $hkcuLayers)) { New-Item -Path $hkcuLayers -Force | Out-Null }
 Set-ItemProperty -Path $hkcuLayers -Name $cs2ExePath -Value "~ DISABLEDXMAXIMIZEDWINDOWEDMODE" -Force -ErrorAction SilentlyContinue
@@ -74,7 +171,7 @@ $ramGb = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemor
 if ($ramGb -ge 15.5) {
     Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management" -Name "DisablePagingExecutive" -Value 1 -Type DWord -Force -ErrorAction SilentlyContinue
 }
-Add-MpPreference -ExclusionPath "C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive" -ErrorAction SilentlyContinue
+Add-MpPreference -ExclusionPath $DkZEnv.Cs2Root -ErrorAction SilentlyContinue
 ipconfig /flushdns | Out-Null
 Write-Host "[OK] NVIDIA Sharpening (EnableGR535=0), DisablePagingExecutive=1 (${ramGb}GB) & DNS Flush aktiv" -ForegroundColor Green
 
@@ -102,7 +199,7 @@ if (-not $regNetPreset.RatePreset) {
 }
 $savedRateVal = if ($regNetPreset.RateValue) { [int]$regNetPreset.RateValue } else { 393216 }
 
-$cfgDir = "C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\csgo\cfg"
+$cfgDir = $DkZEnv.CsgoCfgDir
 $userOptPath = Join-Path $cfgDir "user\user_options.cfg"
 $optTick = "0"; $optRagdoll = "false"; $optContrast = "1"; $optAo = "0"; $optReflex = "2"; $optSleepTick = "false"; $optHdr = "0"; $optVidPreset = "ULTIMATE"
 if ($regNetPreset -and $regNetPreset.LockedVideoPreset) { $optVidPreset = $regNetPreset.LockedVideoPreset }
@@ -133,7 +230,7 @@ $optSleepTick = "false"
 # LOW (98304) nutzt 0-Tick Raw Wire fuer direktes spuerbares Leitungs-Feedback (kein kuenstlicher 15.6ms Puffer!)
 if ($savedRateVal -le 98304) { $optTick = "0" }
 
-$mconvPath = "C:\Program Files (x86)\Steam\userdata\52645\730\local\cfg\cs2_machine_convars.vcfg"
+$mconvPath = (Join-Path $DkZEnv.Cfg730Dir "cs2_machine_convars.vcfg")
 if (Test-Path $mconvPath) {
     $m = Get-Content $mconvPath -Raw -Encoding UTF8
     $m = $m -replace '"trusted_launch"\s+"[0-9]+"', '"trusted_launch"		"1"'
@@ -149,7 +246,7 @@ if (Test-Path $mconvPath) {
     Write-Host "[OK] CS2 Start-Convars: rate=$savedRateVal, cl_net_buffer_ticks=$optTick, Kontrast=$optContrast, Reflex=$optReflex, Preset=$optVidPreset (999 Hz Standard)" -ForegroundColor Green
 }
 
-$vidPath = "C:\Program Files (x86)\Steam\userdata\52645\730\local\cfg\cs2_video.txt"
+$vidPath = (Join-Path $DkZEnv.Cfg730Dir "cs2_video.txt")
 if (Test-Path $vidPath) {
     $v = Get-Content $vidPath -Raw -Encoding UTF8
     $v = $v -replace '"setting\.r_low_latency"\s+"[0-9\-]+"', "`"setting.r_low_latency`"		`"$optReflex`""
@@ -201,7 +298,7 @@ if (Test-Path $vidPath) {
     }
     Write-Utf8NoBom $vidPath $v
 }
-foreach ($cfName in @("valve.rc", "leeted\R11_final.cfg", "leeted\R13_STATE.cfg", "leeted\R13_FIXED_INPUT.cfg", "leeted\R14_STATE.cfg", "leeted\R14_STATE_1.cfg", "leeted\R14_STATE_2.cfg", "leeted\R14_FIXED_INPUT.cfg")) {
+foreach ($cfName in @("valve.rc", "leeted\R11_final.cfg", "leeted\R13_STATE.cfg", "leeted\R13_FIXED_INPUT.cfg", "leeted\R14_STATE.cfg", "leeted\R14_STATE_1.cfg", "leeted\R14_STATE_2.cfg")) {
     $cfPath = Join-Path $cfgDir $cfName
     if (Test-Path $cfPath) {
         $rf = Get-Content $cfPath -Raw -Encoding UTF8
@@ -222,13 +319,13 @@ if ($curLo -match '\+engine_low_latency_sleep_after_client_tick\s+1') {
     $curLo = ($curLo -replace '\+engine_low_latency_sleep_after_client_tick\s+1', '' -replace '\s+', ' ').Trim()
     Set-ItemProperty -Path $leetedReg -Name "LockedLaunchOptions" -Value $curLo -Force -ErrorAction SilentlyContinue
 }
-$vdfSyncPath = "C:\Program Files (x86)\Steam\userdata\52645\config\localconfig.vdf"
+$vdfSyncPath = $DkZEnv.VdfPath
 if ((Test-Path $vdfSyncPath) -and ($curLo -match '\+exec\s+')) {
     $vdfRaw = Get-Content $vdfSyncPath -Raw -Encoding UTF8
     $vdfUpd = [regex]::Replace($vdfRaw, '("730"\s*\{[^}]*?"LaunchOptions"\s+")[^"]*(")', "`${1}$curLo`${2}", [System.Text.RegularExpressions.RegexOptions]::Singleline)
     if ($vdfUpd -ne $vdfRaw) { Write-Utf8NoBom $vdfSyncPath $vdfUpd }
 }
-$panoVidDir = "C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\csgo\panorama\videos"
+$panoVidDir = $DkZEnv.PanoVidDir
 if ((Test-Path $panoVidDir) -and ($curLo -match '(?:^|\s)-novid(?:\s|$)')) {
     foreach ($iv in @("intro.webm", "intro720p.webm", "intro-perfectworld.webm", "intro-perfectworld720p.webm")) {
         $srcV = Join-Path $panoVidDir $iv
@@ -244,9 +341,9 @@ if ((Test-Path $panoVidDir) -and ($curLo -match '(?:^|\s)-novid(?:\s|$)')) {
 # 4. Steam & GPU Shader Cache bereinigen (eco1kd/cs2-hybrid-optimizer Cache Targets)
 Write-Host "[...] Leere Steam Cache & GPU Shader-Caches (DXCache, GLCache, ComputeCache, D3DSCache, 730)..." -ForegroundColor Yellow
 $caches = @(
-    "C:\Program Files (x86)\Steam\appcache\httpcache",
+    (Join-Path $DkZEnv.SteamRoot "appcache\httpcache"),
     "$env:LOCALAPPDATA\Steam\htmlcache",
-    "C:\Program Files (x86)\Steam\steamapps\shadercache\730",
+    (Join-Path (Split-Path -Parent (Split-Path -Parent $DkZEnv.Cs2Root)) "shadercache\730"),
     "$env:LOCALAPPDATA\D3DSCache",
     "$env:LOCALAPPDATA\NVIDIA\DXCache",
     "$env:LOCALAPPDATA\NVIDIA\GLCache",
@@ -346,9 +443,9 @@ foreach ($p in Get-Process -ErrorAction SilentlyContinue) {
 Write-Host "[OK] RAM Working Sets & NT Standby List geleert (StandbyPurge=$purged · Timer=${timerMs}ms)" -ForegroundColor Green
 
 # 5b. NVIDIA Profile Inspector BIG Clan / 999 FPS Profil still anwenden
-$npiExe = "C:\Users\BAZE²\Desktop\LEETED_Setup_v1.33.7.77\tools\NvidiaProfileInspector\nvidiaProfileInspector.exe"
-$npiNip = "C:\Users\BAZE²\Desktop\LEETED_Setup_v1.33.7.77\tools\NvidiaProfileInspector\leeted-bigclan-cs2.nip"
-if ((Test-Path $npiExe) -and (Test-Path $npiNip)) {
+$npiExe = $DkZEnv.NpiExe
+$npiNip = $DkZEnv.NpiNip
+if ($npiExe -and $npiNip -and (Test-Path $npiExe) -and (Test-Path $npiNip)) {
     Write-Host "[...] Wende NVIDIA Profile Inspector (BIG Clan / 999 FPS) an..." -ForegroundColor Cyan
     $npiProc = Start-Process -FilePath $npiExe -ArgumentList "`"$npiNip`" -silentImport" -Wait -PassThru -NoNewWindow
     if ($npiProc -and $npiProc.ExitCode -eq 0) {
@@ -363,8 +460,8 @@ if ((Test-Path $npiExe) -and (Test-Path $npiNip)) {
 
 # 6. CS2 verifiziert non-elevated starten (App 730) via Limited-User Scheduled Task (funktioniert MIT & OHNE explorer.exe!)
 function Invoke-NonElevatedCs2Launch {
-    $steamExe = "C:\Program Files (x86)\Steam\steam.exe"
-    $steamDir = "C:\Program Files (x86)\Steam"
+    $steamExe = $DkZEnv.SteamExe
+    $steamDir = $DkZEnv.SteamRoot
     $taskName = "DEVKiTZ_LEETED_CS2_UserLaunch"
     $user = (Get-CimInstance Win32_ComputerSystem -ErrorAction SilentlyContinue).UserName
     if (-not $user) { $user = [Security.Principal.WindowsIdentity]::GetCurrent().Name }

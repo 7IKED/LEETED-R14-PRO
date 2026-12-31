@@ -8,20 +8,22 @@ const os = require('os');
 const vm = require('vm');
 const { execFile } = require('child_process');
 
+const leetedPaths = require('./leeted-paths');
+
 const REPO_OWNER = '7IKED';
 const REPO_NAME = 'LEETED-R14-PRO';
 const REPO_BRANCH = 'main';
 const REPO_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}`;
-const STATE_DIR = 'C:\\DEVKiTZ\\04_SYSTEM\\LEETED_USER_VAULTS';
+const STATE_DIR = leetedPaths.resolveUserVaultDir();
 const STATE_FILE = path.join(STATE_DIR, 'AUTOUPDATE_STATE.json');
 const BACKUPS_ROOT = path.join(os.homedir(), 'Documents', 'LEETED_BACKUPS');
 
-const WXR_ROOT = 'C:\\Program Files\\leeted\\wxr.on1';
+const WXR_ROOT = leetedPaths.resolveWxrRoot();
 const WXR_APP = path.join(WXR_ROOT, 'resources', 'app');
 const WXR_SCRIPTS = path.join(WXR_ROOT, 'scripts');
 const STAGING_ROOT = 'C:\\DEVKiTZ\\01_PROJECTS\\LEETED_R14_STAGING';
 const LEETERM_ROOT = 'C:\\DEVKiTZ\\01_PROJECTS\\LEETERM_WEB_TM';
-const CSGO_CFG = 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg';
+const CSGO_CFG = leetedPaths.resolveCsgoCfgDir();
 const STARTUP_SYS = 'C:\\DEVKiTZ\\04_SYSTEM\\startup';
 
 const CORE_FALLBACK_FILES = [
@@ -35,7 +37,9 @@ const CORE_FALLBACK_FILES = [
   'desktop-app/renderer/dkz-leeterm-drawer.js',
   'desktop-app/scripts/leeterm-server.js',
   'desktop-app/scripts/leeted-autoupdate.js',
+  'desktop-app/scripts/leeted-paths.js',
   'desktop-app/scripts/LEETED_Engine.ps1',
+  'startup/BOOTSTRAP_LEETED.ps1',
   'startup/dkz-cs2-clean-start.ps1',
   'startup/dkz-cs2-pro-restore.ps1'
 ];

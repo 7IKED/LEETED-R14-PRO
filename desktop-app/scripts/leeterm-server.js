@@ -13,10 +13,13 @@ const BRAND_LOGO = 'LΞΞ7ΞÐ™';
 const VERSION = 'v1.33.7.014[beta]';
 const RELEASE_TARGET = 'v1.33.7.014[beta] · R14-GOLD-2026-12-12';
 const autoUpdater = require('./leeted-autoupdate');
+const leetedPaths = require('./leeted-paths');
 
-const CSGO_CFG_DIR = 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg';
+const WXR_ROOT_DIR = leetedPaths.resolveWxrRoot();
+const CSGO_CFG_DIR = leetedPaths.resolveCsgoCfgDir();
 const USER_OPTIONS_CFG = path.join(CSGO_CFG_DIR, 'user', 'user_options.cfg');
 const STAGING_CFG_DIR = 'C:\\DEVKiTZ\\01_PROJECTS\\LEETED_R14_STAGING\\cfg';
+const HAS_STAGING_CFG = fs.existsSync(STAGING_CFG_DIR);
 const STAGING_USER_OPTIONS_CFG = path.join(STAGING_CFG_DIR, 'user', 'user_options.cfg');
 const STAGING_START_CROSS_CFG = path.join(STAGING_CFG_DIR, 'user', 'user_start_crosshairs.cfg');
 const LIVE_START_CROSS_CFG = path.join(CSGO_CFG_DIR, 'user', 'user_start_crosshairs.cfg');
@@ -28,37 +31,38 @@ const STAGING_TABLET_LIVE_CFG = path.join(STAGING_CFG_DIR, 'user', 'user_tablet_
 const LIVE_TABLET_LIVE_CFG = path.join(CSGO_CFG_DIR, 'user', 'user_tablet_live.cfg');
 const STAGING_DASHBOARD_LOCK_CFG = path.join(STAGING_CFG_DIR, 'leeted', 'R14_DASHBOARD_LOCK.cfg');
 const LIVE_DASHBOARD_LOCK_CFG = path.join(CSGO_CFG_DIR, 'leeted', 'R14_DASHBOARD_LOCK.cfg');
+const HOME_DIR = os.homedir();
 const ENGINE_PS1 = [
   path.join(__dirname, 'LEETED_Engine.ps1'),
   'C:\\DEVKiTZ\\01_PROJECTS\\LEETED_R14_STAGING\\app\\scripts\\LEETED_Engine.ps1',
   'C:\\DEVKiTZ\\01_PROJECTS\\leeted-setup-v1.33.7.77\\scripts\\LEETED_Engine.ps1',
-  'C:\\Users\\BAZE²\\Desktop\\LEETED_Setup_v1.33.7.77\\resources\\app\\scripts\\LEETED_Engine.ps1'
-].find((p) => fs.existsSync(p)) || 'C:\\DEVKiTZ\\01_PROJECTS\\LEETED_R14_STAGING\\app\\scripts\\LEETED_Engine.ps1';
+  path.join(HOME_DIR, 'Desktop', 'LEETED_Setup_v1.33.7.77', 'resources', 'app', 'scripts', 'LEETED_Engine.ps1')
+].find((p) => fs.existsSync(p)) || path.join(__dirname, 'LEETED_Engine.ps1');
 const BACKUP_PS1 = [
   path.join(__dirname, 'LEETED_Backup.ps1'),
   'C:\\DEVKiTZ\\01_PROJECTS\\LEETED_R14_STAGING\\app\\scripts\\LEETED_Backup.ps1',
   'C:\\DEVKiTZ\\01_PROJECTS\\leeted-setup-v1.33.7.77\\scripts\\LEETED_Backup.ps1'
-].find((p) => fs.existsSync(p)) || 'C:\\DEVKiTZ\\01_PROJECTS\\LEETED_R14_STAGING\\app\\scripts\\LEETED_Backup.ps1';
-const BACKUPS_ROOT_DIR = path.join(os.homedir(), 'Documents', 'LEETED_BACKUPS');
+].find((p) => fs.existsSync(p)) || path.join(__dirname, 'LEETED_Backup.ps1');
+const BACKUPS_ROOT_DIR = path.join(HOME_DIR, 'Documents', 'LEETED_BACKUPS');
 const CLEAN_START_PS1 = [
   path.join(__dirname, 'dkz-cs2-clean-start.ps1'),
-  'C:\\Program Files\\leeted\\wxr.on1\\scripts\\dkz-cs2-clean-start.ps1',
+  path.join(WXR_ROOT_DIR, 'scripts', 'dkz-cs2-clean-start.ps1'),
   'C:\\DEVKiTZ\\04_SYSTEM\\startup\\dkz-cs2-clean-start.ps1',
   'C:\\DEVKiTZ\\01_PROJECTS\\LEETED_R14_STAGING\\startup\\dkz-cs2-clean-start.ps1'
-].find((p) => fs.existsSync(p)) || 'C:\\Program Files\\leeted\\wxr.on1\\scripts\\dkz-cs2-clean-start.ps1';
+].find((p) => fs.existsSync(p)) || path.join(WXR_ROOT_DIR, 'scripts', 'dkz-cs2-clean-start.ps1');
 const STRESS_TEST_PS1 = 'C:\\DEVKiTZ\\01_PROJECTS\\LEETED_R14_STAGING\\STRESS_TEST_R14_CFG.ps1';
 const SERVER_PICKER_EXE = [
-  'C:\\Program Files\\leeted\\wxr.on1\\tools\\leeted-v1.01.1_18\\LEETED-ServerPicker-Smart-v1.01.1_18.exe',
-  'C:\\Program Files\\leeted\\wxr.on1\\tools\\leeted-v1.01.1_18\\LEETED-ServerPicker-v1.01.1_18.exe',
-  'C:\\Users\\BAZE²\\Downloads\\LEETED-ServerPicker-Smart-v1.01.1_18.exe',
-  'C:\\Users\\BAZE²\\Desktop\\CS2-ProGaming-Optimizer\\assets\\CS2ServerPicker.exe'
-].find((p) => fs.existsSync(p)) || 'C:\\Users\\BAZE²\\Desktop\\CS2-ProGaming-Optimizer\\assets\\CS2ServerPicker.exe';
+  path.join(WXR_ROOT_DIR, 'tools', 'leeted-v1.01.1_18', 'LEETED-ServerPicker-Smart-v1.01.1_18.exe'),
+  path.join(WXR_ROOT_DIR, 'tools', 'leeted-v1.01.1_18', 'LEETED-ServerPicker-v1.01.1_18.exe'),
+  path.join(HOME_DIR, 'Downloads', 'LEETED-ServerPicker-Smart-v1.01.1_18.exe'),
+  path.join(HOME_DIR, 'Desktop', 'CS2-ProGaming-Optimizer', 'assets', 'CS2ServerPicker.exe')
+].find((p) => fs.existsSync(p)) || path.join(WXR_ROOT_DIR, 'tools', 'leeted-v1.01.1_18', 'LEETED-ServerPicker-Smart-v1.01.1_18.exe');
 const HANDBOOKS_DIRS = [
-  'C:\\Program Files\\leeted\\wxr.on1\\handbooks',
+  path.join(WXR_ROOT_DIR, 'handbooks'),
   path.join(__dirname, '..', 'handbooks'),
   'C:\\DEVKiTZ\\01_PROJECTS\\LEETED_R14_STAGING\\docs'
 ];
-const USER_VAULT_DIR = 'C:\\DEVKiTZ\\04_SYSTEM\\LEETED_USER_VAULTS';
+const USER_VAULT_DIR = leetedPaths.resolveUserVaultDir();
 const PROFILES_JSON = path.join(USER_VAULT_DIR, 'SETUP_PROFILES.json');
 const CRASH_STATE_JSON = path.join(USER_VAULT_DIR, 'CRASH_SAFE_SESSION_STATE.json');
 const START_CROSSHAIRS_JSON = path.join(USER_VAULT_DIR, 'START_CROSSHAIRS_5SLOT.json');
@@ -1338,7 +1342,7 @@ function writeTabletLiveCfg(opts) {
     'echo >>> [LΞΞ7ΞÐ™ TABLET LIVE-SYNC ANGEWENDET (F12 / ROLLEN) — CROSSHAIRS, SENS & RATE AKTIV] <<<',
     ''
   ].join('\n');
-  const targets = (opts && opts.targets) || [STAGING_TABLET_LIVE_CFG, LIVE_TABLET_LIVE_CFG];
+  const targets = (opts && opts.targets) || (HAS_STAGING_CFG ? [STAGING_TABLET_LIVE_CFG, LIVE_TABLET_LIVE_CFG] : [LIVE_TABLET_LIVE_CFG]);
   const written = [];
   for (const fp of targets) {
     try {
@@ -1390,7 +1394,7 @@ function saveSensStages(patch, opts) {
   }
   const cfgText = generateSensStagesCfg(cur);
   const writtenCfg = [];
-  for (const fp of [STAGING_SENS_STAGES_CFG, LIVE_SENS_STAGES_CFG]) {
+  for (const fp of (HAS_STAGING_CFG ? [STAGING_SENS_STAGES_CFG, LIVE_SENS_STAGES_CFG] : [LIVE_SENS_STAGES_CFG])) {
     try {
       if (fs.existsSync(path.dirname(fp))) {
         fs.writeFileSync(fp, Buffer.from(cfgText, 'utf8'));
@@ -1524,8 +1528,8 @@ function saveCrosshairs5(patchOrPayload, opts) {
   cur.updatedAt = new Date().toISOString();
   const skipDisk = Boolean(opts && opts.skipDisk);
   const jsonTargets = skipDisk ? [] : [START_CROSSHAIRS_JSON];
-  const cfgTargets = (opts && opts.cfgTargets) || (skipDisk ? [] : [STAGING_START_CROSS_CFG, LIVE_START_CROSS_CFG]);
-  const altCfgTargets = (opts && opts.altCfgTargets) || (skipDisk ? [] : [STAGING_ALT_CROSS_CFG, LIVE_ALT_CROSS_CFG]);
+  const cfgTargets = (opts && opts.cfgTargets) || (skipDisk ? [] : (HAS_STAGING_CFG ? [STAGING_START_CROSS_CFG, LIVE_START_CROSS_CFG] : [LIVE_START_CROSS_CFG]));
+  const altCfgTargets = (opts && opts.altCfgTargets) || (skipDisk ? [] : (HAS_STAGING_CFG ? [STAGING_ALT_CROSS_CFG, LIVE_ALT_CROSS_CFG] : [LIVE_ALT_CROSS_CFG]));
   try {
     if (jsonTargets.length) {
       if (!fs.existsSync(USER_VAULT_DIR)) fs.mkdirSync(USER_VAULT_DIR, { recursive: true });

@@ -28,7 +28,104 @@ Write-ProLog "==================================================================
 Write-ProLog "  DEVKiTZ™ x LEETED v2.1 PRO — CS2 PRO-GAMER ZUSTAND ENFORCER (777)  " "Cyan"
 Write-ProLog "=====================================================================" "Cyan"
 
-$cfgRoot = "C:\Program Files (x86)\Steam\userdata\52645\730\local\cfg"
+
+# --- LEETED Dynamic Steam / CS2 / Account / Vault Discovery (Multi-PC & Reinstall-Safe) ---
+function Get-LeetedDynamicEnv {
+    $steamRoot = $null
+    try {
+        $sp = (Get-ItemProperty "HKCU:\Software\Valve\Steam" -Name "SteamPath" -ErrorAction SilentlyContinue).SteamPath
+        if ($sp) {
+            $spNorm = ($sp -replace '/', '\').TrimEnd('\')
+            if (Test-Path $spNorm) { $steamRoot = $spNorm }
+        }
+    } catch {}
+    if (-not $steamRoot) {
+        $steamRoot = @("C:\Program Files (x86)\Steam", "C:\Program Files\Steam", "D:\Steam", "E:\Steam") | Where-Object { Test-Path $_ } | Select-Object -First 1
+    }
+    if (-not $steamRoot) { $steamRoot = "C:\Program Files (x86)\Steam" }
+
+    $libs = New-Object System.Collections.Generic.List[string]
+    $libs.Add($steamRoot)
+    $libVdf = Join-Path $steamRoot "steamapps\libraryfolders.vdf"
+    if (Test-Path $libVdf) {
+        try {
+            $rawLib = Get-Content $libVdf -Raw -Encoding UTF8
+            foreach ($m in [regex]::Matches($rawLib, '"path"\s+"([^"]+)"')) {
+                $lp = ($m.Groups[1].Value -replace '\\\\', '\').TrimEnd('\')
+                if ($lp -and -not ($libs | Where-Object { $_ -ieq $lp })) { $libs.Add($lp) }
+            }
+        } catch {}
+    }
+
+    $cs2Root = $null
+    foreach ($lib in $libs) {
+        $cand = Join-Path $lib "steamapps\common\Counter-Strike Global Offensive"
+        if ((Test-Path (Join-Path $cand "game\csgo\cfg")) -or (Test-Path (Join-Path $cand "game\bin\win64\cs2.exe"))) {
+            $cs2Root = $cand; break
+        }
+    }
+    if (-not $cs2Root) { $cs2Root = Join-Path $steamRoot "steamapps\common\Counter-Strike Global Offensive" }
+
+    $udDir = Join-Path $steamRoot "userdata"
+    $allIds = @()
+    if (Test-Path $udDir) {
+        $allIds = @(Get-ChildItem $udDir -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^\d+$' } | Sort-Object LastWriteTime -Descending | ForEach-Object { $_.Name })
+    }
+    $accId = $null
+    try {
+        $actU = (Get-ItemProperty "HKCU:\Software\Valve\Steam\ActiveProcess" -Name "ActiveUser" -ErrorAction SilentlyContinue).ActiveUser
+        if ($actU -and [int]$actU -gt 0 -and (Test-Path (Join-Path $udDir ([string][int]$actU)))) {
+            $accId = [string][int]$actU
+        }
+    } catch {}
+    if (-not $accId -and (Test-Path (Join-Path $udDir "52645"))) { $accId = "52645" }
+    if (-not $accId) {
+        foreach ($id in $allIds) {
+            if (Test-Path (Join-Path $udDir "$id\730\local\cfg")) { $accId = $id; break }
+        }
+    }
+    if (-not $accId -and $allIds.Count -gt 0) { $accId = $allIds[0] }
+    if (-not $accId) { $accId = "52645" }
+
+    $vaultDir = if ((Test-Path "C:\DEVKiTZ\04_SYSTEM\LEETED_USER_VAULTS") -or (Test-Path "C:\DEVKiTZ\04_SYSTEM")) {
+        "C:\DEVKiTZ\04_SYSTEM\LEETED_USER_VAULTS"
+    } else {
+        Join-Path $env:LOCALAPPDATA "LEETED\USER_VAULTS"
+    }
+    if (-not (Test-Path $vaultDir)) { New-Item -ItemType Directory -Path $vaultDir -Force -ErrorAction SilentlyContinue | Out-Null }
+
+    $wxrRoot = if (Test-Path "C:\Program Files\leeted\wxr.on1") { "C:\Program Files\leeted\wxr.on1" } else { Split-Path -Parent (Split-Path -Parent $PSScriptRoot) }
+    $npiExe = @(
+        (Join-Path $wxrRoot "tools\NvidiaProfileInspector\nvidiaProfileInspector.exe"),
+        (Join-Path $env:USERPROFILE "Desktop\LEETED_Setup_v1.33.7.77\tools\NvidiaProfileInspector\nvidiaProfileInspector.exe")
+    ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+    $npiNip = @(
+        (Join-Path $wxrRoot "tools\NvidiaProfileInspector\leeted-bigclan-cs2.nip"),
+        (Join-Path $env:USERPROFILE "Desktop\LEETED_Setup_v1.33.7.77\tools\NvidiaProfileInspector\leeted-bigclan-cs2.nip")
+    ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+
+    return @{
+        SteamRoot   = $steamRoot
+        SteamExe    = Join-Path $steamRoot "steam.exe"
+        Cs2Root     = $cs2Root
+        CsgoCfgDir  = Join-Path $cs2Root "game\csgo\cfg"
+        Cs2ExePath  = Join-Path $cs2Root "game\bin\win64\cs2.exe"
+        PanoVidDir  = Join-Path $cs2Root "game\csgo\panorama\videos"
+        UserDataDir = $udDir
+        AllIds      = $allIds
+        AccId       = $accId
+        Cfg730Dir   = Join-Path $udDir "$accId\730\local\cfg"
+        VdfPath     = Join-Path $udDir "$accId\config\localconfig.vdf"
+        VaultDir    = $vaultDir
+        WxrRoot     = $wxrRoot
+        NpiExe      = $npiExe
+        NpiNip      = $npiNip
+    }
+}
+$DkZEnv = Get-LeetedDynamicEnv
+# ----------------------------------------------------------------------------------------
+
+$cfgRoot = $DkZEnv.Cfg730Dir
 
 # ------------------------------------------------------------------------------
 # 1. CS2 USER KEYS (cs2_user_keys_0_slot0.vcfg): MOUSE_X yaw, MOUSE1 +cmf, CTRL +ctrl_duck, Clean Practice Binds
@@ -88,8 +185,8 @@ if ($ResetDefaults) {
     Set-ItemProperty -Path $leetedRoot -Name "Cs2KillRagdolls" -Value 1 -Type DWord -Force
     Set-ItemProperty -Path $leetedReg -Name "Cs2ExtraTick" -Value 1 -Type DWord -Force
     Set-ItemProperty -Path $leetedReg -Name "Cs2KillRagdolls" -Value 1 -Type DWord -Force
-    Set-ItemProperty -Path $leetedReg -Name "RatePreset" -Value "MID" -Force
-    Set-ItemProperty -Path $leetedReg -Name "RateValue" -Value 393216 -Type DWord -Force
+    Set-ItemProperty -Path $leetedReg -Name "RatePreset" -Value "LOW" -Force
+    Set-ItemProperty -Path $leetedReg -Name "RateValue" -Value 98304 -Type DWord -Force
     Set-ItemProperty -Path $leetedReg -Name "GameModeRatePreset" -Value "LOW" -Force
     Set-ItemProperty -Path $leetedReg -Name "GameModeAutoThrottle" -Value 1 -Type DWord -Force
     Set-ItemProperty -Path $leetedReg -Name "TargetMtu" -Value 1460 -Type DWord -Force
@@ -107,7 +204,7 @@ if ($ResetDefaults) {
     Remove-ItemProperty -Path $leetedReg -Name "SavedBaseSens" -Force -ErrorAction SilentlyContinue
 }
 $regNetPreset = Get-ItemProperty $leetedReg -ErrorAction SilentlyContinue
-$profilesJsonPath = "C:\DEVKiTZ\04_SYSTEM\LEETED_USER_VAULTS\SETUP_PROFILES.json"
+$profilesJsonPath = Join-Path $DkZEnv.VaultDir "SETUP_PROFILES.json"
 if ((-not $ResetDefaults) -and (Test-Path $profilesJsonPath) -and $regNetPreset.ActiveCustomProfile) {
     try {
         $pStore = Get-Content $profilesJsonPath -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -124,8 +221,8 @@ if ((-not $ResetDefaults) -and (Test-Path $profilesJsonPath) -and $regNetPreset.
     } catch {}
 }
 if (-not $regNetPreset.RatePreset) {
-    Set-ItemProperty -Path $leetedReg -Name "RatePreset" -Value "MID" -Force
-    Set-ItemProperty -Path $leetedReg -Name "RateValue" -Value 393216 -Type DWord -Force
+    Set-ItemProperty -Path $leetedReg -Name "RatePreset" -Value "LOW" -Force
+    Set-ItemProperty -Path $leetedReg -Name "RateValue" -Value 98304 -Type DWord -Force
     $regNetPreset = Get-ItemProperty $leetedReg -ErrorAction SilentlyContinue
 }
 if (-not $regNetPreset.GameModeRatePreset) { Set-ItemProperty -Path $leetedReg -Name "GameModeRatePreset" -Value "LOW" -Force }
@@ -133,16 +230,18 @@ if ($null -eq $regNetPreset.GameModeAutoThrottle) { Set-ItemProperty -Path $leet
 $savedRateVal = if ($regNetPreset.RateValue) { [int]$regNetPreset.RateValue } else { 393216 }
 $savedTargetMtu = if ($regNetPreset.TargetMtu -and [int]$regNetPreset.TargetMtu -ge 1280) { [int]$regNetPreset.TargetMtu } else { 1460 }
 $savedCustomTtl = if ($regNetPreset.CustomTTL -and [int]$regNetPreset.CustomTTL -ge 32) { [int]$regNetPreset.CustomTTL } else { 58 }
-$afdWinCalc = if ($savedRateVal -le 98304) { 65536 } elseif ($savedRateVal -le 393216) { 131072 } elseif ($savedRateVal -le 524288) { 262144 } else { 524288 }
+$afdWinCalc = if ($savedRateVal -le 98304) { 32768 } elseif ($savedRateVal -le 393216) { 131072 } elseif ($savedRateVal -le 524288) { 262144 } else { 524288 }
 Set-ItemProperty -Path $leetedRoot -Name "AfdWindowBytes" -Value $afdWinCalc -Type DWord -Force
 Set-ItemProperty -Path $leetedReg -Name "AfdWindowBytes" -Value $afdWinCalc -Type DWord -Force
 
-$csgoCfgDir = "C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\csgo\cfg"
+$csgoCfgDir = $DkZEnv.CsgoCfgDir
 $userOptPath = Join-Path $csgoCfgDir "user\user_options.cfg"
 $leetedRootProps = Get-ItemProperty $leetedRoot -ErrorAction SilentlyContinue
 $optTick = if ($leetedRootProps -and $null -ne $leetedRootProps.Cs2ExtraTick) { [string]$leetedRootProps.Cs2ExtraTick } else { "1" }
 $optRagdoll = if ($leetedRootProps -and $null -ne $leetedRootProps.Cs2KillRagdolls) { if ([int]$leetedRootProps.Cs2KillRagdolls -eq 1) { "true" } else { "false" } } else { "true" }
-$optContrast = "1"; $optAo = "1"; $optReflex = "2"; $optSleepTick = "false"; $optHdr = "3"; $optVidPreset = "ULTIMATE"
+$optContrast = "1"; $optAo = "1"; $optReflex = "2"; $optSleepTick = "false"
+# Raw-Wire LOW (98304): 0-Tick ohne kuenstlichen Jitter-Puffer!
+if ($savedRateVal -le 98304) { $optTick = "0" }; $optHdr = "3"; $optVidPreset = "ULTIMATE"
 if ($regNetPreset -and $regNetPreset.LockedVideoPreset) { $optVidPreset = $regNetPreset.LockedVideoPreset }
 if ($regNetPreset -and $null -ne $regNetPreset.PlayerContrast) { $optContrast = [string]$regNetPreset.PlayerContrast }
 if ($regNetPreset -and $null -ne $regNetPreset.ReflexMode) {
@@ -172,6 +271,8 @@ if (Test-Path $userOptPath) {
     }
 }
 $optSleepTick = "false"
+# Raw-Wire LOW (98304): 0-Tick ohne kuenstlichen Jitter-Puffer!
+if ($savedRateVal -le 98304) { $optTick = "0" }
 
 $mconvPath = Join-Path $cfgRoot "cs2_machine_convars.vcfg"
 if (Test-Path $mconvPath) {
@@ -217,8 +318,17 @@ if (Test-Path $uconvPath) {
     $u = $u -replace '"snd_spatialize_lerp"\s+"[0-9.]+"', '"snd_spatialize_lerp"		"0.500000"'
     Write-Utf8NoBom $uconvPath $u
     Write-ProLog "[3/7] CS2 User-Convars: Persistente Sens geschuetzt, EQ & Spielerkontrast ($optContrast)"
+
+$userRateLivePath = Join-Path $csgoCfgDir "user\user_rate_live.cfg"
+if (Test-Path $userRateLivePath) {
+    $urRaw = Get-Content $userRateLivePath -Raw -Encoding UTF8
+    $urNew = $urRaw -replace '(?m)^rate\s+"?[0-9]+"?', "rate `"$savedRateVal`""
+    $urNew = $urNew -replace '(?m)^cl_net_buffer_ticks\s+"?[0-9]+"?', "cl_net_buffer_ticks `"$optTick`""
+    if ($urNew -ne $urRaw) { Write-Utf8NoBom $userRateLivePath $urNew }
 }
-foreach ($cfName in @("valve.rc", "leeted\R11_final.cfg", "leeted\R13_STATE.cfg", "leeted\R13_FIXED_INPUT.cfg", "leeted\R14_STATE.cfg", "leeted\R14_STATE_1.cfg", "leeted\R14_STATE_2.cfg", "leeted\R14_FIXED_INPUT.cfg")) {
+
+}
+foreach ($cfName in @("valve.rc", "leeted\R11_final.cfg", "leeted\R13_STATE.cfg", "leeted\R13_FIXED_INPUT.cfg", "leeted\R14_STATE.cfg", "leeted\R14_STATE_1.cfg", "leeted\R14_STATE_2.cfg")) {
     $cfPath = Join-Path $csgoCfgDir $cfName
     if (Test-Path $cfPath) {
         $rf = Get-Content $cfPath -Raw -Encoding UTF8
@@ -247,15 +357,15 @@ if (Test-Path $vidPath) {
         $v = $v -replace '"setting\.r_low_latency"\s+"[0-9\-]+"', "`"setting.r_low_latency`"		`"$(if($optReflex -in @('0','1','2')){$optReflex}else{'2'})`""
         $v = $v -replace '"setting\.msaa_samples"\s+"[0-9\-]+"', '"setting.msaa_samples"		"0"'
         $v = $v -replace '"setting\.r_csgo_cmaa_enable"\s+"[0-9\-]+"', '"setting.r_csgo_cmaa_enable"		"1"'
-        $v = $v -replace '"setting\.videocfg_shadow_quality"\s+"[0-9\-]+"', '"setting.videocfg_shadow_quality"		"3"'
+        $v = $v -replace '"setting\.videocfg_shadow_quality"\s+"[0-9\-]+"', '"setting.videocfg_shadow_quality"		"2"'
         $v = $v -replace '"setting\.videocfg_dynamic_shadows"\s+"[0-9\-]+"', '"setting.videocfg_dynamic_shadows"		"1"'
         $v = $v -replace '"setting\.videocfg_texture_detail"\s+"[0-9\-]+"', '"setting.videocfg_texture_detail"		"2"'
         $v = $v -replace '"setting\.r_texturefilteringquality"\s+"[0-9\-]+"', '"setting.r_texturefilteringquality"		"2"'
         $v = $v -replace '"setting\.shaderquality"\s+"[0-9\-]+"', '"setting.shaderquality"		"0"'
         $v = $v -replace '"setting\.videocfg_particle_detail"\s+"[0-9\-]+"', '"setting.videocfg_particle_detail"		"0"'
-        $v = $v -replace '"setting\.videocfg_ao_detail"\s+"[0-9\-]+"', '"setting.videocfg_ao_detail"		"2"'
+        $v = $v -replace '"setting\.videocfg_ao_detail"\s+"[0-9\-]+"', '"setting.videocfg_ao_detail"		"0"'
         $v = $v -replace '"setting\.videocfg_parallax_detail"\s+"[0-9\-]+"', '"setting.videocfg_parallax_detail"		"1"'
-        $v = $v -replace '"setting\.videocfg_hdr_detail"\s+"[0-9\-]+"', '"setting.videocfg_hdr_detail"		"3"'
+        $v = $v -replace '"setting\.videocfg_hdr_detail"\s+"[0-9\-]+"', '"setting.videocfg_hdr_detail"		"0"'
         $v = $v -replace '"setting\.videocfg_fsr_detail"\s+"[0-9\-]+"', '"setting.videocfg_fsr_detail"		"0"'
     } elseif ($optVidPreset -eq "LEETED") {
         $v = $v -replace '"setting\.msaa_samples"\s+"[0-9\-]+"', '"setting.msaa_samples"		"0"'
@@ -266,9 +376,9 @@ if (Test-Path $vidPath) {
         $v = $v -replace '"setting\.r_texturefilteringquality"\s+"[0-9\-]+"', '"setting.r_texturefilteringquality"		"1"'
         $v = $v -replace '"setting\.shaderquality"\s+"[0-9\-]+"', '"setting.shaderquality"		"0"'
         $v = $v -replace '"setting\.videocfg_particle_detail"\s+"[0-9\-]+"', '"setting.videocfg_particle_detail"		"0"'
-        $v = $v -replace '"setting\.videocfg_ao_detail"\s+"[0-9\-]+"', '"setting.videocfg_ao_detail"		"2"'
+        $v = $v -replace '"setting\.videocfg_ao_detail"\s+"[0-9\-]+"', '"setting.videocfg_ao_detail"		"0"'
         $v = $v -replace '"setting\.videocfg_parallax_detail"\s+"[0-9\-]+"', '"setting.videocfg_parallax_detail"		"1"'
-        $v = $v -replace '"setting\.videocfg_hdr_detail"\s+"[0-9\-]+"', '"setting.videocfg_hdr_detail"		"3"'
+        $v = $v -replace '"setting\.videocfg_hdr_detail"\s+"[0-9\-]+"', '"setting.videocfg_hdr_detail"		"0"'
         $v = $v -replace '"setting\.videocfg_fsr_detail"\s+"[0-9\-]+"', '"setting.videocfg_fsr_detail"		"0"'
     } elseif ($optVidPreset -eq "BOOST") {
         $v = $v -replace '"setting\.videocfg_ao_detail"\s+"[0-9\-]+"', '"setting.videocfg_ao_detail"		"0"'
@@ -312,20 +422,33 @@ if (Test-Path $vidPath) {
 # ------------------------------------------------------------------------------
 # 5. STEAM LAUNCH OPTIONS (localconfig.vdf): Gespeicherte LaunchOptions schützen (Standard: -high -threads 12 -novid -freq 999 +fps_max 999 +exec valve.rc)
 # ------------------------------------------------------------------------------
-$vdfPath = "C:\Program Files (x86)\Steam\userdata\52645\config\localconfig.vdf"
+$vdfPath = $DkZEnv.VdfPath
 $regNet = Get-ItemProperty "HKCU:\Software\LEETED\Netcode" -ErrorAction SilentlyContinue
 $targetFq = if ($regNet -and $regNet.TargetFreq -in @(999,143)) { [int]$regNet.TargetFreq } else { 999 }
 $lockedLaunch = if ($regNet -and $regNet.LockedLaunchOptions) { $regNet.LockedLaunchOptions } else { "-high -threads 12 -novid -freq $targetFq +fps_max 999 +exec valve.rc" }
-if (Test-Path $vdfPath) {
-    $vdf = Get-Content $vdfPath -Raw -Encoding UTF8
-    $vdfClean = [regex]::Replace($vdf, '("730"\s*\{[^}]*?"LaunchOptions"\s+")[^"]*(")', "`${1}$lockedLaunch`${2}", [System.Text.RegularExpressions.RegexOptions]::Singleline)
-    if ($vdfClean -ne $vdf) {
-        Write-Utf8NoBom $vdfPath $vdfClean
-    }
-    Write-ProLog "[5/7] Steam Launch Options: '$lockedLaunch' (Gesichert & Fixiert)"
+if (($lockedLaunch -match '(?:^|\s)-vulkan(?:\s|$)') -and ($regNet.AllowVulkan -ne 1)) {
+    $lockedLaunch = ($lockedLaunch -replace '(?:^|\s)-vulkan(?=\s|$)', '' -replace '\s+', ' ').Trim()
+    Set-ItemProperty -Path "HKCU:\Software\LEETED\Netcode" -Name "LockedLaunchOptions" -Value $lockedLaunch -Force -ErrorAction SilentlyContinue
 }
+if ($lockedLaunch -match '\+engine_low_latency_sleep_after_client_tick\s+1') {
+    $lockedLaunch = ($lockedLaunch -replace '\+engine_low_latency_sleep_after_client_tick\s+1', '' -replace '\s+', ' ').Trim()
+    Set-ItemProperty -Path "HKCU:\Software\LEETED\Netcode" -Name "LockedLaunchOptions" -Value $lockedLaunch -Force -ErrorAction SilentlyContinue
+}
+$vdfTargets = @($vdfPath)
+foreach ($aid in $DkZEnv.AllIds) {
+    $candV = Join-Path $DkZEnv.UserDataDir "$aid\config\localconfig.vdf"
+    if ((Test-Path $candV) -and -not ($vdfTargets | Where-Object { $_ -ieq $candV })) { $vdfTargets += $candV }
+}
+foreach ($vt in $vdfTargets) {
+    if (Test-Path $vt) {
+        $vdf = Get-Content $vt -Raw -Encoding UTF8
+        $vdfClean = [regex]::Replace($vdf, '("730"\s*\{[^}]*?"LaunchOptions"\s+")[^"]*(")', "`${1}$lockedLaunch`${2}", [System.Text.RegularExpressions.RegexOptions]::Singleline)
+        if ($vdfClean -ne $vdf) { Write-Utf8NoBom $vt $vdfClean }
+    }
+}
+Write-ProLog "[5/7] Steam Launch Options: '$lockedLaunch' (Gesichert & Fixiert auf $($vdfTargets.Count) Account(s))"
 # Source 2 -novid Panorama Video Bypass (intro*.webm -> intro*.webm.bak_leeted)
-$panoVidDir = "C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\csgo\panorama\videos"
+$panoVidDir = $DkZEnv.PanoVidDir
 $hasNoVid = ($lockedLaunch -match '(?:^|\s)-novid(?:\s|$)')
 if (Test-Path $panoVidDir) {
     foreach ($iv in @("intro.webm", "intro720p.webm", "intro-perfectworld.webm", "intro-perfectworld720p.webm")) {
@@ -345,7 +468,7 @@ if (Test-Path $panoVidDir) {
 }
 
 # 5b. STEAM IN WINDOWS AUTOSTART EINTRAGEN & RUNASADMIN ENTFERNEN (Anti-VAC Schutz)
-$steamExe = "C:\Program Files (x86)\Steam\steam.exe"
+$steamExe = $DkZEnv.SteamExe
 if (Test-Path $steamExe) {
     Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" -Name "Steam" -Value "`"$steamExe`" -silent" -Force
 }
@@ -422,7 +545,7 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
 if ($isAdmin) {
     # MMCSS & Games GPU Priority (Tick-aware NetworkThrottlingIndex)
     $mmProfile = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile"
-    $netThrotVal = if ($optTick -eq "0") { -1 } else { 10 }
+    $netThrotVal = if ($optTick -eq "0" -or $savedRateVal -le 98304) { -1 } else { 10 }
     Set-ItemProperty -Path $mmProfile -Name "NetworkThrottlingIndex" -Value $netThrotVal -Type DWord -Force
     Set-ItemProperty -Path $mmProfile -Name "SystemResponsiveness" -Value 0 -Type DWord -Force
     Set-ItemProperty -Path $leetedRoot -Name "NetThrottlingIdx" -Value $netThrotVal -Type DWord -Force
@@ -459,11 +582,11 @@ if ($isAdmin) {
             }
         }
     }
-    $cs2ExePath = "C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\bin\win64\cs2.exe"
+    $cs2ExePath = $DkZEnv.Cs2ExePath
     $hkcuLayers = "HKCU:\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers"
     if (-not (Test-Path $hkcuLayers)) { New-Item -Path $hkcuLayers -Force | Out-Null }
     Set-ItemProperty -Path $hkcuLayers -Name $cs2ExePath -Value "~ DISABLEDXMAXIMIZEDWINDOWEDMODE" -Force
-    Add-MpPreference -ExclusionPath "C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive" -ErrorAction SilentlyContinue
+    Add-MpPreference -ExclusionPath $DkZEnv.Cs2Root -ErrorAction SilentlyContinue
 
     # Mouse & Keyboard Raw Buffer Queue (LEETED Standard = 32)
     Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\mouclass\Parameters" -Name "MouseDataQueueSize" -Value 32 -Type DWord -Force
@@ -475,7 +598,8 @@ if ($isAdmin) {
     $afdWin = $afdWinCalc
     Set-ItemProperty -Path $afd -Name "DefaultReceiveWindow" -Value $afdWin -Type DWord -Force
     Set-ItemProperty -Path $afd -Name "DefaultSendWindow" -Value $afdWin -Type DWord -Force
-    Set-ItemProperty -Path $afd -Name "FastSendDatagramThreshold" -Value $savedTargetMtu -Type DWord -Force
+    $afdFastDg = if ($savedRateVal -le 98304) { 1024 } else { $savedTargetMtu }
+    Set-ItemProperty -Path $afd -Name "FastSendDatagramThreshold" -Value $afdFastDg -Type DWord -Force
     Set-ItemProperty -Path $afd -Name "DynamicSendBufferDisable" -Value 0 -Type DWord -Force
 
     $tcp = "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters"
@@ -523,15 +647,22 @@ if ($isAdmin) {
     if ($ult -match '([a-f0-9-]{36})') {
         powercfg /setactive $Matches[1]
     }
+    powercfg -setacvalueindex SCHEME_CURRENT SUB_PROCESSOR CPMINCORES 100 2>$null | Out-Null
+    powercfg -setdcvalueindex SCHEME_CURRENT SUB_PROCESSOR CPMINCORES 100 2>$null | Out-Null
+    powercfg -setacvalueindex SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMIN 100 2>$null | Out-Null
+    powercfg -setdcvalueindex SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMIN 100 2>$null | Out-Null
+    powercfg -setacvalueindex SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMAX 100 2>$null | Out-Null
+    powercfg -setdcvalueindex SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMAX 100 2>$null | Out-Null
+    powercfg -setactive SCHEME_CURRENT 2>$null | Out-Null
     foreach ($svc in @("XblAuthManager","XblGameSave","XboxNetApiSvc","XboxGipSvc","SysMain","DiagTrack","MapsBroker")) {
         Stop-Service -Name $svc -Force -ErrorAction SilentlyContinue
     }
     ipconfig /flushdns | Out-Null
 
     # NVIDIA Profile Inspector BIG Clan / 999 FPS Profil + Autostart Task wxr.on1 absichern (Alt-Task bereinigen)
-    $npiExe = "C:\Users\BAZE²\Desktop\LEETED_Setup_v1.33.7.77\tools\NvidiaProfileInspector\nvidiaProfileInspector.exe"
-    $npiNip = "C:\Users\BAZE²\Desktop\LEETED_Setup_v1.33.7.77\tools\NvidiaProfileInspector\leeted-bigclan-cs2.nip"
-    if ((Test-Path $npiExe) -and (Test-Path $npiNip)) {
+    $npiExe = $DkZEnv.NpiExe
+    $npiNip = $DkZEnv.NpiNip
+    if ($npiExe -and $npiNip -and (Test-Path $npiExe) -and (Test-Path $npiNip)) {
         $npiP = Start-Process -FilePath $npiExe -ArgumentList "`"$npiNip`" -silentImport" -Wait -PassThru -NoNewWindow
         if ($npiP -and $npiP.ExitCode -eq 0) {
             Set-ItemProperty -Path "HKCU:\Software\LEETED\Netcode" -Name "NpiApplied" -Value 1 -Type DWord -Force
@@ -541,6 +672,12 @@ if ($isAdmin) {
     Disable-ScheduledTask -TaskName "DEVKiTZ_LEETED_v1_33_7_77_Admin_Boot" -ErrorAction SilentlyContinue | Out-Null
     Unregister-ScheduledTask -TaskName "DEVKiTZ_LEETED_v1_33_7_77_Admin_Boot" -Confirm:$false -ErrorAction SilentlyContinue | Out-Null
     Enable-ScheduledTask -TaskName "DEVKiTZ_LEETED_wxr_on1_Admin_Boot" -ErrorAction SilentlyContinue | Out-Null
+    $bsScript = Join-Path $PSScriptRoot "BOOTSTRAP_LEETED.ps1"
+    if ((Test-Path $bsScript) -and (-not $env:LEETED_IN_RESTORE)) {
+        $env:LEETED_IN_RESTORE = "1"
+        & $bsScript -Silent
+        Remove-Item Env:LEETED_IN_RESTORE -ErrorAction SilentlyContinue
+    }
 }
 Write-ProLog "[6/7] Windows REGS: CPLMouseFix 1:1, BIG Clan NPI, Autostart wxr.on1 (Single-Instance), GameDVR OFF, MMCSS=0, HAGS=2, AFD=$afdWin TCP/TTL=$savedCustomTtl & Ultimate Power aktiv"
 
@@ -557,7 +694,7 @@ if ($RebootNow) {
         $synth.Rate = 1
         $synth.Speak("Pro-Gamer-Zustand aktiviert, 777. Alle CS2 Settings, Registry-Tweaks, Maus eins zu eins und Netzwerk-Parameter sind auf Pro-Niveau gesetzt. Dein Rechner fährt jetzt ordentlich herunter und startet im Pro-Gamer-Zustand neu.")
     } catch {}
-    shutdown.exe /r /f /t 5 /c "DEVKiTZ™ CS2 PRO-GAMER REBOOT — 100% Pro-Niveau (Settings, REGS & Convars) aktiv!"
+    shutdown.exe /r /t 10 /c "LEETED R14 PRO wxr.on1 GAMER-REBOOT — 100% Pro-Niveau (Settings, REGS & Convars) aktiv!"
 } else {
     Write-ProLog "[7/7] CS2 PRO-GAMER ZUSTAND 100% AKTIV & VERIFIZIERT!" "Green"
 }
