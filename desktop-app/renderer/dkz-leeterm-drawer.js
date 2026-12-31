@@ -710,7 +710,7 @@
       if (j.stderr) printLine(j.stderr, 'ltdev-ln-err');
       printLine(`[exit=${j.exitCode} · ${j.elapsedMs}ms]`, j.exitCode === 0 ? 'ltdev-ln-dim' : 'ltdev-ln-err');
     } catch (_) {
-      printLine('× Lokale cmd.exe Bridge (:1337) nicht erreichbar. Starte LEETED Setup v1.33.7.77.exe.', 'ltdev-ln-err');
+      printLine('× Lokale cmd.exe Bridge (:1337) nicht erreichbar. Starte LEETED_wxr.on1.exe.', 'ltdev-ln-err');
     }
   }
 
@@ -721,8 +721,36 @@
     runInternalOrCmd(val);
   });
 
-  printLine('◆ LΞΞ7ΞÐ™ · LEETERM[DEV-CMD] bereit · Verbunden mit LEETED Setup v1.33.7.77.exe & lokaler Windows cmd.exe.', 'ltdev-ln-ok');
+  function setDrawerLang(lang) {
+    const isEn = lang === 'en';
+    const hintSpan = dockHint.querySelector('span');
+    if (hintSpan) {
+      hintSpan.textContent = isEn
+        ? '◆ LΞΞ7ΞÐ™ · [ESC] CMD.EXE · LIVE LOG · TABLET SYNC · DRAG TO OPEN'
+        : '◆ LΞΞ7ΞÐ™ · [ESC] CMD.EXE · LIVE-LOG · TABLET-SYNC · ZIEHEN ZUM OEFFNEN';
+    }
+    const tabCmd = drawer.querySelector('[data-ltdev-tab="cmd"]');
+    const tabLog = drawer.querySelector('[data-ltdev-tab="log"]');
+    const tabSync = drawer.querySelector('[data-ltdev-tab="sync"]');
+    if (tabCmd) tabCmd.textContent = isEn ? '[1] CMD.EXE' : '[1] CMD.EXE';
+    if (tabLog) tabLog.textContent = isEn ? '[2] LIVE LOG' : '[2] LIVE-LOG';
+    if (tabSync) tabSync.textContent = isEn ? '[3] TABLET / QR' : '[3] TABLET / QR';
+    const btnCmd = document.getElementById('ltdevOpenNativeCmd');
+    if (btnCmd) btnCmd.textContent = isEn ? 'CMD.EXE Window →' : 'CMD.EXE Fenster →';
+    if (inputEl) {
+      inputEl.placeholder = isEn
+        ? 'Local cmd.exe command (dir, cd, ipconfig, git status) or: help | status | npi | gamemode cs2 | freq 999 | test'
+        : 'Lokaler cmd.exe Befehl (dir, cd, ipconfig, git status) oder: help | status | npi | gamemode cs2 | freq 999 | test';
+    }
+  }
+
+  window.addEventListener('leeted:lang-changed', (ev) => {
+    if (ev && ev.detail && ev.detail.lang) setDrawerLang(ev.detail.lang);
+  });
+
+  printLine('◆ LΞΞ7ΞÐ™ · LEETERM[DEV-CMD] bereit · Verbunden mit LEETED_wxr.on1.exe & lokaler Windows cmd.exe.', 'ltdev-ln-ok');
   printLine('  [ESC] blendet den unteren Fensterspalt ein/aus · Oberer Balken = Hochziehen · Tippe "help" oder z.B. "dir".', 'ltdev-ln-dim');
+  setDrawerLang(localStorage.getItem('dkz-leeted-lang') || 'de');
   probeBridge();
 
   window.DkZLeetermDrawer = {
@@ -731,6 +759,7 @@
     toggle: () => setOpen(!isOpen, !isOpen),
     switchTab,
     setHeight: applyHeight,
+    setLang: setDrawerLang,
     exec: runInternalOrCmd
   };
 })();

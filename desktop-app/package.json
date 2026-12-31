@@ -1,8 +1,8 @@
 {
   "name": "leeted-wxr-on1",
-  "productName": "LEETED wxr.on1 (v1.33.7.013[beta])",
-  "version": "1.33.7-beta.13",
-  "description": "LEETED R14 PRO wxr.on1 Prototype v1.33.7.013[beta] — Zero-GPU Suite · v1.01.1_18 Tools · In-Suite Handbuch v1.01.1_19 Viewer · LEETED™ | Eine DkZ™ Entwicklung.",
+  "productName": "LEETED wxr.on1 (v1.33.7.014[beta])",
+  "version": "1.33.7-beta.14",
+  "description": "LEETED R14 PRO wxr.on1 Prototype v1.33.7.014[beta] — Single-Instance · Non-Elevated CS2 Launcher · Hardware Guard · GitHub Auto-Update · Live Rate · DE/EN · LEETED™ | Eine DkZ™ Entwicklung.",
   "main": "main.js",
   "author": "DkZ devkitz (777)",
   "license": "UNLICENSED"

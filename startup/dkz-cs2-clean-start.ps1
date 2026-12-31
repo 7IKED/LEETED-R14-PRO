@@ -121,15 +121,17 @@ if (Test-Path $userOptPath) {
         if ($ul -match '\bopt_nvidia_reflex_([012])\b') {
             if ($null -eq $regNetPreset.ReflexMode) { $optReflex = $Matches[1] }
         }
-        if ($ul -match '\bopt_hfr_hdr_1\b') { $optHdr = "3" }
-        if ($ul -match '\bopt_hfr_hdr_0\b') { $optHdr = "-1" }
-        if ($ul -match '\bopt_video_preset_3\b' -and -not $regNetPreset.LockedVideoPreset) { $optVidPreset = "ULTIMATE" }
-        if ($ul -match '\bopt_video_preset_2\b' -and -not $regNetPreset.LockedVideoPreset) { $optVidPreset = "LEETED" }
-        if ($ul -match '\bopt_video_preset_1\b' -and -not $regNetPreset.LockedVideoPreset) { $optVidPreset = "BOOST" }
-        if ($ul -match '\bopt_video_preset_0\b' -and -not $regNetPreset.LockedVideoPreset) { $optVidPreset = "STD" }
-    }
+    if ($ul -match '\bopt_hfr_hdr_1\b') { $optHdr = "3" }
+    if ($ul -match '\bopt_hfr_hdr_0\b') { $optHdr = "-1" }
+    if ($ul -match '\bopt_video_preset_3\b' -and -not $regNetPreset.LockedVideoPreset) { $optVidPreset = "ULTIMATE" }
+    if ($ul -match '\bopt_video_preset_2\b' -and -not $regNetPreset.LockedVideoPreset) { $optVidPreset = "LEETED" }
+    if ($ul -match '\bopt_video_preset_1\b' -and -not $regNetPreset.LockedVideoPreset) { $optVidPreset = "BOOST" }
+    if ($ul -match '\bopt_video_preset_0\b' -and -not $regNetPreset.LockedVideoPreset) { $optVidPreset = "STD" }
+}
 }
 $optSleepTick = "false"
+# LOW (98304) nutzt 0-Tick Raw Wire fuer direktes spuerbares Leitungs-Feedback (kein kuenstlicher 15.6ms Puffer!)
+if ($savedRateVal -le 98304) { $optTick = "0" }
 
 $mconvPath = "C:\Program Files (x86)\Steam\userdata\52645\730\local\cfg\cs2_machine_convars.vcfg"
 if (Test-Path $mconvPath) {
@@ -208,9 +210,24 @@ foreach ($cfName in @("valve.rc", "leeted\R11_final.cfg", "leeted\R13_STATE.cfg"
     }
 }
 
-# 3b. Source 2 -novid Panorama Intro-Video Bypass (intro*.webm -> intro*.webm.bak_leeted)
+# 3b. Source 2 -novid Panorama Intro-Video Bypass & DX11 Schutz (kein versehentliches -vulkan!)
 $regNet = Get-ItemProperty "HKCU:\Software\LEETED\Netcode" -ErrorAction SilentlyContinue
-$curLo = if ($regNet -and $regNet.LockedLaunchOptions) { $regNet.LockedLaunchOptions } else { "-high -nojoy -console -fullscreen -threads 7 -freq 999 +fps_max 999 +exec valve.rc" }
+$curLo = if ($regNet -and $regNet.LockedLaunchOptions) { [string]$regNet.LockedLaunchOptions } else { "-high -nojoy -console -fullscreen -threads 7 -freq 999 +fps_max 999 +exec valve.rc" }
+if (($curLo -match '(?:^|\s)-vulkan(?:\s|$)') -and ($regNet.AllowVulkan -ne 1)) {
+    $curLo = ($curLo -replace '(?:^|\s)-vulkan(?=\s|$)', '' -replace '\s+', ' ').Trim()
+    Set-ItemProperty -Path $leetedReg -Name "LockedLaunchOptions" -Value $curLo -Force -ErrorAction SilentlyContinue
+    Write-Host "[OK] DX11-Schutz: -vulkan automatisch entfernt (300-FPS Schutz)" -ForegroundColor Yellow
+}
+if ($curLo -match '\+engine_low_latency_sleep_after_client_tick\s+1') {
+    $curLo = ($curLo -replace '\+engine_low_latency_sleep_after_client_tick\s+1', '' -replace '\s+', ' ').Trim()
+    Set-ItemProperty -Path $leetedReg -Name "LockedLaunchOptions" -Value $curLo -Force -ErrorAction SilentlyContinue
+}
+$vdfSyncPath = "C:\Program Files (x86)\Steam\userdata\52645\config\localconfig.vdf"
+if ((Test-Path $vdfSyncPath) -and ($curLo -match '\+exec\s+')) {
+    $vdfRaw = Get-Content $vdfSyncPath -Raw -Encoding UTF8
+    $vdfUpd = [regex]::Replace($vdfRaw, '("730"\s*\{[^}]*?"LaunchOptions"\s+")[^"]*(")', "`${1}$curLo`${2}", [System.Text.RegularExpressions.RegexOptions]::Singleline)
+    if ($vdfUpd -ne $vdfRaw) { Write-Utf8NoBom $vdfSyncPath $vdfUpd }
+}
 $panoVidDir = "C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\csgo\panorama\videos"
 if ((Test-Path $panoVidDir) -and ($curLo -match '(?:^|\s)-novid(?:\s|$)')) {
     foreach ($iv in @("intro.webm", "intro720p.webm", "intro-perfectworld.webm", "intro-perfectworld720p.webm")) {
@@ -344,33 +361,55 @@ if ((Test-Path $npiExe) -and (Test-Path $npiNip)) {
     }
 }
 
-# 6. CS2 verifiziert starten (App 730) VOR Explorer-Kill durch Game Mode (verhindert UIPI-Block)
-Write-Host "[...] Starte CS2 verifiziert ueber Steam (AppID 730)..." -ForegroundColor Cyan
-$steamExe = "C:\Program Files (x86)\Steam\steam.exe"
-$steamRunning = [bool](Get-Process -Name "steam" -ErrorAction SilentlyContinue)
-$explorerRunning = [bool](Get-Process -Name "explorer" -ErrorAction SilentlyContinue)
-if (-not $steamRunning) {
-    if ($explorerRunning -and (Test-Path $steamExe)) {
-        Write-Host "[...] Steam laeuft nicht -> starte Steam non-elevated ueber Explorer..." -ForegroundColor Yellow
-        Start-Process explorer.exe -ArgumentList "`"$steamExe`""
-    } elseif (Test-Path $steamExe) {
-        Start-Process $steamExe -ArgumentList "-applaunch 730"
+# 6. CS2 verifiziert non-elevated starten (App 730) via Limited-User Scheduled Task (funktioniert MIT & OHNE explorer.exe!)
+function Invoke-NonElevatedCs2Launch {
+    $steamExe = "C:\Program Files (x86)\Steam\steam.exe"
+    $steamDir = "C:\Program Files (x86)\Steam"
+    $taskName = "DEVKiTZ_LEETED_CS2_UserLaunch"
+    $user = (Get-CimInstance Win32_ComputerSystem -ErrorAction SilentlyContinue).UserName
+    if (-not $user) { $user = [Security.Principal.WindowsIdentity]::GetCurrent().Name }
+
+    $taskOk = $false
+    try {
+        $existing = Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
+        if (-not $existing -or $existing.Principal.RunLevel -ne 'Limited') {
+            $act = New-ScheduledTaskAction -Execute $steamExe -Argument '-applaunch 730' -WorkingDirectory $steamDir
+            $pri = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
+            $set = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances Queue -ExecutionTimeLimit (New-TimeSpan -Seconds 0) -StartWhenAvailable:$false
+            Register-ScheduledTask -TaskName $taskName -Action $act -Principal $pri -Settings $set -Force -ErrorAction Stop | Out-Null
+        }
+        Start-ScheduledTask -TaskName $taskName -ErrorAction Stop
+        $taskOk = $true
+        Write-Host "[OK] Limited-User Task gestartet: $taskName (Steam -applaunch 730, non-elevated)" -ForegroundColor Green
+    } catch {
+        Write-Host "[WARN] Limited-User Task Fallback: $($_.Exception.Message)" -ForegroundColor Yellow
     }
-    for ($sw = 0; $sw -lt 8; $sw++) {
+
+    if (-not $taskOk) {
+        if (Get-Process -Name "explorer" -ErrorAction SilentlyContinue) {
+            Start-Process cmd.exe -ArgumentList '/c', 'start', '', 'steam://rungameid/730' -WindowStyle Hidden
+        } elseif (Test-Path $steamExe) {
+            Start-Process $steamExe -ArgumentList "-applaunch 730"
+        } else {
+            Start-Process "steam://rungameid/730"
+        }
+    }
+    return $taskOk
+}
+
+Write-Host "[...] Starte CS2 verifiziert ueber Steam (AppID 730, non-elevated User-Token)..." -ForegroundColor Cyan
+$steamRunning = [bool](Get-Process -Name "steam" -ErrorAction SilentlyContinue)
+$null = Invoke-NonElevatedCs2Launch
+if (-not $steamRunning) {
+    Write-Host "[...] Steam war aus -> warte bis Steam geladen ist..." -ForegroundColor Yellow
+    for ($sw = 0; $sw -lt 10; $sw++) {
         if (Get-Process -Name "steam" -ErrorAction SilentlyContinue) { break }
         Start-Sleep -Seconds 1
     }
-    Start-Sleep -Milliseconds 1500
-}
-if ($explorerRunning) {
-    Start-Process explorer.exe -ArgumentList "steam://rungameid/730"
-} elseif (Test-Path $steamExe) {
-    Start-Process $steamExe -ArgumentList "-applaunch 730"
-} else {
-    Start-Process "steam://rungameid/730"
+    Start-Sleep -Milliseconds 1800
 }
 if ($GameMode) {
-    Start-Sleep -Milliseconds 2500
+    Start-Sleep -Milliseconds 2200
     $engPath = @(
         "C:\Program Files\leeted\wxr.on1\resources\app\scripts\LEETED_Engine.ps1",
         "C:\DEVKiTZ\01_PROJECTS\LEETED_R14_STAGING\app\scripts\LEETED_Engine.ps1",
@@ -378,18 +417,28 @@ if ($GameMode) {
         "C:\Users\BAZE²\Desktop\LEETED_Setup_v1.33.7.77\resources\app\scripts\LEETED_Engine.ps1"
     ) | Where-Object { Test-Path $_ } | Select-Object -First 1
     if ($engPath) {
+        Write-Host "[...] Aktiviere GAME MODE Isolation & Hardware-Guard (NVIDIA/RAM/CPU)..." -ForegroundColor Cyan
         & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $engPath -Mode gamemode_on
     }
 }
 
-for ($w = 0; $w -lt 15; $w++) {
+$cs2Found = $false
+for ($w = 0; $w -lt 20; $w++) {
     $cs2p = Get-Process -Name "cs2" -ErrorAction SilentlyContinue
     if ($cs2p) {
         $cs2p | ForEach-Object { try { $_.PriorityClass = 'High' } catch {} }
-        Write-Host "[OK] CS2.exe erkannt -> Prozess-Prioritaet auf HIGH geboostet!" -ForegroundColor Green
+        Write-Host "[OK] CS2.exe erkannt (PID $($cs2p[0].Id)) -> Prozess-Prioritaet auf HIGH geboostet!" -ForegroundColor Green
+        $cs2Found = $true
         break
     }
+    if ($w -eq 6 -and (Get-Process -Name "explorer" -ErrorAction SilentlyContinue)) {
+        Write-Host "[...] Fallback Trigger: steam://rungameid/730" -ForegroundColor Yellow
+        Start-Process cmd.exe -ArgumentList '/c', 'start', '', 'steam://rungameid/730' -WindowStyle Hidden
+    }
     Start-Sleep -Seconds 1
+}
+if (-not $cs2Found) {
+    Write-Host "[INFO] Steam verarbeitet den App-730-Start noch im Hintergrund (Task DEVKiTZ_LEETED_CS2_UserLaunch)." -ForegroundColor Yellow
 }
 
 Write-Host "====================================================================" -ForegroundColor Green

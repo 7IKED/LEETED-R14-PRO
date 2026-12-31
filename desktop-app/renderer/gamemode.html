@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>LΞΞ7ΞÐ™ GAME MODE — MODULAR PRO-GAMING SHELL · v1.33.7.013[beta]</title>
+<title>LΞΞ7ΞÐ™ GAME MODE — MODULAR PRO-GAMING SHELL · v1.33.7.014[beta]</title>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="vendor/daisyui/daisyui-leeted.css">
 <link rel="stylesheet" href="vendor/gridstack/dkz-gridstack.css">
@@ -40,7 +40,7 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  padding: clamp(10px, 1.4vw, 18px) clamp(8px, 1.2vw, 14px) 52px;
+  padding: clamp(10px, 1.4vw, 18px) clamp(8px, 1.2vw, 14px) 62px;
   overflow-x: hidden;
   user-select: none;
 }
@@ -437,39 +437,43 @@ input, textarea, select { user-select: text !important; -webkit-user-select: tex
       <div class="gm-emb" id="gmLogoEmb">
         <svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><path d="M32 3 57 17.5v29L32 61 7 46.5v-29z" fill="rgba(var(--acc-rgb),.14)" stroke="var(--accent)" stroke-width="2.2"/><path d="M24 19v26h17" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="square"/><circle cx="41" cy="25" r="5" fill="none" stroke="var(--ok)" stroke-width="1.6"/><path d="M41 17v4M41 29v4M33 25h4M45 25h4" stroke="var(--ok)" stroke-width="1.6"/></svg>
       </div>
-      <div class="badge mono"><span class="dot"></span> LΞΞ7ΞÐ™ GAME MODE · v1.33.7.013[beta] · MODULAR OVERLAY</div>
-      <span class="badge ok-pill mono" id="gmPersistBadge">BOOT-PERSIST AKTIV</span>
+      <div class="badge mono"><span class="dot"></span> LΞΞ7ΞÐ™ GAME MODE · v1.33.7.014[beta] · MODULAR OVERLAY</div>
+      <span class="badge ok-pill mono" id="gmPersistBadge" data-i18n="persistBadge">BOOT-PERSIST AKTIV</span>
       <span class="gm-eyebrow" data-i18n="brandSub">LΞΞ7ΞÐ™ | Eine DkZ™ Entwicklung.</span>
     </div>
     <div class="gm-bar-scroller" id="gmTopScroller">
       <button type="button" class="gm-bar-arrow" data-gm-dir="-1" aria-label="Links scrollen">‹</button>
       <div class="gm-bar-track" id="gmTopTrack">
-        <button type="button" class="btn acc" id="btnGmCsFeatures" data-gm-icon="1" data-tip-title="CS2 FUNKTIONEN" data-tip-desc="Öffnet den modularen Alt/Neu &amp; Subfunktions-Umschalter." style="padding:6px 10px;font-size:10.5px;flex:none;">
-          <svg class="gm-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>
-          <span class="gm-lbl">⚙ CS2 FUNKTIONEN</span>
+        <button type="button" class="btn" id="btnGmRepoSync" data-gm-icon="1" data-tip-title="REPO AUTO-UPDATE" data-tip-desc="Gleicht wxr.on1 mit github.com/7IKED/LEETED-R14-PRO (main) ab (User-CFGs geschützt)." data-tip-title-en="REPO AUTO-UPDATE" data-tip-desc-en="Syncs wxr.on1 with github.com/7IKED/LEETED-R14-PRO (main), protecting user CFGs." style="padding:6px 10px;font-size:10.5px;flex:none;box-shadow:inset 0 0 0 1px var(--ok);color:var(--ok);">
+          <svg class="gm-ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 00-15.5-6.3L3 8m0-5v5h5M3 12a9 9 0 0015.5 6.3L21 16m0 5v-5h-5"/></svg>
+          <span class="gm-lbl" id="gmRepoSyncLbl">REPO SYNC</span>
         </button>
-        <button type="button" class="btn warn" id="btnGridEdit" data-gm-icon="1" data-tip-title="LAYOUT EDIT / LOCK" data-tip-desc="Entsperrt das 12-Spalten Modul-Gerüst zum Verschieben." style="padding:6px 10px;font-size:10.5px;flex:none;">
+        <button type="button" class="btn acc" id="btnGmCsFeatures" data-gm-icon="1" data-tip-title="CS2 FUNKTIONEN" data-tip-desc="Öffnet den modularen Alt/Neu &amp; Subfunktions-Umschalter." data-tip-title-en="CS2 FEATURES" data-tip-desc-en="Opens the modular old/new &amp; subfunction toggle matrix." style="padding:6px 10px;font-size:10.5px;flex:none;">
+          <svg class="gm-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>
+          <span class="gm-lbl" data-i18n="btnCsFeat">⚙ CS2 FUNKTIONEN</span>
+        </button>
+        <button type="button" class="btn warn" id="btnGridEdit" data-gm-icon="1" data-tip-title="LAYOUT EDIT / LOCK" data-tip-desc="Entsperrt das 12-Spalten Modul-Gerüst zum Verschieben." data-tip-title-en="LAYOUT EDIT / LOCK" data-tip-desc-en="Unlocks the 12-col modular layout for rearranging cards." style="padding:6px 10px;font-size:10.5px;flex:none;">
           <svg class="gm-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
           <span class="gm-lbl">LAYOUT · LOCKED</span>
         </button>
-        <button type="button" class="btn" id="btnGridReset" data-gm-icon="1" data-tip-title="LAYOUT RESET" data-tip-desc="Setzt das Modul-Layout auf die Standard-Aufteilung zurück." style="padding:6px 9px;font-size:10.5px;flex:none;">
+        <button type="button" class="btn" id="btnGridReset" data-gm-icon="1" data-tip-title="LAYOUT RESET" data-tip-desc="Setzt das Modul-Layout auf die Standard-Aufteilung zurück." data-tip-title-en="LAYOUT RESET" data-tip-desc-en="Resets modular layout cards to default arrangement." style="padding:6px 9px;font-size:10.5px;flex:none;">
           <svg class="gm-ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8"/><path d="M3 3v5h5"/></svg>
-          <span class="gm-lbl">LAYOUT RESET</span>
+          <span class="gm-lbl" data-i18n="btnLayReset">LAYOUT RESET</span>
         </button>
         <div class="lt-seg" id="gmThemeSeg" style="flex:none">
-          <button type="button" class="on" data-th="dark">Dunkel</button>
-          <button type="button" data-th="light">Hell</button>
+          <button type="button" class="on" data-th="dark" data-i18n="thDark">Dunkel</button>
+          <button type="button" data-th="light" data-i18n="thLight">Hell</button>
           <button type="button" data-th="matrix">Matrix</button>
         </div>
         <div class="lt-seg" id="gmLangSeg" style="flex:none">
           <button type="button" class="on" data-l="de">DE</button>
           <button type="button" data-l="en">EN</button>
         </div>
-        <button type="button" class="btn" id="btnGmSound" data-gm-icon="1" data-tip-title="TON AN/AUS" data-tip-desc="M4A1-S Klick-Synthese umschalten." style="padding:6px 10px;font-size:10.5px;flex:none;">
+        <button type="button" class="btn" id="btnGmSound" data-gm-icon="1" data-tip-title="TON AN/AUS" data-tip-desc="M4A1-S Klick-Synthese umschalten." data-tip-title-en="SFX ON/OFF" data-tip-desc-en="Toggle M4A1-S click audio synthesis." style="padding:6px 10px;font-size:10.5px;flex:none;">
           <svg class="gm-ico" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M16 9a4 4 0 010 6"/></svg>
           <span class="gm-lbl">TON · AN</span>
         </button>
-        <button type="button" class="btn" id="btnOpenDevEsc" data-gm-icon="1" data-tip-title="[ESC] · CMD" data-tip-desc="Öffnet den lokalen LEETERM[DEV-CMD] Entwickler-Drawer." style="padding:6px 10px;font-size:10.5px;flex:none;">
+        <button type="button" class="btn" id="btnOpenDevEsc" data-gm-icon="1" data-tip-title="[ESC] · CMD" data-tip-desc="Öffnet den lokalen LEETERM[DEV-CMD] Entwickler-Drawer." data-tip-title-en="[ESC] · CMD" data-tip-desc-en="Opens the local LEETERM[DEV-CMD] developer console drawer." style="padding:6px 10px;font-size:10.5px;flex:none;">
           <svg class="gm-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>
           <span class="gm-lbl">[ESC] · CMD</span>
         </button>
@@ -488,21 +492,27 @@ input, textarea, select { user-select: text !important; -webkit-user-select: tex
   </div>
 
   <section class="gs-grid" id="gmGrid">
-    <!-- 1. TELEMETRY -->
+    <!-- 1. TELEMETRY & AUTO-GUARD -->
     <article class="gs-item" data-gs-id="gs-telemetry" data-gs-w="12" draggable="false">
       <div class="gs-head">
-        <span class="gs-title"><span class="gs-drag">DRAG</span>// 01 LIVE TELEMETRY &amp; KERNEL STATUS</span>
-        <span class="gs-size-ctrl mono">
-          <button type="button" class="gs-mini" data-gs-delta="-2">-</button>
-          <span class="gs-wlbl">12/12</span>
-          <button type="button" class="gs-mini" data-gs-delta="2">+</button>
+        <span class="gs-title"><span class="gs-drag">DRAG</span><span data-i18n="card01">// 01 LIVE TELEMETRIE, KERNEL &amp; HARDWARE AUTO-GUARD</span></span>
+        <span style="display:inline-flex;align-items:center;gap:6px">
+          <button type="button" class="btn ok" id="btnGmGuardRun" style="padding:3px 9px;font-size:9.5px" data-i18n="btnGuard">AUTO-GUARD PRÜFEN &amp; HEILEN</button>
+          <span class="gs-size-ctrl mono">
+            <button type="button" class="gs-mini" data-gs-delta="-2">-</button>
+            <span class="gs-wlbl">12/12</span>
+            <button type="button" class="gs-mini" data-gs-delta="2">+</button>
+          </span>
         </span>
       </div>
       <div class="status-grid mono">
         <div class="tile"><span data-i18n="tileShell">DESKTOP SHELL</span><b id="gmShellState">WHITELIST BEREIT</b></div>
         <div class="tile"><span data-i18n="tileVideo">VIDEO &amp; NVIDIA</span><b id="gmPresetState">ULTIMATE · REFLEX 2</b></div>
-        <div class="tile"><span data-i18n="tileRate">WINDOWS / CS2 RATE</span><b id="gmRateState">LOW · 98304 (64KB AFD)</b></div>
+        <div class="tile"><span data-i18n="tileRate">WINDOWS / CS2 RATE</span><b id="gmRateState">LOW · 98304 (32KB AFD)</b></div>
         <div class="tile"><span data-i18n="tileFreq">FREQUENZ / KERNEL</span><b id="gmFreqState">999 Hz · 0.5ms SDL</b></div>
+        <div class="tile"><span data-i18n="tileNvGuard">NVIDIA TREIBER &amp; MAX-PERF</span><b id="gmGuardNvState" style="color:var(--info)">PRÜFE...</b></div>
+        <div class="tile"><span data-i18n="tileRamGuard">RAM OFFEN &amp; STANDBY</span><b id="gmGuardRamState" style="color:var(--info)">PRÜFE...</b></div>
+        <div class="tile"><span data-i18n="tileCpuGuard">CPU CORE PARKING</span><b id="gmGuardCpuState" style="color:var(--info)">PRÜFE...</b></div>
       </div>
       <div class="gs-resize" title="Breite ziehen"></div>
     </article>
@@ -510,7 +520,7 @@ input, textarea, select { user-select: text !important; -webkit-user-select: tex
     <!-- 2. WINDOWS / CS2 RATE & GAMEMODE THROTTLE -->
     <article class="gs-item" data-gs-id="gs-rate" data-gs-w="6" draggable="false">
       <div class="gs-head">
-        <span class="gs-title"><span class="gs-drag">DRAG</span>// 02 WINDOWS RATE &amp; GAMEMODE THROTTLE</span>
+        <span class="gs-title"><span class="gs-drag">DRAG</span><span data-i18n="card02">// 02 WINDOWS RATE &amp; GAMEMODE THROTTLE</span></span>
         <span class="gs-size-ctrl mono">
           <button type="button" class="gs-mini" data-gs-delta="-2">-</button>
           <span class="gs-wlbl">6/12</span>
@@ -546,7 +556,7 @@ input, textarea, select { user-select: text !important; -webkit-user-select: tex
     <!-- 3. FREQUENZ / VIDEO / TICK / RAGDOLLS / KONSOLE -->
     <article class="gs-item" data-gs-id="gs-tuning" data-gs-w="6" draggable="false">
       <div class="gs-head">
-        <span class="gs-title"><span class="gs-drag">DRAG</span>// 03 FREQUENZ, VIDEO, TICK &amp; RAGDOLLS</span>
+        <span class="gs-title"><span class="gs-drag">DRAG</span><span data-i18n="card03">// 03 FREQUENZ, VIDEO, TICK &amp; RAGDOLLS</span></span>
         <span class="gs-size-ctrl mono">
           <button type="button" class="gs-mini" data-gs-delta="-2">-</button>
           <span class="gs-wlbl">6/12</span>
@@ -555,7 +565,7 @@ input, textarea, select { user-select: text !important; -webkit-user-select: tex
       </div>
       <div class="sub-stack mono">
         <div class="tune-col">
-          <label>// FREQUENZ-MODUS &amp; NVIDIA / CS2 PRESET</label>
+          <label data-i18n="lblFreqPreset">// FREQUENZ-MODUS &amp; NVIDIA / CS2 PRESET</label>
           <div class="gm-tune-split" style="display:grid;grid-template-columns:1fr 1.35fr;gap:8px;">
             <div class="lt-seg" id="gmFreqSeg" style="width:100%;">
               <button type="button" class="on" data-fq="999" style="flex:1;">999 Hz</button>
@@ -569,25 +579,25 @@ input, textarea, select { user-select: text !important; -webkit-user-select: tex
           </div>
         </div>
         <div class="tune-col">
-          <label>// CS2 EXTRA TICK (0/1/2) &amp; KILL-RAGDOLLS (1/0)</label>
+          <label data-i18n="lblTickRag">// CS2 EXTRA TICK (0/1/2) &amp; KILL-RAGDOLLS (1/0)</label>
           <div class="gm-tune-split" style="display:grid;grid-template-columns:1.25fr 1fr;gap:8px;">
             <div class="lt-seg" id="gmTickSeg" style="width:100%;">
-              <button type="button" data-tk="0" style="flex:1;">0 DIREKT</button>
-              <button type="button" class="on" data-tk="1" style="flex:1;">1 STD</button>
-              <button type="button" data-tk="2" style="flex:1;">2 LOSS</button>
+              <button type="button" data-tk="0" style="flex:1;" data-i18n="tk0">0 DIREKT</button>
+              <button type="button" class="on" data-tk="1" style="flex:1;" data-i18n="tk1">1 STD</button>
+              <button type="button" data-tk="2" style="flex:1;" data-i18n="tk2">2 LOSS</button>
             </div>
             <div class="lt-seg" id="gmRagdollSeg" style="width:100%;">
-              <button type="button" class="on" data-rg="1" style="flex:1;">RAGDOLL 1 EIN</button>
-              <button type="button" data-rg="0" style="flex:1;">0 AUS</button>
+              <button type="button" class="on" data-rg="1" style="flex:1;" data-i18n="rg1">RAGDOLL 1 EIN</button>
+              <button type="button" data-rg="0" style="flex:1;" data-i18n="rg0">0 AUS</button>
             </div>
           </div>
           <div class="gm-winnet-badge" id="gmWinNetBadge">WIN-NET PARALLEL: ThrottlingIdx=10 · AckFreq=1 · NoDelay=1</div>
         </div>
         <div class="tune-col">
-          <label>// CS2 KONSOLE (USER / DEBUG)</label>
+          <label data-i18n="lblConsole">// CS2 KONSOLE (USER / DEBUG)</label>
           <div class="lt-seg" id="gmDebugSeg" style="width:100%;">
-            <button type="button" class="on" data-dbg="0" style="flex:1;">NORMAL (SAUBER)</button>
-            <button type="button" data-dbg="1" style="flex:1;">DEBUG (LOGS)</button>
+            <button type="button" class="on" data-dbg="0" style="flex:1;" data-i18n="dbg0">NORMAL (SAUBER)</button>
+            <button type="button" data-dbg="1" style="flex:1;" data-i18n="dbg1">DEBUG (LOGS)</button>
           </div>
         </div>
       </div>
@@ -597,7 +607,7 @@ input, textarea, select { user-select: text !important; -webkit-user-select: tex
     <!-- 4. SETUP PROFILE MANAGER & REBOOT PERSISTENCE -->
     <article class="gs-item" data-gs-id="gs-profiles" data-gs-w="12" draggable="false">
       <div class="gs-head">
-        <span class="gs-title"><span class="gs-drag">DRAG</span>// 04 SETUP-PROFILE ANLEGEN, NUTZEN &amp; REBOOT-PERSISTENZ</span>
+        <span class="gs-title"><span class="gs-drag">DRAG</span><span data-i18n="card04">// 04 SETUP-PROFILE ANLEGEN, NUTZEN &amp; REBOOT-PERSISTENZ</span></span>
         <span class="gs-size-ctrl mono">
           <button type="button" class="gs-mini" data-gs-delta="-2">-</button>
           <span class="gs-wlbl">12/12</span>
@@ -607,10 +617,10 @@ input, textarea, select { user-select: text !important; -webkit-user-select: tex
       <div class="prof-bar mono">
         <select class="dkz-sel" id="gmProfileSelect" aria-label="Setup-Profil waehlen"></select>
         <input class="dkz-inp" id="gmProfileNameInput" type="text" maxlength="40" placeholder="Profil-Name (z.B. Match Low)" aria-label="Profil-Name">
-        <button type="button" class="btn acc" id="btnGmCreateProfile">+ PROFIL ANLEGEN</button>
-        <button type="button" class="btn ok" id="btnGmApplyProfile">PROFIL NUTZEN</button>
-        <button type="button" class="btn" id="btnGmDeleteProfile">LOESCHEN</button>
-        <button type="button" class="btn warn" id="btnGmResetDefaults">WERKSEINSTELLUNG</button>
+        <button type="button" class="btn acc" id="btnGmCreateProfile" data-i18n="btnProfNew">+ PROFIL ANLEGEN</button>
+        <button type="button" class="btn ok" id="btnGmApplyProfile" data-i18n="btnProfUse">PROFIL NUTZEN</button>
+        <button type="button" class="btn" id="btnGmDeleteProfile" data-i18n="btnProfDel">LOESCHEN</button>
+        <button type="button" class="btn warn" id="btnGmResetDefaults" data-i18n="btnProfReset">WERKSEINSTELLUNG</button>
       </div>
       <div class="gs-resize" title="Breite ziehen"></div>
     </article>
@@ -618,7 +628,7 @@ input, textarea, select { user-select: text !important; -webkit-user-select: tex
     <!-- 5. PRO TOOLS -->
     <article class="gs-item" data-gs-id="gs-tools" data-gs-w="7" draggable="false">
       <div class="gs-head">
-        <span class="gs-title"><span class="gs-drag">DRAG</span>// 05 PRO TOOLS &amp; MATCH LAUNCHER</span>
+        <span class="gs-title"><span class="gs-drag">DRAG</span><span data-i18n="card05">// 05 PRO TOOLS &amp; MATCH LAUNCHER</span></span>
         <span class="gs-size-ctrl mono">
           <button type="button" class="gs-mini" data-gs-delta="-1">-</button>
           <span class="gs-wlbl">7/12</span>
@@ -632,11 +642,11 @@ input, textarea, select { user-select: text !important; -webkit-user-select: tex
         <button type="button" class="btn" id="btnGmDiscord">Discord PiP</button>
         <button type="button" class="btn" id="btnGmTs3">TeamSpeak 3</button>
         <button type="button" class="btn" id="btnGmPicker">CS2 Server Picker</button>
-        <button type="button" class="btn" id="btnGmTaktik">Taktik-Board</button>
+        <button type="button" class="btn" id="btnGmTaktik" data-i18n="btnTaktik">Taktik-Board</button>
         <button type="button" class="btn ok" id="btnGmNotes">Notes (F2)</button>
-        <button type="button" class="btn" id="btnGmWeb">Landingpage (:1337)</button>
-        <button type="button" class="btn" id="btnGmHandbook">Handbuch (_19)</button>
-        <button type="button" class="btn" id="btnGmMinimize">Minimieren</button>
+        <button type="button" class="btn" id="btnGmWeb" data-i18n="btnLanding">Landingpage (:1337)</button>
+        <button type="button" class="btn" id="btnGmHandbook" data-i18n="btnHandbook">Handbuch (_19)</button>
+        <button type="button" class="btn" id="btnGmMinimize" data-i18n="btnMin">Minimieren</button>
       </div>
       <div class="gs-resize" title="Breite ziehen"></div>
     </article>
@@ -644,7 +654,7 @@ input, textarea, select { user-select: text !important; -webkit-user-select: tex
     <!-- 6. GAMEMODE ISOLATION -->
     <article class="gs-item" data-gs-id="gs-isolation" data-gs-w="5" draggable="false">
       <div class="gs-head">
-        <span class="gs-title"><span class="gs-drag">DRAG</span>// 06 SHELL ISOLATION</span>
+        <span class="gs-title"><span class="gs-drag">DRAG</span><span data-i18n="card06">// 06 SHELL ISOLATION</span></span>
         <span class="gs-size-ctrl mono">
           <button type="button" class="gs-mini" data-gs-delta="-1">-</button>
           <span class="gs-wlbl">5/12</span>
@@ -665,7 +675,7 @@ input, textarea, select { user-select: text !important; -webkit-user-select: tex
     <!-- 7. GAME-FEELING BACKUP & RESTORE -->
     <article class="gs-item" data-gs-id="gs-backup" data-gs-w="12" draggable="false">
       <div class="gs-head">
-        <span class="gs-title"><span class="gs-drag">DRAG</span>// 07 GAME-FEELING BACKUP · DOKUMENTE\LEETED_BACKUPS</span>
+        <span class="gs-title"><span class="gs-drag">DRAG</span><span data-i18n="card07">// 07 GAME-FEELING BACKUP · DOKUMENTE\LEETED_BACKUPS</span></span>
         <span class="gs-size-ctrl mono">
           <button type="button" class="gs-mini" data-gs-delta="-2">-</button>
           <span class="gs-wlbl">12/12</span>
@@ -673,21 +683,21 @@ input, textarea, select { user-select: text !important; -webkit-user-select: tex
         </span>
       </div>
       <div class="gm-bk-meta mono">
-        <span>⛨ PFAD: <b style="color:var(--ok)">C:\Users\BAZE²\Documents\LEETED_BACKUPS</b></span>
-        <span>SNAPSHOTS: <b id="gmBkCount" style="color:var(--accent-ink)">--</b> · LETZTES: <b id="gmBkLast" style="color:var(--fg-1)">Bereit</b></span>
+        <span>⛨ <span data-i18n="lblBkPath">PFAD:</span> <b style="color:var(--ok)">C:\Users\BAZE²\Documents\LEETED_BACKUPS</b></span>
+        <span><span data-i18n="lblBkSnaps">SNAPSHOTS:</span> <b id="gmBkCount" style="color:var(--accent-ink)">--</b> · <span data-i18n="lblBkLast">LETZTES:</span> <b id="gmBkLast" style="color:var(--fg-1)">Bereit</b></span>
       </div>
       <div class="gm-bk-actions">
         <button type="button" class="btn" data-gmbk="Netcode">[2] Netcode</button>
-        <button type="button" class="btn" data-gmbk="Mouse">[3] Maus</button>
+        <button type="button" class="btn" data-gmbk="Mouse" data-i18n="bkMouse">[3] Maus</button>
         <button type="button" class="btn" data-gmbk="GameFeeling">[4] Game-Feeling</button>
-        <button type="button" class="btn acc" data-gmbk="fast">[5] Schnell-Komplett (inkl. CS2)</button>
-        <button type="button" class="btn warn" data-gmbk="Registry">[1] Voll-Registry</button>
+        <button type="button" class="btn acc" data-gmbk="fast" data-i18n="bkFast">[5] Schnell-Komplett (inkl. CS2)</button>
+        <button type="button" class="btn warn" data-gmbk="Registry" data-i18n="bkReg">[1] Voll-Registry</button>
         <button type="button" class="btn ok" data-gmbk="gen_restore">[7] RESTORE_ALL.bat</button>
-        <button type="button" class="btn" data-gmbk="open_dir">Ordner oeffnen</button>
+        <button type="button" class="btn" data-gmbk="open_dir" data-i18n="bkOpen">Ordner oeffnen</button>
       </div>
       <div class="gm-bk-fixrow">
         <input type="text" class="dkz-inp" id="gmBkFixName" maxlength="36" value="LEETED_Linear_Current" placeholder="MouseFix Name" aria-label="MouseFix Name">
-        <button type="button" class="btn ok" id="btnGmBkMouseFix">[6] Eigenen MouseFix erstellen</button>
+        <button type="button" class="btn ok" id="btnGmBkMouseFix" data-i18n="bkMouseFix">[6] Eigenen MouseFix erstellen</button>
       </div>
       <div class="gs-resize" title="Breite ziehen"></div>
     </article>
@@ -695,7 +705,7 @@ input, textarea, select { user-select: text !important; -webkit-user-select: tex
 
   <div class="log-strip mono">
     <span id="gmLog">Status: Bereit · Einstellungen bleiben bei Neustart aktiv (Reset nur manuell) · [ESC] = LEETERM CMD.</span>
-    <span>LΞΞ7ΞÐ™ R14 PRO · v1.33.7.013[beta]</span>
+    <span>LΞΞ7ΞÐ™ R14 PRO · v1.33.7.014[beta]</span>
   </div>
 </main>
 
@@ -709,7 +719,7 @@ input, textarea, select { user-select: text !important; -webkit-user-select: tex
   const isElectronOverlay = Boolean(window.leeted && window.leeted.gameMode);
   const PROFILES_LS_KEY = 'leeted_setup_profiles_v1';
   const GRID_LS_KEY = 'leeted_gm_gridstack_v1';
-  const AFD_MAP = { LOW: '64KB AFD', MID: '128KB AFD', HIGH: '256KB AFD', LAN: '512KB AFD' };
+  const AFD_MAP = { LOW: '32KB AFD', MID: '128KB AFD', HIGH: '256KB AFD', LAN: '512KB AFD' };
   const RATE_VAL_MAP = { LOW: 98304, MID: 393216, HIGH: 524288, LAN: 786432 };
   const DEFAULT_PROFILES = [
     { id: 'PRO_STD', name: 'PRO STANDARD (MID · 999 Hz)', builtin: true, settings: { ratePreset: 'MID', gameModeRatePreset: 'LOW', gameModeAutoThrottle: true, targetFreq: 999, videoPreset: 'ULTIMATE', debugMode: 0 } },
@@ -743,13 +753,21 @@ input, textarea, select { user-select: text !important; -webkit-user-select: tex
 
   const logEl = document.getElementById('gmLog');
 
-  function setTheme(th) {
+  let lastGuard = null;
+  let lastAutoUpd = null;
+  let gmLang = localStorage.getItem('dkz-leeted-lang') || localStorage.getItem('leeterm_lang') || 'de';
+
+  function setTheme(th, fromSync = false) {
     const valid = ['dark', 'light', 'matrix'].includes(th) ? th : 'dark';
     document.documentElement.setAttribute('data-theme', valid);
     localStorage.setItem('leeterm_theme', valid);
+    localStorage.setItem('dkz-leeted-theme', valid);
     document.querySelectorAll('#gmThemeSeg button').forEach((b) => b.classList.toggle('on', b.getAttribute('data-th') === valid));
+    if (!fromSync && window.leeted && window.leeted.syncUIState) {
+      window.leeted.syncUIState({ theme: valid, lang: gmLang });
+    }
   }
-  setTheme(localStorage.getItem('leeterm_theme') || 'dark');
+  setTheme(localStorage.getItem('dkz-leeted-theme') || localStorage.getItem('leeterm_theme') || 'dark', true);
   document.querySelectorAll('#gmThemeSeg button').forEach((b) => b.addEventListener('click', () => setTheme(b.getAttribute('data-th'))));
 
   document.getElementById('btnOpenDevEsc').addEventListener('click', () => {
@@ -807,9 +825,11 @@ input, textarea, select { user-select: text !important; -webkit-user-select: tex
 
     document.getElementById('gmFreqState').textContent = `${fq} Hz · TICK ${tk} · RAG ${rg}`;
     document.getElementById('gmPresetState').textContent = `${vp} · REFLEX ${curSettings.reflexMode ?? 2}`;
-    document.getElementById('gmRateState').textContent = `${rt} · ${rtVal} (${AFD_MAP[rt] || '64KB'})`;
+    document.getElementById('gmRateState').textContent = `${rt} · ${rtVal} (${AFD_MAP[rt] || '32KB'})`;
     if (typeof curSettings.gameModeActive === 'boolean') {
-      document.getElementById('gmShellState').textContent = curSettings.gameModeActive ? 'EXPLORER BEENDET' : 'WHITELIST BEREIT';
+      document.getElementById('gmShellState').textContent = curSettings.gameModeActive
+        ? (gmLang === 'en' ? 'EXPLORER STOPPED' : 'EXPLORER BEENDET')
+        : (gmLang === 'en' ? 'WHITELIST READY' : 'WHITELIST BEREIT');
     }
     document.querySelectorAll('#gmFreqSeg button').forEach((b) => b.classList.toggle('on', Number(b.getAttribute('data-fq')) === fq));
     document.querySelectorAll('#gmPresetSeg button').forEach((b) => b.classList.toggle('on', b.getAttribute('data-vp') === vp));
@@ -822,7 +842,9 @@ input, textarea, select { user-select: text !important; -webkit-user-select: tex
     if (wn) wn.textContent = getWinNetLabelForTick(tk);
 
     const autoBtn = document.getElementById('btnGmAutoThrottle');
-    autoBtn.textContent = gmAuto ? `AUTO-DROSSEL: AN (${gmRt})` : 'AUTO-DROSSEL: AUS';
+    autoBtn.textContent = gmAuto
+      ? (gmLang === 'en' ? `AUTO-THROTTLE: ON (${gmRt})` : `AUTO-DROSSEL: AN (${gmRt})`)
+      : (gmLang === 'en' ? 'AUTO-THROTTLE: OFF' : 'AUTO-DROSSEL: AUS');
     autoBtn.classList.toggle('on-toggle', gmAuto);
 
     const sel = document.getElementById('gmProfileSelect');
@@ -1253,8 +1275,7 @@ input, textarea, select { user-select: text !important; -webkit-user-select: tex
     }
   });
 
-  // DkZ_LEETED v4.0 Language (DE / EN) & M4A1-S Click Audio + Animated CS2 Pro-Gaming Canvas
-  let gmLang = localStorage.getItem('dkz-leeted-lang') || 'de';
+  // DkZ_LEETED v4.0 Language (DE / EN), Guard, Repo-Sync & M4A1-S Click Audio + Animated CS2 Pro-Gaming Canvas
   let gmSoundOn = localStorage.getItem('leeted-snd') !== '0';
   let gmAc = null;
   function gmSfxClick() {
@@ -1277,36 +1298,193 @@ input, textarea, select { user-select: text !important; -webkit-user-select: tex
 
   const GM_I18N = {
     de: {
+      persistBadge: 'BOOT-PERSIST AKTIV',
       brandSub: 'LΞΞ7ΞÐ™ | Eine DkZ™ Entwicklung.',
+      btnCsFeat: '⚙ CS2 FUNKTIONEN',
+      btnLayReset: 'LAYOUT RESET',
+      thDark: 'Dunkel', thLight: 'Hell',
       h1Title: 'LΞΞ7ΞÐ™ MODULAR PRO-GAMING OVERLAY',
       leadHtml: 'Modulares 12-Spalten Layout-Geruest fuer CS2 R14 PRO: Explorer &amp; Bloat-Isolation, live einstellbare Windows-AFD/CS2 Rate (inkl. GameMode <code>LOW 98304</code> Drosselung), benannte Setup-Profile und dauerhafte Reboot-Persistenz ohne unerwarteten Reset. Druecke <b>[ESC]</b> fuer <b>LEETERM[DEV-CMD]</b>.',
+      card01: '// 01 LIVE TELEMETRIE, KERNEL & HARDWARE AUTO-GUARD',
+      card02: '// 02 WINDOWS RATE & GAMEMODE THROTTLE',
+      card03: '// 03 FREQUENZ, VIDEO, TICK & RAGDOLLS',
+      card04: '// 04 SETUP-PROFILE ANLEGEN, NUTZEN & REBOOT-PERSISTENZ',
+      card05: '// 05 PRO TOOLS & MATCH LAUNCHER',
+      card06: '// 06 SHELL ISOLATION',
+      card07: '// 07 GAME-FEELING BACKUP · DOKUMENTE\\LEETED_BACKUPS',
+      btnGuard: 'AUTO-GUARD PRÜFEN & HEILEN',
       tileShell: 'DESKTOP SHELL', tileVideo: 'VIDEO & NVIDIA', tileRate: 'WINDOWS / CS2 RATE', tileFreq: 'FREQUENZ / KERNEL',
+      tileNvGuard: 'NVIDIA TREIBER & MAX-PERF', tileRamGuard: 'RAM OFFEN & STANDBY', tileCpuGuard: 'CPU CORE PARKING',
       lblLiveRate: '// AKTIVE WINDOWS AFD & CS2 RATE (REBOOT-PERSISTENT)',
       lblGmRate: '// ZIEL-RATE BEI GAMEMODE-START (AUF LOW DROSSELBAR)',
+      lblFreqPreset: '// FREQUENZ-MODUS & NVIDIA / CS2 PRESET',
+      lblTickRag: '// CS2 EXTRA TICK (0/1/2) & KILL-RAGDOLLS (1/0)',
+      tk0: '0 DIREKT', tk1: '1 STD', tk2: '2 LOSS',
+      rg1: 'RAGDOLL 1 EIN', rg0: '0 AUS',
+      lblConsole: '// CS2 KONSOLE (USER / DEBUG)',
+      dbg0: 'NORMAL (SAUBER)', dbg1: 'DEBUG (LOGS)',
+      btnProfNew: '+ PROFIL ANLEGEN', btnProfUse: 'PROFIL NUTZEN', btnProfDel: 'LOESCHEN', btnProfReset: 'WERKSEINSTELLUNG',
+      btnTaktik: 'Taktik-Board', btnLanding: 'Landingpage (:1337)', btnHandbook: 'Handbuch (_19)', btnMin: 'Minimieren',
       btnStart: 'GAME MODE ISOLATION AKTIVIEREN', btnExit: 'GAME MODE BEENDEN & EXPLORER STARTEN',
+      lblBkPath: 'PFAD:', lblBkSnaps: 'SNAPSHOTS:', lblBkLast: 'LETZTES:',
+      bkMouse: '[3] Maus', bkFast: '[5] Schnell-Komplett (inkl. CS2)', bkReg: '[1] Voll-Registry',
+      bkOpen: 'Ordner oeffnen', bkMouseFix: '[6] Eigenen MouseFix erstellen',
       sndOn: 'TON · AN', sndOff: 'TON · AUS'
     },
     en: {
+      persistBadge: 'BOOT-PERSIST ACTIVE',
       brandSub: 'LΞΞ7ΞÐ™ | Engineered by DkZ™.',
+      btnCsFeat: '⚙ CS2 FEATURES',
+      btnLayReset: 'LAYOUT RESET',
+      thDark: 'Dark', thLight: 'Light',
       h1Title: 'LΞΞ7ΞÐ™ MODULAR PRO-GAMING OVERLAY',
       leadHtml: 'Modular 12-col layout shell for CS2 R14 PRO: Explorer &amp; bloat isolation, live Windows AFD &amp; CS2 rate throttle (incl. GameMode <code>LOW 98304</code>), named setup profiles, and persistent reboot storage without forced reset. Press <b>[ESC]</b> for <b>LEETERM[DEV-CMD]</b>.',
+      card01: '// 01 LIVE TELEMETRY, KERNEL & HARDWARE AUTO-GUARD',
+      card02: '// 02 WINDOWS RATE & GAMEMODE THROTTLE',
+      card03: '// 03 FREQUENCY, VIDEO, TICK & RAGDOLLS',
+      card04: '// 04 SETUP PROFILES, APPLY & REBOOT PERSISTENCE',
+      card05: '// 05 PRO TOOLS & MATCH LAUNCHER',
+      card06: '// 06 SHELL ISOLATION',
+      card07: '// 07 GAME-FEELING BACKUP · DOCUMENTS\\LEETED_BACKUPS',
+      btnGuard: 'CHECK & HEAL AUTO-GUARD',
       tileShell: 'DESKTOP SHELL', tileVideo: 'VIDEO & NVIDIA', tileRate: 'WINDOWS / CS2 RATE', tileFreq: 'FREQUENCY / KERNEL',
+      tileNvGuard: 'NVIDIA DRIVER & MAX-PERF', tileRamGuard: 'FREE RAM & STANDBY', tileCpuGuard: 'CPU CORE PARKING',
       lblLiveRate: '// ACTIVE WINDOWS AFD & CS2 RATE (REBOOT-PERSISTENT)',
       lblGmRate: '// GAMEMODE TARGET RATE (THROTTLE TO LOW)',
+      lblFreqPreset: '// FREQUENCY MODE & NVIDIA / CS2 PRESET',
+      lblTickRag: '// CS2 EXTRA TICK (0/1/2) & KILL RAGDOLLS (1/0)',
+      tk0: '0 DIRECT', tk1: '1 STD', tk2: '2 LOSS',
+      rg1: 'RAGDOLL 1 ON', rg0: '0 OFF',
+      lblConsole: '// CS2 CONSOLE (USER / DEBUG)',
+      dbg0: 'NORMAL (CLEAN)', dbg1: 'DEBUG (LOGS)',
+      btnProfNew: '+ CREATE PROFILE', btnProfUse: 'APPLY PROFILE', btnProfDel: 'DELETE', btnProfReset: 'FACTORY RESET',
+      btnTaktik: 'Tactical Board', btnLanding: 'Landing Page (:1337)', btnHandbook: 'Manual (_19)', btnMin: 'Minimize',
       btnStart: 'ACTIVATE GAME MODE ISOLATION', btnExit: 'EXIT GAME MODE & RESTART EXPLORER',
+      lblBkPath: 'PATH:', lblBkSnaps: 'SNAPSHOTS:', lblBkLast: 'LATEST:',
+      bkMouse: '[3] Mouse', bkFast: '[5] Quick Full (incl. CS2)', bkReg: '[1] Full Registry',
+      bkOpen: 'Open Folder', bkMouseFix: '[6] Build Custom MouseFix',
       sndOn: 'SFX · ON', sndOff: 'SFX · OFF'
     }
   };
 
-  function applyGmLang(lang) {
+  function renderGuardTiles(g) {
+    if (!g) return;
+    lastGuard = g;
+    const nvEl = document.getElementById('gmGuardNvState');
+    const ramEl = document.getElementById('gmGuardRamState');
+    const cpuEl = document.getElementById('gmGuardCpuState');
+    if (nvEl) {
+      nvEl.textContent = g.nvidiaOk
+        ? `OK · ${g.driverVersion || 'NV'} · ${g.pstate || 'MAX'}`
+        : `HEAL · ${g.driverVersion || 'NV'} · ${g.pstate || 'CHECK'}`;
+      nvEl.style.color = g.nvidiaOk ? 'var(--ok)' : 'var(--warn)';
+    }
+    if (ramEl) {
+      const freeWord = gmLang === 'en' ? 'FREE' : 'FREI';
+      ramEl.textContent = `${g.ramFreeGb ?? '--'}/${g.ramTotalGb ?? '--'} GB ${freeWord} · SB ${g.standbyMb ?? '--'}MB`;
+      ramEl.style.color = 'var(--ok)';
+    }
+    if (cpuEl) {
+      const parkedPct = Math.max(0, 100 - Number(g.cpMinCoresPct ?? 0));
+      cpuEl.textContent = g.cpuUnparkedOk
+        ? (gmLang === 'en' ? '0% PARKED · 100% AC/DC' : '0% PARKING · 100% AC/DC')
+        : `PARKING ${parkedPct}%`;
+      cpuEl.style.color = g.cpuUnparkedOk ? 'var(--ok)' : 'var(--warn)';
+    }
+  }
+
+  async function runGmGuard(heal = false) {
+    const btn = document.getElementById('btnGmGuardRun');
+    if (heal && btn) btn.disabled = true;
+    try {
+      const r = await fetch(`${API_BASE}/api/gamemode-guard`, { method: heal ? 'POST' : 'GET', cache: 'no-store' });
+      const j = await r.json();
+      if (j && j.ok) {
+        renderGuardTiles(j);
+        if (heal && j.text) logEl.textContent = j.text;
+      }
+    } catch (_) {}
+    if (heal && btn) btn.disabled = false;
+  }
+
+  function renderRepoSyncBtn(u) {
+    if (!u) return;
+    lastAutoUpd = u;
+    const lbl = document.getElementById('gmRepoSyncLbl');
+    const btn = document.getElementById('btnGmRepoSync');
+    if (!lbl) return;
+    const n = Number(u.changedCount || 0);
+    if (Array.isArray(u.updated) && u.updated.length) {
+      lbl.textContent = `REPO · +${u.updated.length} UPD`;
+      if (btn) btn.style.color = 'var(--ok)';
+    } else if (u.deferred) {
+      lbl.textContent = gmLang === 'en' ? 'REPO · CS2 WAIT' : 'REPO · CS2 WARTET';
+    } else if (u.inSync && n === 0) {
+      lbl.textContent = 'REPO · SYNC ✓';
+      if (btn) btn.style.color = 'var(--ok)';
+    } else if (n > 0) {
+      lbl.textContent = `REPO · UPDATE (${n})`;
+      if (btn) btn.style.color = 'var(--warn)';
+    } else {
+      lbl.textContent = 'REPO SYNC';
+    }
+  }
+
+  async function runGmRepoSync(doSync = false) {
+    const lbl = document.getElementById('gmRepoSyncLbl');
+    if (!doSync) {
+      try {
+        const r = await fetch(`${API_BASE}/api/autoupdate`, { cache: 'no-store' });
+        const j = await r.json();
+        if (j && j.ok) renderRepoSyncBtn(j);
+      } catch (_) {}
+      return;
+    }
+    if (lbl) lbl.textContent = 'SYNCING...';
+    try {
+      const r = await fetch(`${API_BASE}/api/autoupdate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'sync' })
+      });
+      const j = await r.json();
+      if (j && j.ok) {
+        renderRepoSyncBtn(j);
+        if (j.deferred) {
+          logEl.textContent = gmLang === 'en' ? 'Repo Sync deferred while CS2 is running.' : 'Repo-Sync pausiert solange CS2 läuft.';
+        } else if (Array.isArray(j.updated) && j.updated.length) {
+          logEl.textContent = gmLang === 'en'
+            ? `Repo updated: ${j.updated.length} file(s) synced (${String(j.lastRemoteSha || '').slice(0, 7)}).`
+            : `Repo aktualisiert: ${j.updated.length} Datei(en) synchronisiert (${String(j.lastRemoteSha || '').slice(0, 7)}).`;
+        } else {
+          logEl.textContent = gmLang === 'en'
+            ? `Repo already in sync (${String(j.lastRemoteSha || '').slice(0, 7)}).`
+            : `Repo bereits aktuell (${String(j.lastRemoteSha || '').slice(0, 7)}).`;
+        }
+      } else if (lbl) {
+        lbl.textContent = 'REPO · ERR';
+        logEl.textContent = `Repo-Sync: ${(j && j.error) || 'Netzwerkfehler'}`;
+      }
+    } catch (_) {
+      if (lbl) lbl.textContent = 'REPO SYNC';
+    }
+  }
+
+  function applyGmLang(lang, fromSync = false) {
     gmLang = lang === 'en' ? 'en' : 'de';
     localStorage.setItem('dkz-leeted-lang', gmLang);
+    localStorage.setItem('leeterm_lang', gmLang);
     const d = GM_I18N[gmLang];
     document.querySelectorAll('[data-i18n]').forEach((el) => {
       const k = el.getAttribute('data-i18n');
       if (k === 'leadHtml') el.innerHTML = d.leadHtml;
       else if (d[k]) el.textContent = d[k];
     });
+    const profInp = document.getElementById('gmProfileNameInput');
+    if (profInp) profInp.placeholder = gmLang === 'en' ? 'Profile name (e.g. Match Low)' : 'Profil-Name (z.B. Match Low)';
+    const editBtn = document.getElementById('btnGridEdit');
+    const editLbl = editBtn && editBtn.querySelector('.gm-lbl');
+    if (editLbl && gridEl) editLbl.textContent = gridEl.classList.contains('is-edit') ? 'LAYOUT · EDIT ON' : 'LAYOUT · LOCKED';
     document.getElementById('btnStartGameMode').textContent = d.btnStart;
     document.getElementById('btnExitGameMode').textContent = d.btnExit;
     const sndEl = document.getElementById('btnGmSound');
@@ -1314,7 +1492,18 @@ input, textarea, select { user-select: text !important; -webkit-user-select: tex
     if (sndLbl) sndLbl.textContent = gmSoundOn ? d.sndOn : d.sndOff;
     else if (sndEl) sndEl.textContent = gmSoundOn ? d.sndOn : d.sndOff;
     document.querySelectorAll('#gmLangSeg button').forEach((b) => b.classList.toggle('on', b.getAttribute('data-l') === gmLang));
+    syncSettingsUI(curSettings);
+    if (lastGuard) renderGuardTiles(lastGuard);
+    if (lastAutoUpd) renderRepoSyncBtn(lastAutoUpd);
+    if (window.DkZFeatureToggles && window.DkZFeatureToggles.setLang) window.DkZFeatureToggles.setLang(gmLang);
+    if (window.DkZLeetermDrawer && window.DkZLeetermDrawer.setLang) window.DkZLeetermDrawer.setLang(gmLang);
+    window.dispatchEvent(new CustomEvent('leeted:lang-changed', { detail: { lang: gmLang } }));
+    if (!fromSync && window.leeted && window.leeted.syncUIState) {
+      window.leeted.syncUIState({ theme: document.documentElement.getAttribute('data-theme') || 'dark', lang: gmLang });
+    }
   }
+  document.getElementById('btnGmGuardRun').addEventListener('click', () => runGmGuard(true));
+  document.getElementById('btnGmRepoSync').addEventListener('click', () => runGmRepoSync(true));
   document.querySelectorAll('#gmLangSeg button').forEach((b) => b.addEventListener('click', () => { gmSfxClick(); applyGmLang(b.getAttribute('data-l')); }));
   document.getElementById('btnGmSound').addEventListener('click', () => {
     gmSoundOn = !gmSoundOn;
@@ -1323,7 +1512,28 @@ input, textarea, select { user-select: text !important; -webkit-user-select: tex
     gmSfxClick();
   });
   document.querySelectorAll('.btn, .lt-seg button').forEach((el) => el.addEventListener('click', gmSfxClick));
-  applyGmLang(gmLang);
+  applyGmLang(gmLang, true);
+
+  if (window.leeted && window.leeted.onEngine) {
+    window.leeted.onEngine((msg) => {
+      if (!msg) return;
+      if (msg.type === 'ui_sync') {
+        if (msg.theme) setTheme(msg.theme, true);
+        if (msg.lang) applyGmLang(msg.lang, true);
+      } else if (msg.type === 'gamemode_guard') {
+        renderGuardTiles(msg);
+        if (msg.text) logEl.textContent = msg.text;
+      } else if (msg.type === 'autoupdate') {
+        renderRepoSyncBtn(msg);
+        if (Array.isArray(msg.updated) && msg.updated.length) {
+          logEl.textContent = `Auto-Update: ${msg.updated.length} Datei(en) aktualisiert (${String(msg.lastRemoteSha || '').slice(0, 7)}).`;
+        }
+      } else if (msg.type === 'raw' || msg.type === 'log' || msg.type === 'started' || msg.type === 'done') {
+        const txt = msg.text || msg.line || msg.message || (msg.type === 'done' ? `Fertig: ${msg.mode || 'OK'}` : '');
+        if (txt) logEl.textContent = txt;
+      }
+    });
+  }
 
   // Animierter CS2 Pro-Gaming Radar- & Vektor-Canvas
   (() => {
@@ -1380,6 +1590,8 @@ input, textarea, select { user-select: text !important; -webkit-user-select: tex
 
   loadStatus();
   refreshGmBackups();
+  runGmGuard(false);
+  runGmRepoSync(false);
 
   // v1.33.7.009: 4-Stage Progressive Fluid Topbar (1-row, Resolution-/DPI-unabhaengig)
   (() => {
@@ -1436,7 +1648,9 @@ input, textarea, select { user-select: text !important; -webkit-user-select: tex
     }, { passive: false });
     track.querySelectorAll('[data-tip-title]').forEach((el) => {
       const show = () => {
-        tip.innerHTML = `<b>${gmEsc(el.getAttribute('data-tip-title'))}</b>${gmEsc(el.getAttribute('data-tip-desc'))}`;
+        const t = gmLang === 'en' ? (el.getAttribute('data-tip-title-en') || el.getAttribute('data-tip-title')) : el.getAttribute('data-tip-title');
+        const desc = gmLang === 'en' ? (el.getAttribute('data-tip-desc-en') || el.getAttribute('data-tip-desc')) : el.getAttribute('data-tip-desc');
+        tip.innerHTML = `<b>${gmEsc(t)}</b>${gmEsc(desc)}`;
         tip.style.display = 'block';
         const r = el.getBoundingClientRect();
         const tr = tip.getBoundingClientRect();

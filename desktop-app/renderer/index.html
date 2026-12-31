@@ -2,7 +2,7 @@
 <html lang="de" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<title>LEETED Setup v1.33.7.013[beta] — LEETED™ | Eine DkZ™ Entwicklung.</title>
+<title>LEETED Setup v1.33.7.014[beta] — LEETED™ | Eine DkZ™ Entwicklung.</title>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="components/bundle.css">
 <link rel="stylesheet" href="vendor/daisyui/daisyui-leeted.css">
@@ -728,47 +728,51 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
     <div class="lt-emb" id="logoEmb"></div>
     <span class="lt-word">LΞΞ7<b>ΞÐ™</b></span>
   </div>
-  <span class="ver-tag" id="hdrVerTag" data-ver-full="v1.33.7.013[beta] · R14-GOLD-2026-12-12" data-ver-mid="v013 · R14" data-ver-short="v013">v1.33.7.013[beta] · R14-GOLD-2026-12-12</span>
-  <span class="lt-amp ok" id="wdAmpel" data-tip-title="MOUSE 1:1 KERNEL WATCHDOG" data-tip-desc="SPI=[0,0,0] Kernel-Lock überwacht die Mausbeschleunigung live."><i class="lt-led"></i><span data-i18n="wdActive">MOUSE 1:1 KERNEL WATCHDOG · SPI=[0,0,0]</span></span>
+  <span class="ver-tag" id="hdrVerTag" data-ver-full="v1.33.7.014[beta] · R14-GOLD-2026-12-12" data-ver-mid="v014 · R14" data-ver-short="v014">v1.33.7.014[beta] · R14-GOLD-2026-12-12</span>
+  <span class="lt-amp ok" id="wdAmpel" data-tip-title="MOUSE 1:1 KERNEL WATCHDOG" data-tip-desc="SPI=[0,0,0] Kernel-Lock überwacht die Mausbeschleunigung live." data-tip-title-en="MOUSE 1:1 KERNEL WATCHDOG" data-tip-desc-en="SPI=[0,0,0] kernel lock monitors mouse acceleration live."><i class="lt-led"></i><span data-i18n="wdActive">MOUSE 1:1 KERNEL WATCHDOG · SPI=[0,0,0]</span></span>
   <span class="brand-sub" data-i18n="brandSub">LΞΞ7ΞÐ™ | Eine DkZ™ Entwicklung.</span>
 
   <div class="hdr-right">
     <div class="dkz-bar-scroller" id="hdrBarScroller" data-fluid-bar="header">
       <button type="button" class="dkz-bar-arrow" data-scroll-dir="-1" aria-label="Links scrollen">‹</button>
       <div class="dkz-bar-track" id="hdrBarTrack">
-        <button class="lt-btn pri" id="btnTabletQr" data-bar-icon="1" data-bar-tier="1" data-tip-title="TABLET / QR &amp; LINK" data-tip-desc="Öffnet den Freigabe-Link &amp; Offline-QR-Code für Tablet/Smartphone." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="openTabletQrModal()">
+        <button class="lt-btn pri" id="btnTabletQr" data-bar-icon="1" data-bar-tier="1" data-tip-title="TABLET / QR &amp; LINK" data-tip-desc="Öffnet den Freigabe-Link &amp; Offline-QR-Code für Tablet/Smartphone." data-tip-title-en="TABLET / QR &amp; LINK" data-tip-desc-en="Opens share link &amp; offline QR code for tablet/mobile." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="openTabletQrModal()">
           <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v7M14 20h4"/></svg>
           <span class="dkz-bar-lbl" data-full="TABLET / QR &amp; LINK" data-mid="QR / LINK">TABLET / QR &amp; LINK</span>
         </button>
-        <button class="lt-btn" id="btnCrosshairBoardTop" data-bar-icon="1" data-bar-tier="1" data-tip-title="5-SLOT START-CROSSHAIRS" data-tip-desc="Springt zum 5-Slot Crosshair-Board (Normal, ATTAX, Post-Shot, SPACE, Messer)." style="height:28px;padding:0 9px;font-size:10px;flex:none;box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent-ink)" onclick="scrollToCrosshairBoard()">
+        <button class="lt-btn" id="btnCrosshairBoardTop" data-bar-icon="1" data-bar-tier="1" data-tip-title="5-SLOT START-CROSSHAIRS" data-tip-desc="Springt zum 5-Slot Crosshair-Board (Normal, ATTAX, Post-Shot, SPACE, Messer)." data-tip-title-en="5-SLOT START CROSSHAIRS" data-tip-desc-en="Jumps to the 5-slot crosshair board (Normal, ATTAX, Post-Shot, SPACE, Knife)." style="height:28px;padding:0 9px;font-size:10px;flex:none;box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent-ink)" onclick="scrollToCrosshairBoard()">
           <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>
           <span class="dkz-bar-lbl" data-full="◎ CROSSHAIRS" data-mid="CROSSHAIRS">◎ CROSSHAIRS</span>
         </button>
-        <button class="lt-btn" id="btnBackupFixSuiteTop" data-bar-icon="1" data-bar-tier="1" data-tip-title="BACKUP &amp; FIX SUITE" data-tip-desc="Popup für [1]..[9] Backups, eigene MouseFixes &amp; eigene NetcodeFixes." style="height:28px;padding:0 9px;font-size:10px;flex:none;box-shadow:inset 0 0 0 1px var(--ok);color:var(--ok)" onclick="openBackupFixSuiteModal()">
+        <button class="lt-btn" id="btnBackupFixSuiteTop" data-bar-icon="1" data-bar-tier="1" data-tip-title="BACKUP &amp; FIX SUITE" data-tip-desc="Popup für [1]..[9] Backups, eigene MouseFixes &amp; eigene NetcodeFixes." data-tip-title-en="BACKUP &amp; FIX SUITE" data-tip-desc-en="Popup for [1]..[9] backups, custom MouseFixes &amp; custom NetcodeFixes." style="height:28px;padding:0 9px;font-size:10px;flex:none;box-shadow:inset 0 0 0 1px var(--ok);color:var(--ok)" onclick="openBackupFixSuiteModal()">
           <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>
           <span class="dkz-bar-lbl" data-full="⛨ BACKUP &amp; FIX" data-mid="BACKUP">⛨ BACKUP &amp; FIX</span>
         </button>
-        <button class="lt-btn" id="btnLeetermWeb" data-bar-icon="1" data-bar-tier="2" data-tip-title="LEETERM[WEB]™* :1337" data-tip-desc="Öffnet das lokale Web-Terminal &amp; Duck-Search Portal auf Port 1337." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="window.leeted.openLeetermWeb('')">
+        <button class="lt-btn" id="btnLeetermWeb" data-bar-icon="1" data-bar-tier="2" data-tip-title="LEETERM[WEB]™* :1337" data-tip-desc="Öffnet das lokale Web-Terminal &amp; Duck-Search Portal auf Port 1337." data-tip-title-en="LEETERM[WEB]™* :1337" data-tip-desc-en="Opens the local web terminal &amp; Duck-Search portal on port 1337." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="window.leeted.openLeetermWeb('')">
           <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>
           <span class="dkz-bar-lbl">LEETERM[WEB]™* :1337</span>
         </button>
-        <button class="lt-btn" id="btnDiscordPip" data-bar-icon="1" data-bar-tier="2" data-tip-title="DISCORD PiP" data-tip-desc="Discord PiP WebApp (Always-On-Top · X minimiert nur in den Tray)." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="window.leeted.openDiscordPiP()">
+        <button class="lt-btn" id="btnDiscordPip" data-bar-icon="1" data-bar-tier="2" data-tip-title="DISCORD PiP" data-tip-desc="Discord PiP WebApp (Always-On-Top · X minimiert nur in den Tray)." data-tip-title-en="DISCORD PiP" data-tip-desc-en="Discord PiP WebApp (Always-On-Top · X minimizes to tray)." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="window.leeted.openDiscordPiP()">
           <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12"/><path d="M7 20l4-3h8"/></svg>
           <span class="dkz-bar-lbl">DISCORD PiP</span>
         </button>
-        <button class="lt-btn" id="btnTs3Quick" data-bar-icon="1" data-bar-tier="2" data-tip-title="TS3 CLIENT" data-tip-desc="TeamSpeak 3 Client starten oder automatisch installieren." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="window.leeted.teamSpeakAction()">
+        <button class="lt-btn" id="btnTs3Quick" data-bar-icon="1" data-bar-tier="2" data-tip-title="TS3 CLIENT" data-tip-desc="TeamSpeak 3 Client starten oder automatisch installieren." data-tip-title-en="TS3 CLIENT" data-tip-desc-en="Launch or auto-install TeamSpeak 3 client." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="window.leeted.teamSpeakAction()">
           <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><path d="M4 13a8 8 0 0116 0"/><rect x="3" y="13" width="4" height="6"/><rect x="17" y="13" width="4" height="6"/></svg>
           <span class="dkz-bar-lbl">TS3 CLIENT</span>
         </button>
-        <button class="lt-btn" id="btnServerPicker" data-bar-icon="1" data-bar-tier="2" data-tip-title="SERVER PICKER" data-tip-desc="CS2 Server Picker starten, um Matchmaking-Regionen zu steuern." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="window.leeted.openServerPicker()">
+        <button class="lt-btn" id="btnServerPicker" data-bar-icon="1" data-bar-tier="2" data-tip-title="SERVER PICKER" data-tip-desc="CS2 Server Picker starten, um Matchmaking-Regionen zu steuern." data-tip-title-en="SERVER PICKER" data-tip-desc-en="Launch CS2 Server Picker to select matchmaking regions." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="window.leeted.openServerPicker()">
           <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>
           <span class="dkz-bar-lbl">SERVER PICKER</span>
         </button>
-        <button class="lt-btn" id="btnSound" data-bar-icon="1" data-bar-tier="2" data-tip-title="M4A1-S TON" data-tip-desc="Schaltet die UI-Klick-Synthese (M4A1-S Silenced) ein oder aus." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="toggleSoundMode()">
+        <button class="lt-btn" id="btnRepoSync" data-bar-icon="1" data-bar-tier="2" data-tip-title="REPO AUTO-UPDATE" data-tip-desc="Gleicht wxr.on1 mit github.com/7IKED/LEETED-R14-PRO (main) ab (User-CFGs geschützt)." data-tip-title-en="REPO AUTO-UPDATE" data-tip-desc-en="Syncs wxr.on1 with github.com/7IKED/LEETED-R14-PRO (main), protecting user CFGs." style="height:28px;padding:0 9px;font-size:10px;flex:none;box-shadow:inset 0 0 0 1px var(--ok);color:var(--ok)" onclick="triggerSuiteRepoSync()">
+          <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 00-15.5-6.3L3 8m0-5v5h5M3 12a9 9 0 0015.5 6.3L21 16m0 5v-5h-5"/></svg>
+          <span class="dkz-bar-lbl" id="lblRepoSync">REPO SYNC</span>
+        </button>
+        <button class="lt-btn" id="btnSound" data-bar-icon="1" data-bar-tier="2" data-tip-title="M4A1-S TON" data-tip-desc="Schaltet die UI-Klick-Synthese (M4A1-S Silenced) ein oder aus." data-tip-title-en="M4A1-S SFX" data-tip-desc-en="Toggles M4A1-S Silenced UI click synthesis on or off." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="toggleSoundMode()">
           <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M16 9a4 4 0 010 6M19 6a8 8 0 010 12"/></svg>
           <span class="dkz-bar-lbl" id="lblSound">M4A1-S TON · AN</span>
         </button>
-        <button class="lt-btn" id="btnTour" data-bar-icon="1" data-bar-tier="2" data-tip-title="TOUR" data-tip-desc="Startet die geführte GuideSpotlight-Tour durch die Suite." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="startGuideTour()">
+        <button class="lt-btn" id="btnTour" data-bar-icon="1" data-bar-tier="2" data-tip-title="TOUR" data-tip-desc="Startet die geführte GuideSpotlight-Tour durch die Suite." data-tip-title-en="GUIDE TOUR" data-tip-desc-en="Starts the guided GuideSpotlight walkthrough across the suite." style="height:28px;padding:0 9px;font-size:10px;flex:none" onclick="startGuideTour()">
           <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 114.2 1.8L12 12.5V14M12 17h.01"/></svg>
           <span class="dkz-bar-lbl" data-i18n="btnTour">TOUR</span>
         </button>
@@ -781,7 +785,7 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
           <button data-l="de" class="on" onclick="setLang('de')">DE</button>
           <button data-l="en" onclick="setLang('en')">EN</button>
         </div>
-        <button class="lt-btn" id="btnWinPin" data-bar-icon="1" data-bar-tier="1" data-tip-title="PIN · SAVE" data-tip-desc="Einstellungen dauerhaft über Neustarts hinweg speichern (Boot-Save)." style="height:28px;padding:0 8px;font-size:10px;flex:none;box-shadow:inset 0 0 0 1px var(--ok);color:var(--ok)" onclick="togglePinMode()">
+        <button class="lt-btn" id="btnWinPin" data-bar-icon="1" data-bar-tier="1" data-tip-title="PIN · SAVE" data-tip-desc="Einstellungen dauerhaft über Neustarts hinweg speichern (Boot-Save)." data-tip-title-en="PIN · SAVE" data-tip-desc-en="Persist settings across Windows reboots (Boot-Save)." style="height:28px;padding:0 8px;font-size:10px;flex:none;box-shadow:inset 0 0 0 1px var(--ok);color:var(--ok)" onclick="togglePinMode()">
           <svg class="dkz-bar-btn-ico" viewBox="0 0 24 24"><path d="M12 17v5M7 4h10l-1.5 6L18 14H6l2.5-4L7 4z"/></svg>
           <span class="dkz-bar-lbl" data-full="PIN · SAVE" data-mid="PIN">PIN · SAVE</span>
         </button>
@@ -1326,7 +1330,7 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
     <div class="ch5-wrap">
       <div class="ch5-top">
         <div>
-          <span class="lt-eyebrow">◎ // 5-SLOT START-CROSSHAIRS + 7 ALT USER-CROSSHAIRS &amp; 3-STUFEN SENS (v1.33.7.013[beta] · user_start_crosshairs.cfg + user_alt_crosshairs.cfg)</span>
+          <span class="lt-eyebrow">◎ // 5-SLOT START-CROSSHAIRS + 7 ALT USER-CROSSHAIRS &amp; 3-STUFEN SENS (v1.33.7.014[beta] · user_start_crosshairs.cfg + user_alt_crosshairs.cfg)</span>
           <div style="font:10px var(--font-mono);color:var(--fg-3);margin-top:2px">◀ / ▶ frei wählbar · ★ PRO-STD vs. ✎ EIGENE · Sharecodes (CS... 46C · CSGO-... · Console) einfügen &amp; automatisch dekodieren · [EINFG] = Dashboard-Reset</div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
@@ -1511,7 +1515,7 @@ section[data-gs-id="suite-right"].col-collapsed { display: none !important; }
 <div class="lt-ticker">
   <span class="tag">LEETED LIVE</span>
   <div class="run" id="tickerRun">
-    <span><i>◆</i> AKTUELL: v1.33.7.013[beta] · SPEZIAL/ATTAX-AUS + 7 ALT USER-CROSSHAIRS (ALT+↓/→) · CS/CSGO SHARECODE-FIX · STARTPARAM HOVER-POPUPS</span>
+    <span><i>◆</i> AKTUELL: v1.33.7.014[beta] · SINGLE-INSTANCE · USER-TOKEN CS2 · GAMEMODE AUTO-GUARD · GITHUB REPO-SYNC · RAW LORATE 32KB</span>
     <span><i>◆</i> SNEAK+SHOOT FIX (ZERO-MULTI-ACTION) · SCHLEICHEN+SPACE BOMB-IN-SMOKE INFO + RADARZOOM</span>
     <span><i>◆</i> CROSSHAIRS: POST-SHOT HELLNEON-GRUEN #B6FF00 · SPACE 0.405 ROTER KREIS · MESSER T-BALKEN</span>
     <span><i>◆</i> GAME-FEELING BACKUP SUITE: DOKUMENTE\LEETED_BACKUPS · [1]..[9] + MOUSEFIX + NETCODEFIX</span>
@@ -1824,7 +1828,7 @@ let lastToolsList = [];
 let lastSysInfo = null;
 let lastBackupMeta = { snapshotCount: null, lastBackupTime: '', restoreBatExists: false };
 const rateMap = { LOW: 98304, MID: 393216, HIGH: 524288, LAN: 786432 };
-const afdMap  = { LOW: 65536, MID: 131072, HIGH: 262144, LAN: 524288 };
+const afdMap  = { LOW: 32768, MID: 131072, HIGH: 262144, LAN: 524288 };
 
 /* Sound-Wrapper (M4A1-S Silenced Synthese) */
 function playSfx(type) {
@@ -1938,6 +1942,7 @@ const I = {
     lblSteamLo: 'STEAM STARTOPTIONEN (APP 730):',
     chipBoost: '✓ Boost AUS', chipReflex: '✓ Reflex AUS', chipContrast: '✓ Kontrast AUS',
     lblFpsMax: 'HZ & FPS MAX (143 / 999):', lblExecCfg: 'EXEC CONFIG (VALVE.RC / AUTOEXEC):',
+    lblVidPreset: 'VIDEO-EINSTELLUNGEN (ULTIMATE STANDARD · LΞΞ7ΞÐ™ PROFIL · STANDARD · FPS BOOST):',
     lblRes: 'AUFLÖSUNG (4:3 / 16:9):', lblDisp: 'DARSTELLUNG:',
     dmFull: 'VOLLBILD', dmFullWin: 'FENSTER FULL', dmWin: 'FENSTER',
     btnLockSave: 'STARTPARAMETER & VIDEO FIXIEREN',
@@ -1952,7 +1957,7 @@ const I = {
     guideClose: 'Beenden ×', guidePrev: 'Zurück', guideNext: 'Weiter →',
     hint: '× minimiert in den System-Tray (Rechtsklick unten auf das Tray-Icon öffnet das grafische DkZ_LEETED Menü!).',
     hintCustom: 'Haken setzen (MTU/TTL Haken steuert auch Clean-Kalibrierung), dann Auswahl übernehmen.',
-    ready: 'LEETED Setup v1.33.7.77 bereit · DkZ_LEETED Design v4.0 · Grafisches Tray-Menü & Mouse 1:1 Watchdog aktiv.',
+    ready: 'LEETED Setup v1.33.7.014[beta] bereit · DkZ_LEETED Design v4.0 · Single-Instance, Auto-Guard & Repo-Sync aktiv.',
     started: 'Engine gestartet · Modus: ',
     sysOk: 'System erkannt: ',
     done: 'Alle geeigneten Optimierungen aktiv (Standard-MTU 1420, Server-TTL, 1:1 Linear Mouse, Rate LOW 98304, 1 Tick, EnableGR535=0).'
@@ -1981,6 +1986,7 @@ const I = {
     lblSteamLo: 'STEAM LAUNCH OPTIONS (APP 730):',
     chipBoost: '✓ Boost OFF', chipReflex: '✓ Reflex OFF', chipContrast: '✓ Contrast OFF',
     lblFpsMax: 'HZ & FPS MAX (143 / 999):', lblExecCfg: 'EXEC CONFIG (VALVE.RC / AUTOEXEC):',
+    lblVidPreset: 'VIDEO PRESET (ULTIMATE DEFAULT · LΞΞ7ΞÐ™ PROFILE · STANDARD · FPS BOOST):',
     lblRes: 'RESOLUTION (4:3 / 16:9):', lblDisp: 'DISPLAY MODE:',
     dmFull: 'FULLSCREEN', dmFullWin: 'BORDERLESS', dmWin: 'WINDOWED',
     btnLockSave: 'LOCK LAUNCH & VIDEO SETTINGS',
@@ -1995,7 +2001,7 @@ const I = {
     guideClose: 'Exit ×', guidePrev: 'Back', guideNext: 'Next →',
     hint: '× minimizes to System Tray (Right-click the tray icon in the taskbar for the graphical DkZ_LEETED menu!).',
     hintCustom: 'Tick checks (MTU/TTL check also controls Clean TTL calibration), then Apply Selected.',
-    ready: 'LEETED Setup v1.33.7.77 ready · DkZ_LEETED Design v4.0 · Graphical Tray Menu & Mouse 1:1 Watchdog active.',
+    ready: 'LEETED Setup v1.33.7.014[beta] ready · DkZ_LEETED Design v4.0 · Single-Instance, Auto-Guard & Repo Sync active.',
     started: 'Engine started · mode: ',
     sysOk: 'System detected: ',
     done: 'All suitable optimizations active (Standard MTU 1420, Server TTL, 1:1 Linear Mouse, Rate LOW 98304, 1 Tick, EnableGR535=0).'
@@ -2037,8 +2043,8 @@ const INFO_DOCS = {
     en: { title: 'Pin Mode & Proposal Dialog', badge: 'BOOT-LOCK', text: 'PINNED saves Rate, TTL, Video Lock and Mouse 1:1 persistently across reboots. PROPOSAL displays a Before → After diff table before writing changes.', ref: 'Manual · Chapter 01 Controls' }
   },
   rate_bar: {
-    de: { title: 'CS2 Live-Bandbreite (Rate)', badge: 'LOW 98304 · 1 TICK', text: 'Schaltet live mitten im Match die CS2 Rate und den Windows AFD Socket-Puffer um. Start-Standard ist LOW (98304 · 64 KB Anti-Bloat · cl_net_buffer_ticks 1).', ref: 'Handbuch · Kapitel 04 Netcode' },
-    en: { title: 'CS2 Live Bandwidth (Rate)', badge: 'LOW 98304 · 1 TICK', text: 'Switches CS2 rate and Windows AFD socket buffers live mid-match. Default is LOW (98304 · 64 KB Anti-Bloat · cl_net_buffer_ticks 1).', ref: 'Manual · Chapter 04 Netcode' }
+    de: { title: 'CS2 Live-Bandbreite (Rate)', badge: 'LOW 98304 · 32KB RAW', text: 'Schaltet live mitten im Match die CS2 Rate und den Windows AFD Socket-Puffer um. LOW (98304 · 32 KB AFD · cl_net_buffer_ticks 0 · ThrottlingIdx=0xFFFFFFFF) zeigt sofort rohes Leitungs-Feedback (lorate).', ref: 'Handbuch · Kapitel 04 Netcode' },
+    en: { title: 'CS2 Live Bandwidth (Rate)', badge: 'LOW 98304 · 32KB RAW', text: 'Switches CS2 rate and Windows AFD socket buffers live mid-match. LOW (98304 · 32 KB AFD · cl_net_buffer_ticks 0 · ThrottlingIdx=0xFFFFFFFF) gives raw wire feedback (lorate).', ref: 'Manual · Chapter 04 Netcode' }
   },
   ttl_bar: {
     de: { title: 'Server-TTL & Standard-MTU 1420', badge: 'MTU 1420', text: 'Misst Hops und RTT zu Valve EU/Frankfurt Relays, setzt den optimalen DefaultTTL, erzwingt Standard-MTU 1420 Bytes und frischt das TCP-Optimizer-Profil auf.', ref: 'Handbuch · Kapitel 05 Routing' },
@@ -2249,7 +2255,7 @@ const BTN_TOOLTIPS = {
     '.win-btns button.close': 'In den System-Tray minimieren (Rechtsklick auf Tray-Icon öffnet Schnellmenü)',
     '#pinBtn': 'Stecknadel-Modus: FIXIERT speichert Rate, TTL, Video & Mouse 1:1 boot-fest in der Registry',
     '#propBtn': 'Vorschlagsmodus: Zeigt vor System-Schreibaktionen eine Vorher -> Nachher Bestätigungstabelle',
-    '#ratebox button[data-r="LOW"]': 'CS2 Rate LOW (98304 B/s · 64 KB AFD Anti-Bloat Puffer · LEETED Start-Standard)',
+    '#ratebox button[data-r="LOW"]': 'CS2 Rate LOW (98304 B/s · 32 KB AFD Raw-Wire · 0-Tick · spürbares lorate)',
     '#ratebox button[data-r="MID"]': 'CS2 Rate MID (393216 B/s · 128 KB AFD Socket-Puffer)',
     '#ratebox button[data-r="HIGH"]': 'CS2 Rate HIGH (524288 B/s · 256 KB AFD Socket-Puffer)',
     '#ratebox button[data-r="LAN"]': 'CS2 Rate LAN / MAX (786432 B/s · 256 KB AFD Socket-Puffer)',
@@ -2313,7 +2319,7 @@ const BTN_TOOLTIPS = {
     '.win-btns button.close': 'Minimize to System Tray (Right-click tray icon for quick menu)',
     '#pinBtn': 'Pin Mode: PINNED saves Rate, TTL, Video & Mouse 1:1 persistently across reboots',
     '#propBtn': 'Proposal Mode: Displays a Before -> After confirmation table before writing changes',
-    '#ratebox button[data-r="LOW"]': 'CS2 Rate LOW (98304 B/s · 64 KB AFD Anti-Bloat Buffer · LEETED Default)',
+    '#ratebox button[data-r="LOW"]': 'CS2 Rate LOW (98304 B/s · 32 KB AFD Raw Wire · 0-Tick · perceptible lorate)',
     '#ratebox button[data-r="MID"]': 'CS2 Rate MID (393216 B/s · 128 KB AFD Socket Buffer)',
     '#ratebox button[data-r="HIGH"]': 'CS2 Rate HIGH (524288 B/s · 256 KB AFD Socket Buffer)',
     '#ratebox button[data-r="LAN"]': 'CS2 Rate LAN / MAX (786432 B/s · 256 KB AFD Socket Buffer)',
@@ -2397,6 +2403,7 @@ function setLang(newLang, fromSync = false) {
 
 function applyLang() {
   window.DkZLeeted.closeAllInfoPops();
+  localStorage.setItem('leeterm_lang', L);
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const k = el.dataset.i18n;
     if (I[L][k]) el.textContent = I[L][k];
@@ -2410,6 +2417,21 @@ function applyLang() {
     ? (L === 'de' ? 'VORSCHLAG · AN' : 'PROPOSAL · ON')
     : (L === 'de' ? 'VORSCHLAG · AUS' : 'PROPOSAL · OFF');
 
+  const spLblB = document.querySelector('#specialAttaxOffLbl b');
+  if (spLblB) spLblB.textContent = L === 'en' ? 'SPECIAL CROSSHAIRS & ATTAX OFF' : 'SPEZIAL-CROSSHAIRS & ATTAX AUS';
+  const spBadge = $('spAttaxModeBadge');
+  if (spBadge && $('chkSpecialAttaxOff')) {
+    spBadge.textContent = $('chkSpecialAttaxOff').checked
+      ? (L === 'en' ? 'STATIC + 7 USER-CH' : 'STATISCH + 7 USER-CH')
+      : (L === 'en' ? '★ 5-STATE ENGINE ON' : '★ 5-ZUSTANDS-ENGINE AN');
+  }
+  const m4Txt = $('m4HoldTxt');
+  if (m4Txt && $('m4HoldChk')) {
+    m4Txt.textContent = $('m4HoldChk').checked
+      ? (L === 'en' ? 'HOLD RETURN ★' : 'HOLD ZURÜCK ★')
+      : (L === 'en' ? '+180° TAP ONLY' : 'NUR +180° TAP');
+  }
+
   document.querySelectorAll('.chk-row').forEach(r => {
     const lbl = r.dataset[L];
     if (lbl) r.querySelector('.nm').textContent = lbl;
@@ -2418,6 +2440,10 @@ function applyLang() {
       r.querySelector('.st-chip').textContent = L === 'de' ? 'AUSGEGRAUT' : 'SKIPPED';
     }
   });
+
+  if (window.DkZFeatureToggles && window.DkZFeatureToggles.setLang) window.DkZFeatureToggles.setLang(L);
+  if (window.DkZLeetermDrawer && window.DkZLeetermDrawer.setLang) window.DkZLeetermDrawer.setLang(L);
+  window.dispatchEvent(new CustomEvent('leeted:lang-changed', { detail: { lang: L } }));
 
   syncAllInfoButtons();
   syncAllButtonTooltips();
@@ -2546,7 +2572,7 @@ function togglePinMode() {
 function updateRateAfdUI() {
   const badge = $('rateAfdBadge');
   if (badge) {
-    const kb = Math.round((afdMap[currentRate] || 65536) / 1024);
+    const kb = Math.round((afdMap[currentRate] || 32768) / 1024);
     badge.textContent = 'WIN AFD: ' + kb + ' KB';
   }
 }
@@ -2603,10 +2629,10 @@ function setKillRagdolls(val) {
 document.querySelectorAll('#ratebox button').forEach(b => {
   b.onclick = () => {
     const nextRate = b.dataset.r;
-    const nextKb = Math.round((afdMap[nextRate] || 65536) / 1024);
+    const nextKb = Math.round((afdMap[nextRate] || 32768) / 1024);
     openProposalDialog(L === 'de' ? 'BANDBREITE UMSCHALTEN' : 'SWITCH BANDWIDTH RATE', [
       { param: 'CS2 rate (Convar)', before: String(rateMap[currentRate]), after: String(rateMap[nextRate]) },
-      { param: 'Windows AFD Window', before: Math.round((afdMap[currentRate] || 65536) / 1024) + ' KB', after: nextKb + ' KB (Parallel)' },
+      { param: 'Windows AFD Window', before: Math.round((afdMap[currentRate] || 32768) / 1024) + ' KB', after: nextKb + ' KB (Parallel)' },
       { param: 'cl_net_buffer_ticks', before: String(currentExtraTick), after: currentExtraTick + ' (Aktiv)' }
     ], () => {
       currentRate = nextRate;
@@ -3408,7 +3434,7 @@ function renderGuideStep() {
 
 function renderSysTable(raw) {
   const m = raw || {};
-  const afdBytes = Number(m.afdWindowBytes) || afdMap[currentRate] || 65536;
+  const afdBytes = Number(m.afdWindowBytes) || afdMap[currentRate] || 32768;
   const afdKb = Math.round(afdBytes / 1024);
   const resVal = ($('lvResSelect') && $('lvResSelect').value) || m.resolution || '1280x960';
   const profVal = ($('customProfSelect') && $('customProfSelect').value) || m.activeProfile || 'PRO_STD';
@@ -3656,6 +3682,19 @@ window.leeted.onEngine(m => {
       playSfx('ok'); showToast('TeamSpeak 3', m.text || 'TeamSpeak Client Status aktualisiert', 'ok'); feed(m.text || 'TeamSpeak 3 aktiv', 'ok'); break;
     case 'gamemode':
       playSfx(m.active ? 'round' : 'ok'); showToast('GAME MODE', m.text || (m.active ? 'GAME MODE AKTIV' : 'GAME MODE BEENDET'), 'ok'); feed(m.text || 'GAME MODE Update', 'inf'); break;
+    case 'gamemode_guard':
+      if (m.text) feed(m.text, m.cpuUnparkedOk && m.nvidiaOk ? 'ok' : 'fix');
+      break;
+    case 'autoupdate':
+      renderSuiteRepoSync(m);
+      if (Array.isArray(m.updated) && m.updated.length) {
+        const msg = L === 'en'
+          ? `Repo synced: ${m.updated.length} file(s) updated (${String(m.lastRemoteSha || '').slice(0, 7)})`
+          : `Repo-Sync: ${m.updated.length} Datei(en) aktualisiert (${String(m.lastRemoteSha || '').slice(0, 7)})`;
+        showToast('AUTO-UPDATE', msg, 'ok');
+        feed(msg, 'ok');
+      }
+      break;
     case 'ttl_clean_pref_updated':
       skipTtlOnClean = m.skip; break;
     case 'backup_result': {
@@ -4222,12 +4261,13 @@ function dkzEsc(v) {
 
   function showTipFor(el) {
     if (!tip || !el) return;
-    const title = el.getAttribute('data-tip-title') || el.getAttribute('title') || (el.textContent || '').trim();
-    const desc = el.getAttribute('data-tip-desc') || '';
+    const isEn = L === 'en';
+    const title = (isEn ? el.getAttribute('data-tip-title-en') : '') || el.getAttribute('data-tip-title') || el.getAttribute('title') || (el.textContent || '').trim();
+    const desc = (isEn ? el.getAttribute('data-tip-desc-en') : '') || el.getAttribute('data-tip-desc') || '';
     const liveFn = el._dkzTipState;
     const state = typeof liveFn === 'function'
       ? liveFn(el)
-      : (el.disabled ? 'STATUS: DEAKTIVIERT' : (el.classList.contains('on') ? 'STATUS: AKTIV' : (el.getAttribute('data-tip-state') || '')));
+      : (el.disabled ? (isEn ? 'STATUS: DISABLED' : 'STATUS: DEAKTIVIERT') : (el.classList.contains('on') ? (isEn ? 'STATUS: ACTIVE' : 'STATUS: AKTIV') : (el.getAttribute('data-tip-state') || '')));
     tip.innerHTML =
       `<div class="tt-title">${dkzEsc(title)}</div>` +
       (desc ? `<div class="tt-desc">${dkzEsc(desc)}</div>` : '') +
@@ -5658,37 +5698,89 @@ function enableSuiteWheelChaining() {
 
 /* --- v1.33.7.013: Startparameter Hover Info-Popups (#tourLaunchVideo -> #dkzBarTooltip) --- */
 const LAUNCH_PARAM_DOCS = {
-  '-noforcemaccel': { t: '-noforcemaccel · MausFix 1/3', d: 'Ignoriert die Windows-Mausbeschleunigung vollständig. Empfehlung ★: AN für konstantes 1:1 Muskelgedächtnis.' },
-  '-noforcemparms': { t: '-noforcemparms · MausFix 2/3', d: 'Ignoriert Windows-Maustasten- und Schwellenwert-Parameter (Threshold 1 & 2).' },
-  '-noforcemspd':   { t: '-noforcemspd · MausFix 3/3', d: 'Ignoriert den Windows-Mausgeschwindigkeits-Multiplikator — exakter 1:1-Sensorabgriff.' },
-  '+m_rawinput 1':  { t: '+m_rawinput 1 · Raw Input/Output', d: 'Direkter USB-HID-Mausabgriff ohne Windows-Zeigerfilterung. Empfehlung ★: AN zusammen mit 3× MausFix.' },
-  '-nojoy':         { t: '-nojoy · Controller Polling AUS', d: 'Deaktiviert das Joystick-/Gamepad-Subsystem beim Spielstart (spart RAM & reduziert Input-Jitter).' },
-  '-high':          { t: '-high · CPU Priorität Hoch ★', d: 'Startet cs2.exe mit hoher Windows-CPU-Priorität für stabilere Frametimes im Gefecht.' },
-  '-novid':         { t: '-novid · Intro-Video Skip ★', d: 'Überspringt das Valve/CS2 Start-Video und lädt Panorama sofort schneller.' },
-  '-noreflex':      { t: '-noreflex · NVIDIA Reflex AUS', d: 'Erzwingt Reflex OFF auf Engine-Ebene. Optimal im starken CPU-Limit für maximal flache FPS.' },
-  '-console':       { t: '-console · Entwicklerkonsole AN', d: 'Aktiviert die CS2-Konsole bereits beim Spielstart (zusätzlich zu opt_boot_ascii_console_1).' },
-  '-softparticlesdefaultoff': { t: '-softparticlesdefaultoff · Partikel', d: 'Reduziert weiches Smoke-/Partikel-Blending für leicht stabilere FPS in Rauchgranaten.' },
-  '-limitvsconst':  { t: '-limitvsconst · Vertex-Shader Limit', d: 'Begrenzt Hardware-Vertex-Shader-Konstanten auf 256 (Kompatibilitäts-/Frametime-Flag).' },
-  '+cl_forcepreload 1': { t: '+cl_forcepreload 1 · Asset Preload', d: 'Lädt Map- und Modell-Daten vor Rundenbeginn in RAM/VRAM vor (vermeidet Nachlade-Ruckler).' },
-  '+engine_low_latency_sleep_after_client_tick 1': { t: '+low_latency_sleep 1 · Sub-Tick Pacing', d: 'Synchronisiert den Render-Sleep direkt nach dem Client-Tick für gleichmäßigere Eingabelatenz.' },
-  '-fullscreen':    { t: '-fullscreen · Exklusives Vollbild ★', d: 'Niedrigste Display-Latenz ohne Desktop-Compositor-Overhead (DWM Bypass).' },
-  '-noborder':      { t: '-noborder · Randloses Fenster', d: 'Schnelles Alt-Tab ohne Monitor-Resync; minimal höhere Compositor-Latenz als Vollbild.' },
-  '-d3d9ex':        { t: '-d3d9ex · Legacy Alt-Tab Flag', d: 'Beschleunigt Alt-Tab-Wechsel in älteren DirectX-Kontexten (optional).' },
-  '-vulkan':        { t: '-vulkan · Vulkan Render-API', d: 'Nutzt Vulkan statt DirectX 11 (empfohlen bei Shader-Problemen oder bestimmten GPU-Treibern).' },
-  '-nohltv':        { t: '-nohltv · SourceTV AUS', d: 'Deaktiviert das HLTV-/SourceTV-Client-Subsystem (spart Speicher).' },
-  '-sdlaudiodriver wasapi': { t: '-sdlaudiodriver wasapi · Low-Latency Audio', d: 'Zwingt SDL direkt auf Windows WASAPI für geringere Audio-Latenz.' },
-  '-allow_third_party_software': { t: '-allow_third_party_software · Overlays', d: 'Erlaubt OBS Game-Capture / RTSS (Hinweis: kann den CS2 Trust-Factor senken!).' }
+  '-noforcemaccel': { t: '-noforcemaccel · MausFix 1/3', d: 'Ignoriert die Windows-Mausbeschleunigung vollständig. Empfehlung ★: AN für konstantes 1:1 Muskelgedächtnis.', tEn: '-noforcemaccel · MouseFix 1/3', dEn: 'Ignores Windows mouse acceleration completely. Recommended ★: ON for pure 1:1 muscle memory.' },
+  '-noforcemparms': { t: '-noforcemparms · MausFix 2/3', d: 'Ignoriert Windows-Maustasten- und Schwellenwert-Parameter (Threshold 1 & 2).', tEn: '-noforcemparms · MouseFix 2/3', dEn: 'Ignores Windows mouse button & threshold parameters (Threshold 1 & 2).' },
+  '-noforcemspd':   { t: '-noforcemspd · MausFix 3/3', d: 'Ignoriert den Windows-Mausgeschwindigkeits-Multiplikator — exakter 1:1-Sensorabgriff.', tEn: '-noforcemspd · MouseFix 3/3', dEn: 'Ignores Windows mouse speed multiplier for exact 1:1 sensor tracking.' },
+  '+m_rawinput 1':  { t: '+m_rawinput 1 · Raw Input/Output', d: 'Direkter USB-HID-Mausabgriff ohne Windows-Zeigerfilterung. Empfehlung ★: AN zusammen mit 3× MausFix.', tEn: '+m_rawinput 1 · Raw Input/Output', dEn: 'Direct USB-HID mouse read bypassing Windows pointer filtering. Recommended ★: ON with 3x MouseFix.' },
+  '-nojoy':         { t: '-nojoy · Controller Polling AUS', d: 'Deaktiviert das Joystick-/Gamepad-Subsystem beim Spielstart (spart RAM & reduziert Input-Jitter).', tEn: '-nojoy · Controller Polling OFF', dEn: 'Disables joystick/gamepad subsystem on launch (saves RAM & lowers input jitter).' },
+  '-high':          { t: '-high · CPU Priorität Hoch ★', d: 'Startet cs2.exe mit hoher Windows-CPU-Priorität für stabilere Frametimes im Gefecht.', tEn: '-high · High CPU Priority ★', dEn: 'Launches cs2.exe with high Windows CPU priority for steadier frametimes.' },
+  '-novid':         { t: '-novid · Intro-Video Skip ★', d: 'Überspringt das Valve/CS2 Start-Video und lädt Panorama sofort schneller.', tEn: '-novid · Skip Intro Video ★', dEn: 'Skips the Valve/CS2 intro video so Panorama loads faster.' },
+  '-noreflex':      { t: '-noreflex · NVIDIA Reflex AUS', d: 'Erzwingt Reflex OFF auf Engine-Ebene. Optimal im starken CPU-Limit für maximal flache FPS.', tEn: '-noreflex · NVIDIA Reflex OFF', dEn: 'Forces Reflex OFF at engine level. Good in heavy CPU-bound scenarios.' },
+  '-console':       { t: '-console · Entwicklerkonsole AN', d: 'Aktiviert die CS2-Konsole bereits beim Spielstart (zusätzlich zu opt_boot_ascii_console_1).', tEn: '-console · Developer Console ON', dEn: 'Enables the CS2 developer console right at launch.' },
+  '-softparticlesdefaultoff': { t: '-softparticlesdefaultoff · Partikel', d: 'Reduziert weiches Smoke-/Partikel-Blending für leicht stabilere FPS in Rauchgranaten.', tEn: '-softparticlesdefaultoff · Particles', dEn: 'Reduces soft smoke/particle blending for slightly steadier smoke FPS.' },
+  '-limitvsconst':  { t: '-limitvsconst · Vertex-Shader Limit', d: 'Begrenzt Hardware-Vertex-Shader-Konstanten auf 256 (Kompatibilitäts-/Frametime-Flag).', tEn: '-limitvsconst · Vertex Shader Limit', dEn: 'Caps hardware vertex shader constants at 256.' },
+  '+cl_forcepreload 1': { t: '+cl_forcepreload 1 · Asset Preload', d: 'Lädt Map- und Modell-Daten vor Rundenbeginn in RAM/VRAM vor (vermeidet Nachlade-Ruckler).', tEn: '+cl_forcepreload 1 · Asset Preload', dEn: 'Preloads map/model assets into RAM/VRAM before round start.' },
+  '+engine_low_latency_sleep_after_client_tick 1': { t: '+low_latency_sleep 1 · Sub-Tick Pacing', d: 'Synchronisiert den Render-Sleep direkt nach dem Client-Tick für gleichmäßigere Eingabelatenz.', tEn: '+low_latency_sleep 1 · Sub-Tick Pacing', dEn: 'Aligns render sleep after client tick (disabled by default for DX11 stability).' },
+  '-fullscreen':    { t: '-fullscreen · Exklusives Vollbild ★', d: 'Niedrigste Display-Latenz ohne Desktop-Compositor-Overhead (DWM Bypass).', tEn: '-fullscreen · Exclusive Fullscreen ★', dEn: 'Lowest display latency bypassing Desktop Window Manager overhead.' },
+  '-noborder':      { t: '-noborder · Randloses Fenster', d: 'Schnelles Alt-Tab ohne Monitor-Resync; minimal höhere Compositor-Latenz als Vollbild.', tEn: '-noborder · Borderless Window', dEn: 'Fast Alt-Tab without display resync; slightly higher latency than fullscreen.' },
+  '-d3d9ex':        { t: '-d3d9ex · Legacy Alt-Tab Flag', d: 'Beschleunigt Alt-Tab-Wechsel in älteren DirectX-Kontexten (optional).', tEn: '-d3d9ex · Legacy Alt-Tab Flag', dEn: 'Legacy DirectX Alt-Tab acceleration flag (optional).' },
+  '-vulkan':        { t: '-vulkan · Vulkan Render-API', d: 'Nutzt Vulkan statt DirectX 11 (empfohlen bei Shader-Problemen oder bestimmten GPU-Treibern).', tEn: '-vulkan · Vulkan Render API', dEn: 'Uses Vulkan instead of DX11 (stripped automatically unless AllowVulkan=1).' },
+  '-nohltv':        { t: '-nohltv · SourceTV AUS', d: 'Deaktiviert das HLTV-/SourceTV-Client-Subsystem (spart Speicher).', tEn: '-nohltv · SourceTV OFF', dEn: 'Disables HLTV/SourceTV client subsystem to save memory.' },
+  '-sdlaudiodriver wasapi': { t: '-sdlaudiodriver wasapi · Low-Latency Audio', d: 'Zwingt SDL direkt auf Windows WASAPI für geringere Audio-Latenz.', tEn: '-sdlaudiodriver wasapi · Low-Latency Audio', dEn: 'Forces SDL to use Windows WASAPI directly for lower audio latency.' },
+  '-allow_third_party_software': { t: '-allow_third_party_software · Overlays', d: 'Erlaubt OBS Game-Capture / RTSS (Hinweis: kann den CS2 Trust-Factor senken!).', tEn: '-allow_third_party_software · Overlays', dEn: 'Allows OBS game capture / RTSS (warning: may lower CS2 Trust Factor!).' }
 };
+
+function renderSuiteRepoSync(u) {
+  const lbl = $('lblRepoSync');
+  const btn = $('btnRepoSync');
+  if (!u || !lbl) return;
+  const n = Number(u.changedCount || 0);
+  if (Array.isArray(u.updated) && u.updated.length) {
+    lbl.textContent = `REPO · +${u.updated.length} UPD`;
+    if (btn) btn.style.color = 'var(--ok)';
+  } else if (u.deferred) {
+    lbl.textContent = L === 'en' ? 'REPO · CS2 WAIT' : 'REPO · CS2 WARTET';
+  } else if (u.inSync && n === 0) {
+    lbl.textContent = 'REPO · SYNC ✓';
+    if (btn) btn.style.color = 'var(--ok)';
+  } else if (n > 0) {
+    lbl.textContent = `REPO · UPDATE (${n})`;
+    if (btn) btn.style.color = 'var(--warn)';
+  } else {
+    lbl.textContent = 'REPO SYNC';
+  }
+}
+
+async function triggerSuiteRepoSync() {
+  const lbl = $('lblRepoSync');
+  if (lbl) lbl.textContent = 'SYNCING...';
+  try {
+    const r = await fetch(`${LEETERM_API_BASE}/api/autoupdate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'sync' })
+    });
+    const j = await r.json();
+    if (j && j.ok) {
+      renderSuiteRepoSync(j);
+      const sha = String(j.lastRemoteSha || '').slice(0, 7);
+      const msg = j.deferred
+        ? (L === 'en' ? 'Repo Sync deferred while CS2 is running.' : 'Repo-Sync pausiert solange CS2 läuft.')
+        : (Array.isArray(j.updated) && j.updated.length
+            ? (L === 'en' ? `Updated ${j.updated.length} file(s) from GitHub (${sha}).` : `${j.updated.length} Datei(en) von GitHub aktualisiert (${sha}).`)
+            : (L === 'en' ? `Already in sync with GitHub (${sha}).` : `Bereits aktuell mit GitHub (${sha}).`));
+      showToast('REPO AUTO-UPDATE', msg, 'ok');
+      feed(msg, 'ok');
+    } else if (lbl) {
+      lbl.textContent = 'REPO · ERR';
+      feed(`Repo-Sync Fehler: ${(j && j.error) || 'Network'}`, 'fix');
+    }
+  } catch (_) {
+    if (lbl) lbl.textContent = 'REPO SYNC';
+  }
+}
 
 function initLaunchHoverTooltips() {
   const box = $('tourLaunchVideo');
   if (!box || box.dataset.hoverBound === '1') return;
   box.dataset.hoverBound = '1';
-  const bindTip = (el, title, desc, stateFn) => {
+  const bindTip = (el, title, desc, stateFn, titleEn, descEn) => {
     if (!el || el.dataset.tipBound === '1') return;
     el.dataset.tipBound = '1';
     el.setAttribute('data-tip-title', title);
     el.setAttribute('data-tip-desc', desc);
+    if (titleEn) el.setAttribute('data-tip-title-en', titleEn);
+    if (descEn) el.setAttribute('data-tip-desc-en', descEn);
     el.removeAttribute('title');
     if (typeof stateFn === 'function') el._dkzTipState = stateFn;
     el.addEventListener('mouseenter', () => { if (window.dkzShowHoverTip) window.dkzShowHoverTip(el); });
@@ -5699,43 +5791,47 @@ function initLaunchHoverTooltips() {
   box.querySelectorAll('.lv-mask-chk').forEach((lbl) => {
     const inp = lbl.querySelector('input[data-hflag]');
     const flag = inp ? inp.getAttribute('data-hflag') : '';
-    const doc = LAUNCH_PARAM_DOCS[flag] || { t: flag || 'Startparameter', d: lbl.getAttribute('title') || 'CS2 Startparameter (2-Wege-Sync mit Steam App 730).' };
-    bindTip(lbl, doc.t, doc.d, () => `STATUS: ${inp && inp.checked ? 'AKTIV IN STARTOPTIONEN' : 'AUS'}`);
+    const doc = LAUNCH_PARAM_DOCS[flag] || { t: flag || 'Startparameter', d: lbl.getAttribute('title') || 'CS2 Startparameter (2-Wege-Sync mit Steam App 730).', tEn: flag || 'Launch Flag', dEn: 'CS2 launch flag (2-way sync with Steam App 730).' };
+    bindTip(lbl, doc.t, doc.d, () => L === 'en'
+      ? `STATUS: ${inp && inp.checked ? 'ACTIVE IN LAUNCH OPTIONS' : 'OFF'}`
+      : `STATUS: ${inp && inp.checked ? 'AKTIV IN STARTOPTIONEN' : 'AUS'}`, doc.tEn, doc.dEn);
   });
-  bindTip($('lvLaunchInput'), 'STEAM STARTOPTIONEN (APP 730)', 'Direkte Eingabezeile mit 2-Wege-Sync zum Baukasten. +exec valve.rc bleibt automatisch am Ende verankert.', (el) => `AKTUELL: ${(el.value || '').trim().slice(0, 54)}`);
-  bindTip($('btnMouseFixPack'), '3× MOUSEFIX + RAWINPUT PACK', 'Schaltet -noforcemaccel, -noforcemparms, -noforcemspd und +m_rawinput 1 mit einem Klick zusammen AN oder AUS.');
-  bindTip($('lvThreadsSelect'), '-threads · CPU-Worker-Threads', 'Legt die CS2-Engine-Worker-Threads fest (empfohlen: physische + logische Kerne, z. B. 12 beim i7-8700K).', (el) => `GEWÄHLT: -threads ${el.value}`);
-  bindTip($('flagFreq'), '-freq · Monitor-Bildwiederholrate', 'Schaltet die -freq Refresh-Rate in den Startoptionen um (Standard: -freq 999 oder -freq 143).');
-  bindTip($('flagNovid'), '-novid · Intro-Video Skip', 'Überspringt das Valve/CS2 Start-Video für schnelleren Spielstart.');
-  bindTip($('chipMouseFix3'), '3× MOUSEFIX (-noforcem*)', 'Aktiviert alle 3 Windows-Mausbeschleunigungs-Sperren plus +m_rawinput 1 gemeinsam.');
-  bindTip($('chipRawInput'), '+m_rawinput 1 · Raw Input 1:1', 'Direkter USB-HID Maus-Input ohne Windows-Skalierung.');
-  bindTip($('chipReflex'), 'NVIDIA Reflex Schnellwahl', 'Schaltet zyklisch zwischen 0=AUS (-noreflex), 1=EIN und 2=EIN+BOOST.');
-  bindTip($('chipContrast'), 'Spielerkontrast (r_player_visibility_mode)', 'Toggle für verstärkte Spielermodell-Konturen in dunklen Ecken (0=LAN-Pro AUS, 1=ULTIMATE AN).');
-  bindTip($('lvFpsSelect'), 'HZ & FPS MAX PRESET', 'Setzt -freq (Monitor-Hz) und +fps_max (Frame-Cap) synchron in cs2_video.txt & Startoptionen.', (el) => `AUSWAHL: ${el.value.replace('_', ' Hz / ')} FPS`);
-  bindTip($('lvExecSelect'), '+exec Start-Config', 'Wählt zwischen R14 PRO (valve.rc — empfohlen ★) und klassischer autoexec.cfg.', (el) => `CFG: ${el.value}`);
-  bindTip($('lvResSelect'), 'Auflösung (4:3 / 16:9)', 'Setzt die Zielauflösung in cs2_video.txt (1280×960 4:3 Stretched Standard).', (el) => `AUFLÖSUNG: ${el.value}`);
-  bindTip($('lvVideoPresetSelect'), 'Video-Qualitäts-Preset', 'Wendet komplette CS2-Video-Einstellungen (Schatten, AA, AO, HDR, Filter) atomar auf cs2_video.txt an.', (el) => `PRESET: ${el.value}`);
-  bindTip($('lvReflexSelect'), 'NVIDIA Reflex Modus', '0=AUS (-noreflex, max FPS im CPU-Limit), 1=EIN (empfohlen), 2=EIN+BOOST (max GPU-Takt, 0.00ms Sleep).', (el) => `MODUS: ${el.value}`);
-  bindTip($('lvContrastSelect'), 'Spielerkontrast (Boost Player Contrast)', '0=AUS (schärfere Fern-Kanten), 1=EIN (bessere Trennung in dunklen Winkeln).', (el) => `STATUS: ${el.value === '1' ? 'EIN' : 'AUS'}`);
+  bindTip($('lvLaunchInput'), 'STEAM STARTOPTIONEN (APP 730)', 'Direkte Eingabezeile mit 2-Wege-Sync zum Baukasten. +exec valve.rc bleibt automatisch am Ende verankert.', (el) => `${L === 'en' ? 'CURRENT' : 'AKTUELL'}: ${(el.value || '').trim().slice(0, 54)}`, 'STEAM LAUNCH OPTIONS (APP 730)', 'Direct input line synced two-way with builder flags. +exec valve.rc stays anchored.');
+  bindTip($('btnMouseFixPack'), '3× MOUSEFIX + RAWINPUT PACK', 'Schaltet -noforcemaccel, -noforcemparms, -noforcemspd und +m_rawinput 1 mit einem Klick zusammen AN oder AUS.', null, '3× MOUSEFIX + RAWINPUT PACK', 'Toggles -noforcemaccel, -noforcemparms, -noforcemspd and +m_rawinput 1 together.');
+  bindTip($('lvThreadsSelect'), '-threads · CPU-Worker-Threads', 'Legt die CS2-Engine-Worker-Threads fest (empfohlen: physische + logische Kerne, z. B. 12 beim i7-8700K).', (el) => `${L === 'en' ? 'SELECTED' : 'GEWÄHLT'}: -threads ${el.value}`, '-threads · CPU Worker Threads', 'Sets CS2 engine worker threads.');
+  bindTip($('flagFreq'), '-freq · Monitor-Bildwiederholrate', 'Schaltet die -freq Refresh-Rate in den Startoptionen um (Standard: -freq 999 oder -freq 143).', null, '-freq · Refresh Rate', 'Toggles -freq refresh rate flag in launch options.');
+  bindTip($('flagNovid'), '-novid · Intro-Video Skip', 'Überspringt das Valve/CS2 Start-Video für schnelleren Spielstart.', null, '-novid · Skip Intro', 'Skips Valve/CS2 startup intro video.');
+  bindTip($('chipMouseFix3'), '3× MOUSEFIX (-noforcem*)', 'Aktiviert alle 3 Windows-Mausbeschleunigungs-Sperren plus +m_rawinput 1 gemeinsam.', null, '3× MOUSEFIX (-noforcem*)', 'Enables all 3 mouse acceleration bypass flags plus +m_rawinput 1.');
+  bindTip($('chipRawInput'), '+m_rawinput 1 · Raw Input 1:1', 'Direkter USB-HID Maus-Input ohne Windows-Skalierung.', null, '+m_rawinput 1 · Raw Input 1:1', 'Direct USB-HID mouse input bypassing Windows scaling.');
+  bindTip($('chipReflex'), 'NVIDIA Reflex Schnellwahl', 'Schaltet zyklisch zwischen 0=AUS (-noreflex), 1=EIN und 2=EIN+BOOST.', null, 'NVIDIA Reflex Quick Toggle', 'Cycles 0=OFF (-noreflex), 1=ON, and 2=ON+BOOST.');
+  bindTip($('chipContrast'), 'Spielerkontrast (r_player_visibility_mode)', 'Toggle für verstärkte Spielermodell-Konturen in dunklen Ecken (0=LAN-Pro AUS, 1=ULTIMATE AN).', null, 'Boost Player Contrast', 'Toggles enhanced player silhouettes in dark spots.');
+  bindTip($('lvFpsSelect'), 'HZ & FPS MAX PRESET', 'Setzt -freq (Monitor-Hz) und +fps_max (Frame-Cap) synchron in cs2_video.txt & Startoptionen.', (el) => `${L === 'en' ? 'SELECTED' : 'AUSWAHL'}: ${el.value.replace('_', ' Hz / ')} FPS`, 'HZ & FPS MAX PRESET', 'Sets -freq and +fps_max synchronously in cs2_video.txt & launch options.');
+  bindTip($('lvExecSelect'), '+exec Start-Config', 'Wählt zwischen R14 PRO (valve.rc — empfohlen ★) und klassischer autoexec.cfg.', (el) => `CFG: ${el.value}`, '+exec Start Config', 'Chooses between R14 PRO (valve.rc ★) and classic autoexec.cfg.');
+  bindTip($('lvResSelect'), 'Auflösung (4:3 / 16:9)', 'Setzt die Zielauflösung in cs2_video.txt (1280×960 4:3 Stretched Standard).', (el) => `${L === 'en' ? 'RESOLUTION' : 'AUFLÖSUNG'}: ${el.value}`, 'Resolution (4:3 / 16:9)', 'Sets target CS2 resolution in cs2_video.txt.');
+  bindTip($('lvVideoPresetSelect'), 'Video-Qualitäts-Preset', 'Wendet komplette CS2-Video-Einstellungen (Schatten, AA, AO, HDR, Filter) atomar auf cs2_video.txt an.', (el) => `PRESET: ${el.value}`, 'Video Quality Preset', 'Applies CS2 video preset settings atomically to cs2_video.txt.');
+  bindTip($('lvReflexSelect'), 'NVIDIA Reflex Modus', '0=AUS (-noreflex, max FPS im CPU-Limit), 1=EIN (empfohlen), 2=EIN+BOOST (max GPU-Takt, 0.00ms Sleep).', (el) => `${L === 'en' ? 'MODE' : 'MODUS'}: ${el.value}`, 'NVIDIA Reflex Mode', '0=OFF (-noreflex), 1=ON (recommended), 2=ON+BOOST.');
+  bindTip($('lvContrastSelect'), 'Spielerkontrast (Boost Player Contrast)', '0=AUS (schärfere Fern-Kanten), 1=EIN (bessere Trennung in dunklen Winkeln).', (el) => `STATUS: ${el.value === '1' ? (L === 'en' ? 'ON' : 'EIN') : (L === 'en' ? 'OFF' : 'AUS')}`, 'Boost Player Contrast', '0=OFF (sharper distant edges), 1=ON (brighter silhouette separation).');
   box.querySelectorAll('#lvDispBox button').forEach((b) => {
     const dm = b.getAttribute('data-dm');
     const txt = dm === 'FULL' ? 'Exklusives Vollbild — niedrigste Eingabelatenz (empfohlen ★).' : (dm === 'FULLWIN' ? 'Randloses Fenster-Vollbild — schnelles Alt-Tab.' : 'Fenstermodus — zum Debuggen & Streamen.');
-    bindTip(b, `DARSTELLUNG · ${b.textContent.trim()}`, txt);
+    const txtEn = dm === 'FULL' ? 'Exclusive fullscreen — lowest latency (recommended ★).' : (dm === 'FULLWIN' ? 'Borderless fullscreen window — fast Alt-Tab.' : 'Windowed mode.');
+    bindTip(b, `DARSTELLUNG · ${b.textContent.trim()}`, txt, null, `DISPLAY · ${b.textContent.trim()}`, txtEn);
   });
   box.querySelectorAll('.lv-chip.locked').forEach((c) => {
-    bindTip(c, c.textContent.trim(), c.getAttribute('title') || 'Fest verankerter Kernel-/Treiber-Schutz.');
+    bindTip(c, c.textContent.trim(), c.getAttribute('title') || 'Fest verankerter Kernel-/Treiber-Schutz.', null, c.textContent.trim(), c.getAttribute('title') || 'Locked kernel/driver protection.');
   });
   box.querySelectorAll('#tickSeg button').forEach((b) => {
     const tk = b.getAttribute('data-tk');
     const d = tk === '0' ? '0 Extra-Ticks (direkt / LAN): niedrigste Latenz ohne Jitter-Puffer.' : (tk === '1' ? '1 Extra-Tick (NEU-STD ★): optimaler Jitter-Schutz + paralleler Windows-Netcode-Sync.' : '2 Extra-Ticks: maximaler Schutz bei Paketverlust / instabiler Leitung.');
-    bindTip(b, `CS2 EXTRA TICK · ${tk}`, d);
+    const dEn = tk === '0' ? '0 extra ticks (direct / LAN): lowest latency, raw wire.' : (tk === '1' ? '1 extra tick (NEW STD ★): jitter protection + parallel Windows netcode sync.' : '2 extra ticks: max buffer for packet loss.');
+    bindTip(b, `CS2 EXTRA TICK · ${tk}`, d, null, `CS2 EXTRA TICK · ${tk}`, dEn);
   });
   box.querySelectorAll('#ragdollSeg button').forEach((b) => {
     const rg = b.getAttribute('data-rg');
-    bindTip(b, `KILL-RAGDOLLS · ${rg}`, rg === '1' ? 'Client-Prediction AN (sofortiges Kill-Feedback ohne Server-Verzögerung).' : 'AUS (Server-autoritativ).');
+    bindTip(b, `KILL-RAGDOLLS · ${rg}`, rg === '1' ? 'Client-Prediction AN (sofortiges Kill-Feedback ohne Server-Verzögerung).' : 'AUS (Server-autoritativ).', null, `KILL RAGDOLLS · ${rg}`, rg === '1' ? 'Client prediction ON (instant kill feedback).' : 'OFF (server authoritative).');
   });
   box.querySelectorAll('#r12OptionalTweaksBox label').forEach((l) => {
-    bindTip(l, `R12 OPTION · ${l.textContent.trim()}`, 'Optionaler Legacy-/System-Tweak aus R12 — wird nur bei Aktivierung auf Windows angewendet.');
+    bindTip(l, `R12 OPTION · ${l.textContent.trim()}`, 'Optionaler Legacy-/System-Tweak aus R12 — wird nur bei Aktivierung auf Windows angewendet.', null, `R12 OPTION · ${l.textContent.trim()}`, 'Optional legacy Windows tweak from R12.');
   });
 }
 
@@ -5755,6 +5851,9 @@ refreshLvProfiles();
 refreshAdaptive3xBadge();
 fetch(`${LEETERM_API_BASE}/api/status`, { cache: 'no-store' }).then(r => r.json()).then(j => {
   if (j && j.settings && Array.isArray(j.settings.r12OptionalTweaks)) applyR12OptionalCheckboxes(j.settings.r12OptionalTweaks);
+}).catch(() => {});
+fetch(`${LEETERM_API_BASE}/api/autoupdate`, { cache: 'no-store' }).then(r => r.json()).then(j => {
+  if (j && j.ok) renderSuiteRepoSync(j);
 }).catch(() => {});
 
 window.leeted.onExit(() => lock(false));

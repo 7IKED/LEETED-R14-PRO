@@ -528,7 +528,7 @@ if ($isAdmin) {
     }
     ipconfig /flushdns | Out-Null
 
-    # NVIDIA Profile Inspector BIG Clan / 999 FPS Profil + Autostart Task v1.33.7.77 absichern
+    # NVIDIA Profile Inspector BIG Clan / 999 FPS Profil + Autostart Task wxr.on1 absichern (Alt-Task bereinigen)
     $npiExe = "C:\Users\BAZE²\Desktop\LEETED_Setup_v1.33.7.77\tools\NvidiaProfileInspector\nvidiaProfileInspector.exe"
     $npiNip = "C:\Users\BAZE²\Desktop\LEETED_Setup_v1.33.7.77\tools\NvidiaProfileInspector\leeted-bigclan-cs2.nip"
     if ((Test-Path $npiExe) -and (Test-Path $npiNip)) {
@@ -538,9 +538,11 @@ if ($isAdmin) {
             Set-ItemProperty -Path "HKCU:\Software\LEETED\Netcode" -Name "NpiProfile" -Value "BIG_CLAN_999FPS" -Force
         }
     }
-    Enable-ScheduledTask -TaskName "DEVKiTZ_LEETED_v1_33_7_77_Admin_Boot" -ErrorAction SilentlyContinue | Out-Null
+    Disable-ScheduledTask -TaskName "DEVKiTZ_LEETED_v1_33_7_77_Admin_Boot" -ErrorAction SilentlyContinue | Out-Null
+    Unregister-ScheduledTask -TaskName "DEVKiTZ_LEETED_v1_33_7_77_Admin_Boot" -Confirm:$false -ErrorAction SilentlyContinue | Out-Null
+    Enable-ScheduledTask -TaskName "DEVKiTZ_LEETED_wxr_on1_Admin_Boot" -ErrorAction SilentlyContinue | Out-Null
 }
-Write-ProLog "[6/7] Windows REGS: CPLMouseFix 1:1, BIG Clan NPI, Autostart v1.33.7.77, GameDVR OFF, MMCSS=0, HAGS=2, AFD=$afdWin TCP/TTL=$savedCustomTtl & Ultimate Power aktiv"
+Write-ProLog "[6/7] Windows REGS: CPLMouseFix 1:1, BIG Clan NPI, Autostart wxr.on1 (Single-Instance), GameDVR OFF, MMCSS=0, HAGS=2, AFD=$afdWin TCP/TTL=$savedCustomTtl & Ultimate Power aktiv"
 
 # ------------------------------------------------------------------------------
 # 7. OPTIONAL: 1-CLICK SAUBERER PRO-GAMER NEUSTART (RUNTER- & HOCHFAHREN)

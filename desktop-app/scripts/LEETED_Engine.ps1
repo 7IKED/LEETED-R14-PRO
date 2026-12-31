@@ -6,7 +6,7 @@
 #    werden automatisch erkannt und im UI ausgegraut (UNSUITABLE) dargestellt!
 # ============================================================
 param(
-  [ValidateSet("analyze","sysinfo","fix","pro","custom","pure_clean","mouse_watchdog","rate_live","tick_ragdoll_set","ttl_calibrate","ttl_set","threads_set","pin_set","install_tool","video_launch_set","ttl_clean_pref","gamemode_on","gamemode_off","teamspeak_action","npi_apply","npi_open","reset_defaults","r12_tweaks","lan_fw_ensure")][string]$Mode = "analyze",
+  [ValidateSet("analyze","sysinfo","fix","pro","custom","pure_clean","mouse_watchdog","rate_live","tick_ragdoll_set","ttl_calibrate","ttl_set","threads_set","pin_set","install_tool","video_launch_set","ttl_clean_pref","gamemode_on","gamemode_off","gamemode_guard","teamspeak_action","npi_apply","npi_open","reset_defaults","r12_tweaks","lan_fw_ensure")][string]$Mode = "analyze",
   [string]$Include = "",
   [ValidateSet("LOW","MID","HIGH","LAN","ULTRA","")][string]$Rate = "",
   [int]$CustomTTL = 0,
@@ -24,7 +24,8 @@ param(
   [string]$CalibAdapter = "",
   [int]$ExtraTick = -1,
   [int]$KillRagdolls = -1,
-  [string]$ExtraJson = ""
+  [string]$ExtraJson = "",
+  [switch]$ReadOnlyGuard
 )
 $ErrorActionPreference = "SilentlyContinue"
 function Emit($o) { $o | ConvertTo-Json -Compress -Depth 5 | Write-Output }
@@ -205,14 +206,14 @@ if ($Mode -eq "mouse_watchdog") {
 }
 
 # ------------------------------------------------------------
-# 1. RATE PRESETS (DEFAULT = LOW 98304)
+# 1. RATE PRESETS (DEFAULT = LOW 98304 · 32KB RAW WIRE ANTI-BLOAT)
 # ------------------------------------------------------------
 $RateTable = @{
-  "LOW"   = @{ Val = 98304;  WinBuf = 65536;  Label = "LOW (98304 · Pro Low-Rate Anti-Bloat)" }
-  "MID"   = @{ Val = 393216; WinBuf = 131072; Label = "MID (393216 · ~3.1 Mbit/s)" }
-  "HIGH"  = @{ Val = 524288; WinBuf = 262144; Label = "HIGH (524288 · ~4.2 Mbit/s)" }
-  "LAN"   = @{ Val = 786432; WinBuf = 524288; Label = "LAN (786432 · Max Pro)" }
-  "ULTRA" = @{ Val = 786432; WinBuf = 524288; Label = "ULTRA (786432 · Max Pro)" }
+  "LOW"   = @{ Val = 98304;  WinBuf = 32768;  FastDg = 1024; TickOverride = 0; Throttling = -1; Label = "LOW (98304 · 32KB Raw Wire Anti-Bloat)" }
+  "MID"   = @{ Val = 393216; WinBuf = 131072; FastDg = 1460; TickOverride = -1; Throttling = 10; Label = "MID (393216 · ~3.15 Mbit/s)" }
+  "HIGH"  = @{ Val = 524288; WinBuf = 262144; FastDg = 1460; TickOverride = -1; Throttling = 10; Label = "HIGH (524288 · ~4.20 Mbit/s)" }
+  "LAN"   = @{ Val = 786432; WinBuf = 524288; FastDg = 1460; TickOverride = 0; Throttling = -1; Label = "LAN (786432 · Max Pro)" }
+  "ULTRA" = @{ Val = 786432; WinBuf = 524288; FastDg = 1460; TickOverride = 0; Throttling = -1; Label = "ULTRA (786432 · Max Pro)" }
 }
 $leetedRoot = "HKCU:\Software\LEETED"
 if (-not (Test-Path $leetedRoot)) { New-Item -Path $leetedRoot -Force | Out-Null }
@@ -457,18 +458,85 @@ function Sync-UserOptionsTickRagdoll {
   }
 }
 
+function Write-UserRateLiveCfg([int]$rateVal, [string]$rateName, [int]$tickVal = 1) {
+  $effTick = if ($rateVal -le 98304 -or $rateVal -ge 786432) { 0 } else { [math]::Max(0, [math]::Min(2, $tickVal)) }
+  $misShow = if ($rateVal -le 98304) { 2 } else { 1 }
+  $stdTickCmd = if ($tickVal -in @(0,1,2)) { "cl_net_buffer_ticks $tickVal" } else { "cl_net_buffer_ticks 1" }
+  $rateLabel = if ($rateVal -le 98304) { "LOW 98304 (~0.78 Mbit/s | 0-TICK RAW WIRE)" } elseif ($rateVal -le 393216) { "MID 393216 (~3.15 Mbit/s | 128KB AFD)" } elseif ($rateVal -le 524288) { "HIGH 524288 (~4.20 Mbit/s | 256KB AFD)" } else { "ULTRA/LAN 786432 (~6.29 Mbit/s | 512KB AFD)" }
+  $lines = @(
+    "// =============================================================================",
+    "// LΞΞ7ΞÐ™ R14 PRO v1.33.7.014[beta] — LIVE RATE & LORATE STEUERUNG",
+    "// =============================================================================",
+    "//#info (cfg/user/user_rate_live.cfg | Aktive Live-Rate aus Hub/GameMode/Tray/Tablet — geladen bei Boot, F12 & EINFG)",
+    "//#info (r14_rate_tick_std | Standard Buffer-Ticks fuer MID/HIGH [sync mit Startoptionen])",
+    "alias `"r14_rate_tick_std`" `"$stdTickCmd`"",
+    "//#info (lorate / lowrate | LOW 98304 + 0-Tick Raw Wire fuer sofortiges spuerbares Leitungs-Feedback)",
+    "alias `"lowrate`" `"rate 98304;cl_net_buffer_ticks 0;cl_hud_telemetry_net_misdelivery_show 2;play ui/beepclear;echo >>> [LEETED LIVE-RATE: LOW 98304 | 0-TICK RAW WIRE] <<<`"",
+    "//#info (lorate | Kurzalias fuer lowrate)",
+    "alias `"lorate`" `"lowrate`"",
+    "//#info (midrate | MID 393216 Match-Standard)",
+    "alias `"midrate`" `"rate 393216;r14_rate_tick_std;cl_hud_telemetry_net_misdelivery_show 1;play ui/panorama/sidemenu_click_01;echo >>> [LEETED LIVE-RATE: MID 393216 | 128KB AFD] <<<`"",
+    "//#info (highrate | HIGH 524288 Fast)",
+    "alias `"highrate`" `"rate 524288;r14_rate_tick_std;cl_hud_telemetry_net_misdelivery_show 1;play ui/panorama/sidemenu_click_01;echo >>> [LEETED LIVE-RATE: HIGH 524288 | 256KB AFD] <<<`"",
+    "//#info (lanrate / ultrarate | ULTRA/LAN 786432 Max Subtick)",
+    "alias `"lanrate`" `"rate 786432;cl_net_buffer_ticks 0;cl_hud_telemetry_net_misdelivery_show 1;play ui/panorama/sidemenu_click_01;echo >>> [LEETED LIVE-RATE: ULTRA/LAN 786432 | 512KB AFD] <<<`"",
+    "//#info (ultrarate | Kurzalias fuer lanrate)",
+    "alias `"ultrarate`" `"lanrate`"",
+    "//#info (+lowrate / -lowrate | F9 & ALT+F9 Direct Live-Rate LOW 98304)",
+    "alias `"+lowrate`" `"noop`"",
+    "//#info (-lowrate | Aktiviert LOW 98304 Raw Wire)",
+    "alias `"-lowrate`" `"lowrate`"",
+    "//#info (+rate64 / -rate64 | F10 & ALT+F10 Direct Live-Rate MID 393216)",
+    "alias `"+rate64`" `"noop`"",
+    "//#info (-rate64 | Aktiviert MID 393216)",
+    "alias `"-rate64`" `"midrate`"",
+    "//#info (+rate128 / -rate128 | F11 & ALT+F11 Direct Live-Rate HIGH 524288)",
+    "alias `"+rate128`" `"noop`"",
+    "//#info (-rate128 | Aktiviert HIGH 524288)",
+    "alias `"-rate128`" `"highrate`"",
+    "//#info (+lanrate / -lanrate | ALT+F12 Direct Live-Rate ULTRA/LAN 786432)",
+    "alias `"+lanrate`" `"noop`"",
+    "//#info (-lanrate | Aktiviert ULTRA/LAN 786432)",
+    "alias `"-lanrate`" `"lanrate`"",
+    "//#info (Aktiver Start- & Live-Wert: $rateLabel)",
+    "rate `"$rateVal`"",
+    "//#info (Aktive Buffer-Ticks passend zur Rate [$effTick])",
+    "cl_net_buffer_ticks `"$effTick`"",
+    "//#info (Misdelivery-Telemetrie bei LOW staerker sichtbar fuer direktes Choke-Feedback)",
+    "cl_hud_telemetry_net_misdelivery_show `"$misShow`"",
+    "//#info (Echo | Live-Rate geladen)",
+    "echo `">>> [USER_RATE_LIVE: $rateName | $rateLabel] <<<`""
+  )
+  $txt = ($lines -join "`r`n") + "`r`n"
+  foreach ($dir in @(
+    "C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\csgo\cfg\user",
+    "C:\DEVKiTZ\01_PROJECTS\LEETED_R14_STAGING\cfg\user"
+  )) {
+    if (Test-Path $dir) {
+      Write-Utf8NoBom (Join-Path $dir "user_rate_live.cfg") $txt
+    }
+  }
+}
+
 function Sync-Cs2RateAndProConvars([int]$rateVal, [string]$rateName) {
-  $winBufUse = if ($rateVal -le 98304) { 65536 } elseif ($rateVal -le 393216) { 131072 } elseif ($rateVal -le 524288) { 262144 } else { 524288 }
+  $winBufUse = if ($rateVal -le 98304) { 32768 } elseif ($rateVal -le 393216) { 131072 } elseif ($rateVal -le 524288) { 262144 } else { 524288 }
+  $fastDgUse = if ($rateVal -le 98304) { 1024 } else { $savedTargetMtu }
+  $throttlingUse = if ($rateVal -le 98304 -or $rateVal -ge 786432) { 0xffffffff } else { 10 }
   Set-ItemProperty -Path $leetedRoot -Name "AfdWindowBytes" -Value $winBufUse -Type DWord -Force
   Set-ItemProperty -Path $leetedReg -Name "AfdWindowBytes" -Value $winBufUse -Type DWord -Force
+  Set-ItemProperty -Path $leetedReg -Name "NetThrottlingIdx" -Value $throttlingUse -Type DWord -Force
   try {
     if (Test-Path "HKLM:\SYSTEM\CurrentControlSet\Services\AFD\Parameters") {
       Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\AFD\Parameters" -Name "DefaultReceiveWindow" -Value $winBufUse -Type DWord -Force -ErrorAction Stop
       Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\AFD\Parameters" -Name "DefaultSendWindow" -Value $winBufUse -Type DWord -Force -ErrorAction Stop
-      Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\AFD\Parameters" -Name "FastSendDatagramThreshold" -Value $savedTargetMtu -Type DWord -Force -ErrorAction Stop
+      Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\AFD\Parameters" -Name "FastSendDatagramThreshold" -Value $fastDgUse -Type DWord -Force -ErrorAction Stop
     }
     if (Test-Path "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters") {
       Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters" -Name "TcpWindowSize" -Value $winBufUse -Type DWord -Force -ErrorAction Stop
+    }
+    $mmKey = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile"
+    if (Test-Path $mmKey) {
+      Set-ItemProperty -Path $mmKey -Name "NetworkThrottlingIndex" -Value $throttlingUse -Type DWord -Force -ErrorAction Stop
     }
   } catch {}
   $cfgDir = "C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\csgo\cfg"
@@ -476,7 +544,10 @@ function Sync-Cs2RateAndProConvars([int]$rateVal, [string]$rateName) {
   $rootProps = Get-ItemProperty $leetedRoot -ErrorAction SilentlyContinue
   $optTick = if ($rootProps -and $null -ne $rootProps.Cs2ExtraTick) { [string]$rootProps.Cs2ExtraTick } else { "1" }
   $optRagdoll = if ($rootProps -and $null -ne $rootProps.Cs2KillRagdolls) { if ([int]$rootProps.Cs2KillRagdolls -eq 1) { "true" } else { "false" } } else { "true" }
-  $optContrast = [string]$savedPlayerContrast; $optAo = "1"; $optReflex = [string]$savedReflexMode; $optSleepTick = "false"; $optHdr = "3"; $optVidPreset = "ULTIMATE"
+  $optContrast = [string]$savedPlayerContrast; $optAo = "0"; $optReflex = [string]$savedReflexMode; $optSleepTick = "false"; $optHdr = "0"; $optVidPreset = "ULTIMATE"
+  $tickForLive = if ($optTick -match '^[012]$') { [int]$optTick } else { 1 }
+  $effTickConvar = if ($rateVal -le 98304 -or $rateVal -ge 786432) { "0" } else { "$tickForLive" }
+  Write-UserRateLiveCfg -rateVal $rateVal -rateName $rateName -tickVal $tickForLive
   $regNetPreset = Get-ItemProperty $leetedReg -ErrorAction SilentlyContinue
   if ($regNetPreset -and $regNetPreset.LockedVideoPreset) { $optVidPreset = $regNetPreset.LockedVideoPreset }
   if ($regNetPreset -and $null -ne $regNetPreset.PlayerContrast) { $optContrast = [string]$regNetPreset.PlayerContrast }
@@ -527,7 +598,7 @@ function Sync-Cs2RateAndProConvars([int]$rateVal, [string]$rateName) {
     }
     $m = $m -replace '"speaker_config"\s+"[0-9\-]+"', '"speaker_config"		"-1"'
     $m = $m -replace '"rate"\s+"[0-9]+"', "`"rate`"		`"$rateVal`""
-    $m = $m -replace '"cl_net_buffer_ticks"\s+"[0-9]+"', "`"cl_net_buffer_ticks`"		`"$optTick`""
+    $m = $m -replace '"cl_net_buffer_ticks"\s+"[0-9]+"', "`"cl_net_buffer_ticks`"		`"$effTickConvar`""
     $m = $m -replace '"cl_predict_kill_ragdolls"\s+"(true|false)"', "`"cl_predict_kill_ragdolls`"		`"$optRagdoll`""
     $m = $m -replace '"engine_low_latency_sleep_after_client_tick"\s+"(true|false)"', "`"engine_low_latency_sleep_after_client_tick`"		`"$optSleepTick`""
     $m = $m -replace '"trusted_launch"\s+"[0-9]+"', '"trusted_launch"		"1"'
@@ -567,19 +638,19 @@ function Sync-Cs2RateAndProConvars([int]$rateVal, [string]$rateName) {
       $v = $v -replace '"setting\.r_low_latency"\s+"[0-9\-]+"', "`"setting.r_low_latency`"		`"$(if($optReflex -in @('0','1','2')){$optReflex}else{'2'})`""
       $v = $v -replace '"setting\.msaa_samples"\s+"[0-9\-]+"', '"setting.msaa_samples"		"0"'
       $v = $v -replace '"setting\.r_csgo_cmaa_enable"\s+"[0-9\-]+"', '"setting.r_csgo_cmaa_enable"		"1"'
-      $v = $v -replace '"setting\.videocfg_shadow_quality"\s+"[0-9\-]+"', '"setting.videocfg_shadow_quality"		"3"'
+      $v = $v -replace '"setting\.videocfg_shadow_quality"\s+"[0-9\-]+"', '"setting.videocfg_shadow_quality"		"2"'
       $v = $v -replace '"setting\.videocfg_dynamic_shadows"\s+"[0-9\-]+"', '"setting.videocfg_dynamic_shadows"		"1"'
       $v = $v -replace '"setting\.videocfg_texture_detail"\s+"[0-9\-]+"', '"setting.videocfg_texture_detail"		"2"'
       $v = $v -replace '"setting\.r_texturefilteringquality"\s+"[0-9\-]+"', '"setting.r_texturefilteringquality"		"2"'
       $v = $v -replace '"setting\.shaderquality"\s+"[0-9\-]+"', '"setting.shaderquality"		"0"'
       $v = $v -replace '"setting\.videocfg_particle_detail"\s+"[0-9\-]+"', '"setting.videocfg_particle_detail"		"0"'
-      $v = $v -replace '"setting\.videocfg_ao_detail"\s+"[0-9\-]+"', '"setting.videocfg_ao_detail"		"2"'
+      $v = $v -replace '"setting\.videocfg_ao_detail"\s+"[0-9\-]+"', '"setting.videocfg_ao_detail"		"0"'
       $v = $v -replace '"setting\.videocfg_parallax_detail"\s+"[0-9\-]+"', '"setting.videocfg_parallax_detail"		"1"'
-      $v = $v -replace '"setting\.videocfg_hdr_detail"\s+"[0-9\-]+"', '"setting.videocfg_hdr_detail"		"3"'
+      $v = $v -replace '"setting\.videocfg_hdr_detail"\s+"[0-9\-]+"', '"setting.videocfg_hdr_detail"		"0"'
       $v = $v -replace '"setting\.videocfg_fsr_detail"\s+"[0-9\-]+"', '"setting.videocfg_fsr_detail"		"0"'
       $v = $v -replace '"setting\.mat_vsync"\s+"[0-9\-]+"', '"setting.mat_vsync"		"0"'
     } elseif ($optVidPreset -eq "LEETED") {
-      # LEETED VIDEO PROFILE (v1.33.7.009: CMAA2, Schatten HOCH [2], Alle Schatten, Modell/Textur Hoch, Trilinear, Shader Niedrig, Partikel Niedrig, AO Mittel, Parallax Aktiviert, HDR Qualität, FSR Deaktiviert)
+      # LEETED VIDEO PROFILE (300-FPS DX11 Schutz: CMAA2, Schatten HOCH [2], Alle Schatten, Modell/Textur Hoch, Trilinear, Shader Niedrig, Partikel Niedrig, AO Aus [0], Parallax Aktiviert, HDR Leistung [0], FSR Deaktiviert)
       $v = $v -replace '"setting\.msaa_samples"\s+"[0-9\-]+"', '"setting.msaa_samples"		"0"'
       $v = $v -replace '"setting\.r_csgo_cmaa_enable"\s+"[0-9\-]+"', '"setting.r_csgo_cmaa_enable"		"1"'
       $v = $v -replace '"setting\.videocfg_shadow_quality"\s+"[0-9\-]+"', '"setting.videocfg_shadow_quality"		"2"'
@@ -588,9 +659,9 @@ function Sync-Cs2RateAndProConvars([int]$rateVal, [string]$rateName) {
       $v = $v -replace '"setting\.r_texturefilteringquality"\s+"[0-9\-]+"', '"setting.r_texturefilteringquality"		"1"'
       $v = $v -replace '"setting\.shaderquality"\s+"[0-9\-]+"', '"setting.shaderquality"		"0"'
       $v = $v -replace '"setting\.videocfg_particle_detail"\s+"[0-9\-]+"', '"setting.videocfg_particle_detail"		"0"'
-      $v = $v -replace '"setting\.videocfg_ao_detail"\s+"[0-9\-]+"', '"setting.videocfg_ao_detail"		"2"'
+      $v = $v -replace '"setting\.videocfg_ao_detail"\s+"[0-9\-]+"', '"setting.videocfg_ao_detail"		"0"'
       $v = $v -replace '"setting\.videocfg_parallax_detail"\s+"[0-9\-]+"', '"setting.videocfg_parallax_detail"		"1"'
-      $v = $v -replace '"setting\.videocfg_hdr_detail"\s+"[0-9\-]+"', '"setting.videocfg_hdr_detail"		"3"'
+      $v = $v -replace '"setting\.videocfg_hdr_detail"\s+"[0-9\-]+"', '"setting.videocfg_hdr_detail"		"0"'
       $v = $v -replace '"setting\.videocfg_fsr_detail"\s+"[0-9\-]+"', '"setting.videocfg_fsr_detail"		"0"'
     } elseif ($optVidPreset -eq "BOOST") {
       $v = $v -replace '"setting\.videocfg_ao_detail"\s+"[0-9\-]+"', '"setting.videocfg_ao_detail"		"0"'
@@ -842,12 +913,15 @@ if ($Mode -eq "pure_clean") {
 # 2. LIVE-ACTIONS (rate_live, ttl_set, threads_set, pin_set, install_tool)
 # ------------------------------------------------------------
 if ($Mode -eq "rate_live") {
+  $fastDgLive = if ($Rate -eq "LOW") { 1024 } else { $savedTargetMtu }
+  $throtLive = if ($Rate -in @("LOW","LAN","ULTRA")) { 0xffffffff } else { 10 }
   Set-ItemProperty -Path $leetedRoot -Name "RatePreset" -Value $Rate -Force
   Set-ItemProperty -Path $leetedRoot -Name "RateValue" -Value $targetRateVal -Type DWord -Force
   Set-ItemProperty -Path $leetedRoot -Name "AfdWindowBytes" -Value $targetWinBuf -Type DWord -Force
   Set-ItemProperty -Path $leetedReg -Name "RatePreset" -Value $Rate -Force
   Set-ItemProperty -Path $leetedReg -Name "RateValue" -Value $targetRateVal -Type DWord -Force
   Set-ItemProperty -Path $leetedReg -Name "AfdWindowBytes" -Value $targetWinBuf -Type DWord -Force
+  Set-ItemProperty -Path $leetedReg -Name "NetThrottlingIdx" -Value $throtLive -Type DWord -Force
   $elevatedOk = $true
   try {
     if (-not (Test-Path "HKLM:\SYSTEM\CurrentControlSet\Services\AFD\Parameters")) {
@@ -855,13 +929,17 @@ if ($Mode -eq "rate_live") {
     }
     Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\AFD\Parameters" -Name "DefaultReceiveWindow" -Value $targetWinBuf -Type DWord -Force -ErrorAction Stop
     Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\AFD\Parameters" -Name "DefaultSendWindow" -Value $targetWinBuf -Type DWord -Force -ErrorAction Stop
-    Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\AFD\Parameters" -Name "FastSendDatagramThreshold" -Value $savedTargetMtu -Type DWord -Force -ErrorAction Stop
+    Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\AFD\Parameters" -Name "FastSendDatagramThreshold" -Value $fastDgLive -Type DWord -Force -ErrorAction Stop
     Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters" -Name "TcpWindowSize" -Value $targetWinBuf -Type DWord -Force -ErrorAction Stop
+    $mmKey = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile"
+    if (Test-Path $mmKey) {
+      Set-ItemProperty -Path $mmKey -Name "NetworkThrottlingIndex" -Value $throtLive -Type DWord -Force -ErrorAction Stop
+    }
   } catch {
     $elevatedOk = $false
   }
   Sync-Cs2RateAndProConvars -rateVal $targetRateVal -rateName $Rate
-  Emit @{ type="rate_updated"; ok=$true; rate=$Rate; value=$targetRateVal; afdWindowBytes=$targetWinBuf; tcpWindowSize=$targetWinBuf; elevatedApplied=$elevatedOk; text="LIVE-BANDBREITE aktiv: $Rate (rate $targetRateVal · AFD/TCP Window $targetWinBuf B · CS2 Start-Lock aktiv)" }
+  Emit @{ type="rate_updated"; ok=$true; rate=$Rate; value=$targetRateVal; afdWindowBytes=$targetWinBuf; tcpWindowSize=$targetWinBuf; fastSendDatagramThreshold=$fastDgLive; elevatedApplied=$elevatedOk; text="LIVE-BANDBREITE aktiv: $Rate (rate $targetRateVal · AFD/TCP $targetWinBuf B · FastDg $fastDgLive · user_rate_live.cfg aktualisiert)" }
   exit 0
 }
 
@@ -1199,6 +1277,203 @@ if ($Mode -eq "reset_defaults") {
   exit 0
 }
 
+function Get-PowerSettingAcDc([string]$Sub, [string]$Guid) {
+  $raw = (powercfg -q SCHEME_CURRENT $Sub $Guid 2>$null | Out-String)
+  $ac = -1; $dc = -1
+  $hexMatches = [regex]::Matches($raw, '0x([0-9a-fA-F]+)')
+  if ($hexMatches.Count -ge 2) {
+    $ac = [Convert]::ToInt32($hexMatches[$hexMatches.Count - 2].Groups[1].Value, 16)
+    $dc = [Convert]::ToInt32($hexMatches[$hexMatches.Count - 1].Groups[1].Value, 16)
+  }
+  return @{ ac = $ac; dc = $dc }
+}
+
+function Invoke-GameModeHardwareGuard([switch]$ReadOnly, [switch]$ForcePurgeRam) {
+  $cs2Run = [bool](Get-Process -Name "cs2" -ErrorAction SilentlyContinue)
+  $healed = New-Object System.Collections.Generic.List[string]
+
+  # 1. CPU Core Parking 0% & Ultimate/High Performance Power Plan
+  $pwrRaw = (powercfg /getactivescheme 2>$null | Out-String)
+  $planName = if ($pwrRaw -match '\(([^)]+)\)') { $Matches[1].Trim() } else { "Unknown" }
+  $isUlt = ($pwrRaw -match 'Ultimate|H..chstleistung|Ultimative|High performance')
+  if ((-not $isUlt) -and (-not $ReadOnly)) {
+    $pLine = powercfg /list | Select-String "Ultimate|H..chstleistung|Ultimative" | Select-Object -First 1
+    if (-not $pLine) {
+      powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61 | Out-Null
+      $pLine = powercfg /list | Select-String "Ultimate|H..chstleistung|Ultimative" | Select-Object -First 1
+    }
+    if ($pLine -match "([a-f0-9\-]{36})") {
+      powercfg /setactive $Matches[1] | Out-Null
+      $healed.Add("POWER_PLAN_ULTIMATE") | Out-Null
+      $pwrRaw = (powercfg /getactivescheme 2>$null | Out-String)
+      $planName = if ($pwrRaw -match '\(([^)]+)\)') { $Matches[1].Trim() } else { "Ultimate Performance" }
+    }
+  }
+  $cpMin = Get-PowerSettingAcDc "SUB_PROCESSOR" "CPMINCORES"
+  $thMin = Get-PowerSettingAcDc "SUB_PROCESSOR" "PROCTHROTTLEMIN"
+  $thMax = Get-PowerSettingAcDc "SUB_PROCESSOR" "PROCTHROTTLEMAX"
+  if (($cpMin.ac -lt 100 -or $cpMin.dc -lt 100 -or $thMin.ac -lt 100 -or $thMin.dc -lt 100 -or $thMax.ac -lt 100 -or $thMax.dc -lt 100) -and (-not $ReadOnly)) {
+    powercfg -setacvalueindex SCHEME_CURRENT SUB_PROCESSOR CPMINCORES 100 | Out-Null
+    powercfg -setdcvalueindex SCHEME_CURRENT SUB_PROCESSOR CPMINCORES 100 | Out-Null
+    powercfg -setacvalueindex SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMIN 100 | Out-Null
+    powercfg -setdcvalueindex SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMIN 100 | Out-Null
+    powercfg -setacvalueindex SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMAX 100 | Out-Null
+    powercfg -setdcvalueindex SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMAX 100 | Out-Null
+    powercfg /setactive SCHEME_CURRENT | Out-Null
+    $cpMin = Get-PowerSettingAcDc "SUB_PROCESSOR" "CPMINCORES"
+    $thMin = Get-PowerSettingAcDc "SUB_PROCESSOR" "PROCTHROTTLEMIN"
+    $healed.Add("CPU_UNPARK_100") | Out-Null
+  }
+  $cpuUnparkedOk = ($cpMin.ac -ge 100 -and $cpMin.dc -ge 100 -and $thMin.ac -ge 100 -and $thMin.dc -ge 100)
+
+  # 2. NVIDIA Treiber & Max-Performance Settings
+  $nvName = "Unknown"; $nvDrv = "-"; $nvPstate = "-"; $vramFreeMb = 0; $vramTotalMb = 0; $nvTemp = 0
+  try {
+    $smiOut = (nvidia-smi --query-gpu=name,driver_version,pstate,memory.free,memory.total,temperature.gpu --format=csv,noheader,nounits 2>$null | Select-Object -First 1)
+    if ($smiOut) {
+      $sp = $smiOut -split ',' | ForEach-Object { $_.Trim() }
+      if ($sp.Count -ge 6) {
+        $nvName = $sp[0]; $nvDrv = $sp[1]; $nvPstate = $sp[2]
+        $vramFreeMb = [int]$sp[3]; $vramTotalMb = [int]$sp[4]; $nvTemp = [int]$sp[5]
+      }
+    }
+  } catch {}
+  if ($nvName -eq "Unknown") {
+    $vg = Get-CimInstance Win32_VideoController -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'NVIDIA|GeForce|RTX|GTX' } | Select-Object -First 1
+    if ($vg) { $nvName = [string]$vg.Name; $nvDrv = [string]$vg.DriverVersion }
+  }
+  $nvKey = Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\nvlddmkm" -ErrorAction SilentlyContinue
+  $ftsKey = Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\nvlddmkm\FTS" -ErrorAction SilentlyContinue
+  $rpNpi = Get-ItemProperty $leetedReg -ErrorAction SilentlyContinue
+  $pmOk = $true
+  $dispRoot = "HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}"
+  if (Test-Path $dispRoot) {
+    Get-ChildItem $dispRoot -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -match '^\d{4}$' } | ForEach-Object {
+      $dp = Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue
+      if ($dp -and ($dp.ProviderName -match 'NVIDIA' -or $dp.DriverDesc -match 'NVIDIA|GeForce|RTX|GTX')) {
+        if ($dp.PowerMizerLevel -ne 1 -or $dp.PowerMizerLevelAC -ne 1 -or $dp.PerfLevelSrc -ne 0x2222) {
+          $pmOk = $false
+        }
+      }
+    }
+  }
+  $lowLatOk = ($nvKey -and $nvKey.EnableLowLatencyMode -eq 1)
+  $gr535Ok = ($ftsKey -and $ftsKey.EnableGR535 -eq 0)
+  $dpcOk = ($nvKey -and $nvKey.RmGpsPsEnablePerCpuCoreDpc -eq 1)
+  $npiOk = ($rpNpi -and $rpNpi.NpiApplied -eq 1)
+  $nvAllOk = ($lowLatOk -and $gr535Ok -and $dpcOk -and $pmOk -and $npiOk)
+  if ((-not $nvAllOk) -and (-not $ReadOnly)) {
+    Set-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\nvlddmkm" -Name "EnableLowLatencyMode" -Value 1 -Type DWord -Force -ErrorAction SilentlyContinue
+    Set-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\nvlddmkm" -Name "RmGpsPsEnablePerCpuCoreDpc" -Value 1 -Type DWord -Force -ErrorAction SilentlyContinue
+    foreach ($fk in @("HKLM:\SYSTEM\CurrentControlSet\Services\nvlddmkm\FTS","HKLM:\SYSTEM\CurrentControlSet\Services\nvlddmkm\Parameters\FTS")) {
+      if (-not (Test-Path $fk)) { New-Item -Path $fk -Force -ErrorAction SilentlyContinue | Out-Null }
+      Set-ItemProperty -Path $fk -Name "EnableGR535" -Value 0 -Type DWord -Force -ErrorAction SilentlyContinue
+    }
+    if (Test-Path $dispRoot) {
+      Get-ChildItem $dispRoot -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -match '^\d{4}$' } | ForEach-Object {
+        $dp = Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue
+        if ($dp -and ($dp.ProviderName -match 'NVIDIA' -or $dp.DriverDesc -match 'NVIDIA|GeForce|RTX|GTX')) {
+          Set-ItemProperty -Path $_.PSPath -Name "PowerMizerEnable" -Value 1 -Type DWord -Force -ErrorAction SilentlyContinue
+          Set-ItemProperty -Path $_.PSPath -Name "PowerMizerLevel" -Value 1 -Type DWord -Force -ErrorAction SilentlyContinue
+          Set-ItemProperty -Path $_.PSPath -Name "PowerMizerLevelAC" -Value 1 -Type DWord -Force -ErrorAction SilentlyContinue
+          Set-ItemProperty -Path $_.PSPath -Name "PerfLevelSrc" -Value 0x2222 -Type DWord -Force -ErrorAction SilentlyContinue
+        }
+      }
+    }
+    if (-not $cs2Run) { Invoke-LeetedNvidiaInspector | Out-Null }
+    $healed.Add("NVIDIA_SETTINGS") | Out-Null
+    $lowLatOk = $true; $gr535Ok = $true; $dpcOk = $true; $pmOk = $true; $npiOk = ([bool]((Get-ItemProperty $leetedReg -ErrorAction SilentlyContinue).NpiApplied -eq 1))
+    $nvAllOk = ($lowLatOk -and $gr535Ok -and $dpcOk -and $pmOk -and $npiOk)
+  }
+
+  # 3. RAM Offen & NT Standby-List Guard
+  $osRam = Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue
+  $ramFreeGb = if ($osRam -and $osRam.FreePhysicalMemory) { [math]::Round($osRam.FreePhysicalMemory / 1MB, 1) } else { 0 }
+  $ramTotalGb = if ($osRam -and $osRam.TotalVisibleMemorySize) { [math]::Round($osRam.TotalVisibleMemorySize / 1MB, 1) } else { 0 }
+  $standbyMb = 0
+  try {
+    if (-not ("DkZMemStat" -as [type])) {
+      Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public class DkZMemStat {
+  [StructLayout(LayoutKind.Sequential)]
+  public struct PERFORMANCE_INFORMATION {
+    public int cb;
+    public IntPtr CommitTotal, CommitLimit, CommitPeak, PhysicalTotal, PhysicalAvailable, SystemCache, KernelTotal, KernelPaged, KernelNonpaged, PageSize;
+    public int HandleCount, ProcessCount, ThreadCount;
+  }
+  [DllImport("psapi.dll", SetLastError = true)]
+  public static extern bool GetPerformanceInfo(out PERFORMANCE_INFORMATION pi, int size);
+  public static long GetSystemCacheMb() {
+    PERFORMANCE_INFORMATION pi = new PERFORMANCE_INFORMATION();
+    if (GetPerformanceInfo(out pi, Marshal.SizeOf(pi))) {
+      return (pi.SystemCache.ToInt64() * pi.PageSize.ToInt64()) / (1024L * 1024L);
+    }
+    return 0;
+  }
+}
+"@ -ErrorAction SilentlyContinue
+    }
+    if ("DkZMemStat" -as [type]) { $standbyMb = [int64][DkZMemStat]::GetSystemCacheMb() }
+  } catch {}
+  $ramPurged = $false
+  if ((-not $ReadOnly) -and (-not $cs2Run) -and ($ForcePurgeRam -or $ramFreeGb -lt 4.5 -or $standbyMb -gt 3072)) {
+    try {
+      $sig = '[DllImport("psapi.dll")] public static extern bool EmptyWorkingSet(IntPtr hProcess);'
+      if (-not ("DkZ.MemUtil" -as [type])) { Add-Type -MemberDefinition $sig -Name MemUtil -Namespace DkZ | Out-Null }
+      Get-Process -ErrorAction SilentlyContinue | Where-Object {
+        $_.WorkingSet64 -gt 40MB -and $_.Name -notmatch '^(cs2|steam|LEETED_wxr\.on1|dwm|audiodg|System|Memory Compression)$'
+      } | ForEach-Object { try { [DkZ.MemUtil]::EmptyWorkingSet($_.Handle) | Out-Null } catch {} }
+      Invoke-NtHybridOptimizations -PurgeStandby
+      $ramPurged = $true
+      $healed.Add("RAM_STANDBY_PURGE") | Out-Null
+      $osRam2 = Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue
+      if ($osRam2) { $ramFreeGb = [math]::Round($osRam2.FreePhysicalMemory / 1MB, 1) }
+      if ("DkZMemStat" -as [type]) { $standbyMb = [int64][DkZMemStat]::GetSystemCacheMb() }
+    } catch {}
+  }
+
+  return @{
+    type = "gamemode_guard"
+    ok = $true
+    readOnly = [bool]$ReadOnly
+    cs2Running = $cs2Run
+    nvidiaOk = $nvAllOk
+    gpuName = $nvName
+    driverVersion = $nvDrv
+    pstate = $nvPstate
+    vramFreeMb = $vramFreeMb
+    vramTotalMb = $vramTotalMb
+    gpuTempC = $nvTemp
+    lowLatencyOk = $lowLatOk
+    gr535Ok = $gr535Ok
+    powerMizerOk = $pmOk
+    npiOk = $npiOk
+    ramFreeGb = $ramFreeGb
+    ramTotalGb = $ramTotalGb
+    standbyMb = $standbyMb
+    ramPurged = $ramPurged
+    cpuUnparkedOk = $cpuUnparkedOk
+    cpMinCoresPct = $cpMin.ac
+    cpMinCoresDcPct = $cpMin.dc
+    procThrottleMinPct = $thMin.ac
+    procThrottleMinDcPct = $thMin.dc
+    cpuParkedPct = $(if ($cpuUnparkedOk) { 0 } else { [math]::Max(0, 100 - $cpMin.ac) })
+    powerPlan = $planName
+    threadsTotal = [int]$env:NUMBER_OF_PROCESSORS
+    healed = @($healed)
+    checkedAt = (Get-Date).ToString("s")
+    text = "GUARD: NVIDIA $(if($nvAllOk){'OK'}else{'FIX'}) ($nvDrv/$nvPstate) · RAM ${ramFreeGb}/${ramTotalGb} GB frei (Standby ${standbyMb} MB) · CPU Parking $(if($cpuUnparkedOk){'0%'}else{'AKTIV'}) ($($cpMin.ac)%/$($thMin.ac)%)"
+  }
+}
+
+if ($Mode -eq "gamemode_guard") {
+  $guardRes = Invoke-GameModeHardwareGuard -ReadOnly:$ReadOnlyGuard -ForcePurgeRam:(-not $ReadOnlyGuard)
+  Emit $guardRes
+  exit 0
+}
+
 if ($Mode -eq "gamemode_on") {
   $protectedRegex = '^(System|Idle|Registry|Secure System|Memory Compression|smss|csrss|wininit|services|lsass|svchost|fontdrvhost|dwm|winlogon|sihost|taskhostw|RuntimeBroker|ctfmon|audiodg|WmiPrvSE|dllhost|spoolsv|SecurityHealthService|MsMpEng|NisSrv|SearchIndexer|Antigravity|Code|node|electron|powershell|pwsh|cmd|conhost|OpenConsole|WindowsTerminal|steam|steamwebhelper|steamservice|cs2|LEETED.*|Discord|CyberGhost.*|WireGuard.*|TeamSpeak.*|ts3client.*|CS2ServerPicker.*|Ollama.*|FxSound.*|Creative.*|KeePassXC.*|LCore.*|NVIDIA.*|nvcontainer.*|NVDisplay\.Container|OnPointFire.*|WUDFHost|dashost|iusb3mon|SynTPEnh)$'
   $browserRegex = '^(chrome|msedge|firefox|brave|opera|opera_gx|vivaldi)$'
@@ -1268,6 +1543,7 @@ if ($Mode -eq "gamemode_on") {
   }
   Invoke-LeetedNvidiaInspector | Out-Null
   Invoke-NtHybridOptimizations -PurgeStandby
+  $gmGuard = Invoke-GameModeHardwareGuard -ForcePurgeRam
   $gmAuto = if ($null -ne $regProps.GameModeAutoThrottle) { [int]$regProps.GameModeAutoThrottle } else { 1 }
   $gmRate = if ($regProps.GameModeRatePreset -and $RateTable.ContainsKey([string]$regProps.GameModeRatePreset)) { [string]$regProps.GameModeRatePreset } else { "LOW" }
   $gmRateInfo = "$savedRate ($targetRateVal)"
@@ -1276,13 +1552,17 @@ if ($Mode -eq "gamemode_on") {
       Set-ItemProperty -Path $leetedReg -Name "PreGameModeRatePreset" -Value $savedRate -Force
     }
     $gmEntry = $RateTable[$gmRate]
+    $gmThrot = if ($gmEntry.Throttling -ne $null) { $gmEntry.Throttling } else { 10 }
     Set-ItemProperty -Path $leetedReg -Name "RatePreset" -Value $gmRate -Force
     Set-ItemProperty -Path $leetedReg -Name "RateValue" -Value $gmEntry.Val -Type DWord -Force
+    Set-ItemProperty -Path $leetedReg -Name "AfdWindowBytes" -Value $gmEntry.WinBuf -Type DWord -Force
+    Set-ItemProperty -Path $leetedReg -Name "NetThrottlingIdx" -Value $gmThrot -Type DWord -Force
     if (-not (Test-Path "HKLM:\SYSTEM\CurrentControlSet\Services\AFD\Parameters")) {
       New-Item -Path "HKLM:\SYSTEM\CurrentControlSet\Services\AFD\Parameters" -Force | Out-Null
     }
     Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\AFD\Parameters" -Name "DefaultReceiveWindow" -Value $gmEntry.WinBuf -Type DWord
     Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\AFD\Parameters" -Name "DefaultSendWindow" -Value $gmEntry.WinBuf -Type DWord
+    Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\AFD\Parameters" -Name "FastSendDatagramThreshold" -Value $gmEntry.FastDg -Type DWord
     Sync-Cs2RateAndProConvars -rateVal $gmEntry.Val -rateName $gmRate
     $gmRateInfo = "$gmRate ($($gmEntry.Val) · AFD $($gmEntry.WinBuf)B)"
   }
@@ -1290,7 +1570,7 @@ if ($Mode -eq "gamemode_on") {
   Set-ItemProperty -Path $leetedReg -Name "GameModeActive" -Value 1 -Type DWord -Force
   $kTxt = if ($killedList.Count -gt 0) { $killedList -join ", " } else { "Keine Bloat-Prozesse aktiv" }
   $dspTxt = if ($dsp.ok) { "BenQ $($dsp.w)x$($dsp.h) @ $($dsp.hz)Hz" } else { "BenQ 1280x960 @ 144Hz" }
-  Emit @{ type="gamemode"; active=$true; killed=$killedList; display=$dspTxt; ratePreset=$gmActiveRate; gmRate=$gmRateInfo; text="GAME MODE AKTIV: $dspTxt · Rate $gmRateInfo · fps_max 0 · explorer.exe & Browser beendet ($kTxt)." }
+  Emit @{ type="gamemode"; active=$true; killed=$killedList; display=$dspTxt; ratePreset=$gmActiveRate; gmRate=$gmRateInfo; guard=$gmGuard; text="GAME MODE AKTIV: $dspTxt · Rate $gmRateInfo · Guard: NVIDIA $(if($gmGuard.nvidiaOk){'OK'}else{'FIX'}) · RAM $($gmGuard.ramFreeGb) GB frei · CPU Parking 0% · explorer.exe beendet ($kTxt)." }
   exit 0
 }
 

@@ -15,15 +15,51 @@ const { spawn, execSync, exec } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
+const http = require('http');
 
 // Zero-GPU / 0 MB VRAM für die Desktop-Suite (volle RTX 2060 SUPER Leistung für CS2!)
 app.disableHardwareAcceleration();
 
 // ============================================================================
-// AUTO-ADMIN ELEVATION ("Als Admin starten wenn nötig")
-// Prüft beim Start, ob der Prozess Administrator-Rechte besitzt (net session).
-// Falls nicht, startet er sich automatisch über den Admin-Task oder RunAs neu!
+// SINGLE-INSTANCE CROSS-INTEGRITY FOCUS + AUTO-ADMIN ELEVATION (NUR wxr.on1!)
 // ============================================================================
+function tryFocusRunningInstanceSync() {
+  try {
+    const out = execSync('tasklist /FI "IMAGENAME eq LEETED_wxr.on1.exe" /FO CSV /NH', {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      windowsHide: true
+    });
+    const myPid = String(process.pid);
+    const otherPids = out.split(/\r?\n/)
+      .map(l => l.trim())
+      .filter(Boolean)
+      .map(l => l.split(',').map(c => c.replace(/^"|"$/g, '')))
+      .filter(cols => cols[0] && cols[0].toLowerCase() === 'leeted_wxr.on1.exe' && cols[1] && cols[1] !== myPid);
+    if (otherPids.length === 0) return false;
+    // Zweite Instanz erkannt -> bestehendes Fenster per Loopback /api/focus aktivieren und sofort beenden
+    try {
+      const req = http.request({
+        hostname: '127.0.0.1',
+        port: 1337,
+        path: '/api/focus',
+        method: 'POST',
+        timeout: 600,
+        headers: { 'Content-Length': 0 }
+      }, () => { app.exit(0); });
+      req.on('error', () => { app.exit(0); });
+      req.on('timeout', () => { req.destroy(); app.exit(0); });
+      req.end();
+      setTimeout(() => app.exit(0), 650);
+    } catch {
+      app.exit(0);
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function isRunningAsAdmin() {
   try {
     execSync('net session', { stdio: 'ignore', windowsHide: true });
@@ -35,19 +71,16 @@ function isRunningAsAdmin() {
 
 function ensureAdminOrRelaunch() {
   if (process.env.LEETED_NO_ELEVATE === '1') return true;
+  if (tryFocusRunningInstanceSync()) return false;
   if (isRunningAsAdmin()) return true;
   try {
-    // 1. Versuch: Über den registrierten Highest-RunLevel Scheduled Task (wxr.on1 zuerst, dann Fallback)
-    try {
-      execSync('schtasks /run /tn "DEVKiTZ_LEETED_wxr_on1_Admin_Boot"', { stdio: 'ignore', windowsHide: true });
-    } catch {
-      execSync('schtasks /run /tn "DEVKiTZ_LEETED_v1_33_7_77_Admin_Boot"', { stdio: 'ignore', windowsHide: true });
-    }
+    // 1. Versuch: Über den EINZIGEN registrierten Highest-RunLevel Scheduled Task (wxr.on1)
+    execSync('schtasks /run /tn "DEVKiTZ_LEETED_wxr_on1_Admin_Boot"', { stdio: 'ignore', windowsHide: true });
     app.exit(0);
     return false;
   } catch {
     try {
-      // 2. Fallback: UAC RunAs Elevation
+      // 2. Fallback: UAC RunAs Elevation auf die eigene Exe (niemals auf eine Alt-Version!)
       const exe = process.execPath;
       const cwd = path.dirname(exe);
       spawn('powershell.exe', [
@@ -63,7 +96,7 @@ function ensureAdminOrRelaunch() {
 }
 
 if (!ensureAdminOrRelaunch()) {
-  process.exit(0);
+  setTimeout(() => process.exit(0), 750);
 }
 
 let win = null;
@@ -86,6 +119,116 @@ let isAppQuitting = false;
 let leetermServerHandle = null;
 let cs2WatchTimer = null;
 let cs2AutoMinimized = false;
+let gmGuardTimer = null;
+let cleanLaunchBusyUntil = 0;
+
+function sendToUI(obj) {
+  if (win && !win.isDestroyed()) {
+    win.webContents.send('engine', obj);
+  }
+  if (gameModeWin && !gameModeWin.isDestroyed()) {
+    gameModeWin.webContents.send('engine', obj);
+  }
+}
+
+function focusPrimaryWindow() {
+  if (gameModeWin && !gameModeWin.isDestroyed()) {
+    if (gameModeWin.isMinimized()) gameModeWin.restore();
+    gameModeWin.show();
+    gameModeWin.focus();
+    return;
+  }
+  if (win && !win.isDestroyed()) {
+    if (win.isMinimized()) win.restore();
+    win.show();
+    win.focus();
+  }
+}
+
+function runAutoUpdateCycle(isManual = false) {
+  try {
+    const updCandidates = [
+      path.join(__dirname, 'scripts', 'leeted-autoupdate.js'),
+      path.join(process.resourcesPath || '', 'scripts', 'leeted-autoupdate.js')
+    ];
+    const updFile = updCandidates.find(p => p && fs.existsSync(p));
+    if (!updFile) return;
+    const upd = require(updFile);
+    const st = upd.loadState();
+    if (!isManual && !st.autoUpdateEnabled) return;
+    upd.syncFromGitHub({ force: false }).then((res) => {
+      sendToUI({ type: 'autoupdate', ...res });
+      if (res && res.ok && res.updated && res.updated.length > 0 && res.rendererReload) {
+        if (win && !win.isDestroyed()) win.webContents.reloadIgnoringCache();
+        if (gameModeWin && !gameModeWin.isDestroyed()) gameModeWin.webContents.reloadIgnoringCache();
+        if (trayWin && !trayWin.isDestroyed()) trayWin.webContents.reloadIgnoringCache();
+      }
+    }).catch(() => {});
+  } catch (_) {}
+}
+
+function launchCleanCs2(withGameMode = false) {
+  const now = Date.now();
+  if (now < cleanLaunchBusyUntil) {
+    sendToUI({ type: 'raw', text: (currentLang === 'en' ? '[CLEAN + CS2] Already starting...' : '[CLEAN + CS2] Start läuft bereits...') });
+    return false;
+  }
+  const ps1 = resolveCleanStartPs1();
+  if (!ps1) {
+    sendToUI({ type: 'warn', text: '[CLEAN + CS2 FEHLT] dkz-cs2-clean-start.ps1 wurde nicht gefunden!' });
+    return false;
+  }
+  cleanLaunchBusyUntil = now + 6000;
+  const args = ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ps1];
+  if (withGameMode) args.push('-GameMode');
+  const ps = spawn('powershell.exe', args, { windowsHide: true });
+  sendToUI({
+    type: 'raw',
+    text: (withGameMode
+      ? (currentLang === 'en' ? '[GAME MODE + CS2] Starting clean non-elevated launch (App 730)...' : '[GAME MODE + CS2] Starte Clean-Launch im User-Token (App 730)...')
+      : (currentLang === 'en' ? '[CLEAN + CS2] Starting clean non-elevated launch (App 730)...' : '[CLEAN + CS2] Starte Clean-Launch im User-Token (App 730)...'))
+  });
+  ps.stdout.on('data', d => {
+    d.toString().split(/\r?\n/).map(l => l.trim()).filter(Boolean).forEach(line => {
+      try {
+        const parsed = JSON.parse(line);
+        sendToUI(parsed);
+      } catch {
+        sendToUI({ type: 'raw', text: line });
+      }
+    });
+  });
+  ps.stderr.on('data', d => {
+    const t = d.toString().trim();
+    if (t) sendToUI({ type: 'warn', text: t });
+  });
+  ps.on('close', code => {
+    cleanLaunchBusyUntil = 0;
+    sendToUI({ type: 'raw', text: `[CLEAN + CS2] Abschluss (Exit ${code}).` });
+  });
+  return true;
+}
+
+function stopGameModeGuardLoop() {
+  if (gmGuardTimer) {
+    clearInterval(gmGuardTimer);
+    gmGuardTimer = null;
+  }
+}
+
+function startGameModeGuardLoop() {
+  stopGameModeGuardLoop();
+  gmGuardTimer = setInterval(() => {
+    if (!gameModeWin || gameModeWin.isDestroyed()) {
+      stopGameModeGuardLoop();
+      return;
+    }
+    exec('tasklist /FI "IMAGENAME eq cs2.exe" /NH', { windowsHide: true }, (err, stdout) => {
+      if (!err && stdout && String(stdout).toLowerCase().includes('cs2.exe')) return;
+      runEngine('gamemode_guard', '', currentRate);
+    });
+  }, 45000);
+}
 
 app.on('before-quit', () => {
   isAppQuitting = true;
@@ -97,10 +240,7 @@ if (!gotLock) {
   app.quit();
 } else {
   app.on('second-instance', () => {
-    if (win) {
-      win.show();
-      win.focus();
-    }
+    focusPrimaryWindow();
   });
 }
 
@@ -137,12 +277,6 @@ function runGitVault(action = 'status', extra = {}) {
       } catch {}
     });
   });
-}
-
-function sendToUI(obj) {
-  if (win && !win.isDestroyed()) {
-    win.webContents.send('engine', obj);
-  }
 }
 
 function getTrayStatePayload() {
@@ -323,13 +457,7 @@ function openDirectTarget(key) {
     try { fs.mkdirSync(DIRECT_TARGETS.backups_dir, { recursive: true }); } catch (_) {}
   }
   if (key === 'clean_start_cs2') {
-    const ps1 = resolveCleanStartPs1();
-    if (ps1) {
-      spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ps1], { detached: true, windowsHide: false }).unref();
-      sendToUI({ type: 'raw', text: (currentLang === 'en' ? '[CLEAN + CS2] Launched: ' : '[CLEAN + CS2] Gestartet: ') + ps1 });
-    } else {
-      sendToUI({ type: 'warn', text: '[CLEAN + CS2 FEHLT] dkz-cs2-clean-start.ps1 wurde nicht gefunden!' });
-    }
+    launchCleanCs2(false);
     return;
   }
   if (key === 'pro_reboot') {
@@ -772,10 +900,11 @@ function startLeetermWebServer() {
     startServer({
       port: 1337,
       onAction: (target, payload) => {
+        if (target === 'focus') { focusPrimaryWindow(); return 'focused'; }
         if (target === 'discord_pip') { openDiscordPiP(); return 'Discord PiP opened'; }
         if (target === 'teamspeak') { runEngine('teamspeak_action', '', currentRate); return 'TeamSpeak action started'; }
         if (target === 'server_picker') { return openServerPicker(); }
-        if (target === 'cs2_clean') { openDirectTarget('clean_start_cs2'); return 'CS2 Clean Start launched'; }
+        if (target === 'cs2_clean') { launchCleanCs2(false); return 'CS2 Clean Start launched'; }
         if (target === 'npi_open') { runEngine('npi_open', '', currentRate); return 'NVIDIA Profile Inspector opened'; }
         if (target === 'npi_apply') { runEngine('npi_apply', '', currentRate); return 'NVIDIA Profile Inspector BIG Clan NIP applied'; }
         if (target === 'gamemode') {
@@ -783,6 +912,14 @@ function startLeetermWebServer() {
           return payload && payload.active ? 'GAME MODE activated' : 'GAME MODE deactivated';
         }
         return null;
+      },
+      onAutoUpdateApplied: (res) => {
+        sendToUI({ type: 'autoupdate', ...res });
+        if (res && res.rendererReload) {
+          if (win && !win.isDestroyed()) win.webContents.reloadIgnoringCache();
+          if (gameModeWin && !gameModeWin.isDestroyed()) gameModeWin.webContents.reloadIgnoringCache();
+          if (trayWin && !trayWin.isDestroyed()) trayWin.webContents.reloadIgnoringCache();
+        }
       }
     }).then((res) => {
       leetermServerHandle = res;
@@ -904,12 +1041,7 @@ function handleGameModeToggle(enable, withCs2) {
   if (enable) {
     gameModeAllowClose = false;
     if (withCs2) {
-      const psClean = resolveCleanStartPs1();
-      if (psClean) {
-        spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', psClean, '-GameMode'], { windowsHide: true, detached: true }).unref();
-      } else {
-        runEngine('gamemode_on', '', currentRate);
-      }
+      launchCleanCs2(true);
     } else {
       runEngine('gamemode_on', '', currentRate);
     }
@@ -932,7 +1064,7 @@ function handleGameModeToggle(enable, withCs2) {
         }
       });
       gameModeWin.setMenu(null);
-      gameModeWin.loadFile(path.join(__dirname, 'renderer', 'gamemode.html'), { query: { v: '1.33.7.013' } });
+      gameModeWin.loadFile(path.join(__dirname, 'renderer', 'gamemode.html'), { query: { v: '1.33.7.014' } });
       gameModeWin.on('close', (e) => {
         if (!gameModeAllowClose && !isAppQuitting) {
           e.preventDefault();
@@ -940,13 +1072,16 @@ function handleGameModeToggle(enable, withCs2) {
       });
       gameModeWin.on('closed', () => {
         stopCs2AutoMinimizeWatch();
+        stopGameModeGuardLoop();
         gameModeWin = null;
       });
     }
     startCs2AutoMinimizeWatch();
-    sendToUI({ type: 'gamemode', active: true, text: 'GAME MODE gestartet (Explorer & Browser beendet, Whitelist geschuetzt).' });
+    startGameModeGuardLoop();
+    sendToUI({ type: 'gamemode', active: true, text: 'GAME MODE gestartet (Explorer & Browser beendet, Whitelist + Hardware-Guard aktiv).' });
   } else {
     stopCs2AutoMinimizeWatch();
+    stopGameModeGuardLoop();
     gameModeAllowClose = true;
     runEngine('gamemode_off', '', currentRate);
     if (leetermWebWin && !leetermWebWin.isDestroyed()) {
@@ -980,7 +1115,7 @@ app.whenReady().then(() => {
     frame: false,
     show: false,
     backgroundColor: '#060608',
-    title: 'LEETED R14 PRO wxr.on1 [v1.33.7.013[beta]] — LEETED™ | Eine DkZ™ Entwicklung.',
+    title: 'LEETED R14 PRO wxr.on1 [v1.33.7.014[beta]] — LEETED™ | Eine DkZ™ Entwicklung.',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -1055,6 +1190,10 @@ app.whenReady().then(() => {
   }
   setTimeout(() => runWatchdogIfNotInGame(), 1500);
   setInterval(runWatchdogIfNotInGame, 60000);
+
+  // GitHub Auto-Update & Repo-Abgleich (7IKED/LEETED-R14-PRO main — pausiert waehrend cs2.exe laeuft!)
+  setTimeout(() => runAutoUpdateCycle(false), 6000);
+  setInterval(() => runAutoUpdateCycle(false), 30 * 60 * 1000);
 });
 
 ipcMain.on('vault-action', (_, payload) => {

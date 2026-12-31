@@ -10,8 +10,9 @@ const { execFile, spawn } = require('child_process');
 const PORT = 1337;
 const HOST = '0.0.0.0';
 const BRAND_LOGO = 'LΞΞ7ΞÐ™';
-const VERSION = 'v1.33.7.013[beta]';
-const RELEASE_TARGET = 'v1.33.7.013[beta] · R14-GOLD-2026-12-12';
+const VERSION = 'v1.33.7.014[beta]';
+const RELEASE_TARGET = 'v1.33.7.014[beta] · R14-GOLD-2026-12-12';
+const autoUpdater = require('./leeted-autoupdate');
 
 const CSGO_CFG_DIR = 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg';
 const USER_OPTIONS_CFG = path.join(CSGO_CFG_DIR, 'user', 'user_options.cfg');
@@ -67,7 +68,7 @@ const ADAPTIVE_3X_JSON = path.join(USER_VAULT_DIR, 'ADAPTIVE_3X_STATE.json');
 const DEVKITZ_ROOT_DIR = 'C:\\DEVKiTZ';
 
 const RATE_PRESETS = {
-  LOW: { val: 98304, winBuf: 65536, label: 'LOW · 98304 (64KB Anti-Bloat)' },
+  LOW: { val: 98304, winBuf: 32768, label: 'LOW · 98304 (32KB Raw Wire Anti-Bloat)' },
   MID: { val: 393216, winBuf: 131072, label: 'MID · 393216 (128KB Match)' },
   HIGH: { val: 524288, winBuf: 262144, label: 'HIGH · 524288 (256KB Fast)' },
   LAN: { val: 786432, winBuf: 524288, label: 'LAN · 786432 (512KB Max)' }
@@ -461,7 +462,11 @@ async function updateLiveSettings(payload) {
 
   if (p.ratePreset) {
     const rp = normRateKey(p.ratePreset, '');
-    if (rp) await runEngineFile(['-Mode', 'rate_live', '-Rate', rp], 10000);
+    if (rp) {
+      await runEngineFile(['-Mode', 'rate_live', '-Rate', rp], 10000);
+      writeTabletLiveCfg();
+      ensureDashboardLockCfg();
+    }
   }
   if (p.gameModeRatePreset !== undefined) {
     const gmRp = normRateKey(p.gameModeRatePreset, 'LOW');
@@ -1313,7 +1318,7 @@ function generateSensStagesCfg(data) {
 function writeTabletLiveCfg(opts) {
   const txt = [
     '// =============================================================================',
-    '// LΞΞ7ΞÐ™ R14 PRO v1.33.7.013[beta] — TABLET LIVE-SYNC (F12 / ROLLEN)',
+    '// LΞΞ7ΞÐ™ R14 PRO v1.33.7.014[beta] — TABLET LIVE-SYNC (F12 / ROLLEN)',
     `// Aktualisiert: ${new Date().toISOString()}`,
     '// =============================================================================',
     '//#info (cfg/user/user_tablet_live.cfg | Sofortiger Ingame-Abgleich per Taste F12 [links neben DRUCK] oder ROLLEN)',
@@ -1323,12 +1328,14 @@ function writeTabletLiveCfg(opts) {
     'exec user/user_alt_crosshairs.cfg',
     '//#info (exec user/user_sens_stages.cfg | Laedt 3-Stufen Sensitivity & AN/AUS-Schalter)',
     'exec user/user_sens_stages.cfg',
+    '//#info (exec user/user_rate_live.cfg | Laedt aktive Live-Rate & lorate/midrate/highrate/lanrate)',
+    'exec user/user_rate_live.cfg',
     '//#info (r14_hwc | Speichert neuen Stand in CS2 config via host_writeconfig)',
     'r14_hwc',
     '//#info (play | Akustische Bestaetigung fuer Live-Sync)',
     'play ui/panorama/sidemenu_click_01',
     '//#info (echo | Konsolen-Bestaetigung Tablet Live-Sync)',
-    'echo >>> [LΞΞ7ΞÐ™ TABLET LIVE-SYNC ANGEWENDET (F12 / ROLLEN) — CROSSHAIRS & SENS AKTIV] <<<',
+    'echo >>> [LΞΞ7ΞÐ™ TABLET LIVE-SYNC ANGEWENDET (F12 / ROLLEN) — CROSSHAIRS, SENS & RATE AKTIV] <<<',
     ''
   ].join('\n');
   const targets = (opts && opts.targets) || [STAGING_TABLET_LIVE_CFG, LIVE_TABLET_LIVE_CFG];
@@ -1441,7 +1448,7 @@ function pingHostQuick(host) {
 function ensureDashboardLockCfg() {
   const lockText = [
     '// =============================================================================',
-    '// LΞΞ7ΞÐ™ R14 PRO v1.33.7.010[beta] — DASHBOARD-LOCK SOLLZUSTAND',
+    '// LΞΞ7ΞÐ™ R14 PRO v1.33.7.014[beta] — DASHBOARD-LOCK SOLLZUSTAND',
     '// Wird von LEETED Dashboard / 3x-Regel Auto-Promote verwaltet!',
     '// EINFG (INS) laedt diese Datei + R14_REFRESH.cfg + host_writeconfig',
     '// =============================================================================',
@@ -1454,6 +1461,8 @@ function ensureDashboardLockCfg() {
     'exec user/user_options.cfg',
     '//#info (user/user_sens_stages.cfg | 3-Stufen Sensitivity Dashboard-Stand)',
     'exec user/user_sens_stages.cfg',
+    '//#info (user/user_rate_live.cfg | Aktive Live-Rate & lorate/midrate/highrate/lanrate)',
+    'exec user/user_rate_live.cfg',
     '//#info (Echo | Dashboard-Lock aktiv)',
     'echo >>> [EINFG: LEETED DASHBOARD-LOCK WIEDERHERGESTELLT & PER host_writeconfig GESICHERT] <<<',
     ''
@@ -2083,6 +2092,64 @@ function startServer(opts = {}) {
         }
         const r = runStandaloneAction(target, body);
         return sendJson(res, r.ok ? 200 : 400, { ...r, target });
+      }
+
+      if (pathname === '/api/focus' && req.method === 'POST') {
+        if (!isLoopback(req)) {
+          return sendJson(res, 403, { ok: false, error: 'Loopback only' });
+        }
+        if (typeof opts.onAction === 'function') {
+          await Promise.resolve(opts.onAction('focus', {}));
+        }
+        return sendJson(res, 200, { ok: true, focused: true });
+      }
+
+      if (pathname === '/api/gamemode-guard' && (req.method === 'GET' || req.method === 'POST')) {
+        if (req.method === 'POST' && !isTrustedLanOrLoopback(req)) {
+          return sendJson(res, 403, { ok: false, error: 'LAN / Loopback only' });
+        }
+        const psArgs = req.method === 'GET' ? ['-Mode', 'gamemode_guard', '-ReadOnlyGuard'] : ['-Mode', 'gamemode_guard'];
+        const r = await runEngineFile(psArgs, 15000);
+        let parsed = null;
+        if (r.stdout) {
+          const lines = r.stdout.split(/\r?\n/).filter(Boolean);
+          for (let i = lines.length - 1; i >= 0; i--) {
+            try {
+              const obj = JSON.parse(lines[i]);
+              if (obj && obj.type === 'gamemode_guard') { parsed = obj; break; }
+            } catch (_) {}
+          }
+        }
+        if (parsed) return sendJson(res, 200, parsed);
+        return sendJson(res, 500, { ok: false, error: 'Guard check failed', raw: r.stdout.slice(0, 400) });
+      }
+
+      if (pathname === '/api/autoupdate' && req.method === 'GET') {
+        if (reqUrl.searchParams.get('check') === '1') {
+          const chk = await autoUpdater.checkForUpdates();
+          return sendJson(res, chk.ok ? 200 : 502, chk);
+        }
+        return sendJson(res, 200, Object.assign({ ok: true }, autoUpdater.loadState()));
+      }
+
+      if (pathname === '/api/autoupdate' && req.method === 'POST') {
+        if (!isLoopback(req)) {
+          return sendJson(res, 403, { ok: false, error: 'Loopback only' });
+        }
+        const body = await parseJsonBody(req);
+        const act = String(body.action || 'check').toLowerCase();
+        if (act === 'set_auto') {
+          return sendJson(res, 200, autoUpdater.setAutoUpdateEnabled(Boolean(body.enabled)));
+        }
+        if (act === 'sync') {
+          const syncRes = await autoUpdater.syncFromGitHub({ force: Boolean(body.force) });
+          if (syncRes.ok && syncRes.updated && syncRes.updated.length && typeof opts.onAutoUpdateApplied === 'function') {
+            opts.onAutoUpdateApplied(syncRes);
+          }
+          return sendJson(res, syncRes.ok ? 200 : 502, syncRes);
+        }
+        const chk = await autoUpdater.checkForUpdates();
+        return sendJson(res, chk.ok ? 200 : 502, chk);
       }
 
       if (pathname === '/api/gamemode' && req.method === 'POST') {
